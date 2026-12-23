@@ -1,0 +1,33 @@
+// Builds made-up GPX text. One degree of latitude is 111,194.93 m on the
+// sphere the site uses, so moving north gives distances known in advance.
+const DEGREES_PER_METER = 1 / 111194.9266;
+export const START = '2026-01-02T10:00:00Z';
+
+// Each point is [seconds from start, meters north] and may override any field.
+export function point(seconds, meters, fields = {}) {
+  return {
+    lat: 10 + meters * DEGREES_PER_METER,
+    lon: 20,
+    time: new Date(Date.parse(START) + seconds * 1000).toISOString(),
+    ...fields,
+  };
+}
+
+function pointXml({ lat, lon, time, ele }) {
+  const inside = (ele === undefined ? '' : `<ele>${ele}</ele>`) + (time ? `<time>${time}</time>` : '');
+  return `<trkpt lat="${lat}" lon="${lon}">${inside}</trkpt>`;
+}
+
+export function gpx(...segments) {
+  const body = segments.map((points) => `<trkseg>${points.map(pointXml).join('\n')}</trkseg>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1">
+<trk><name>Made up</name>${body}</trk></gpx>`;
+}
+
+// A steady run north at 3 m/s with a point every 5 seconds.
+export function steady(fromSec, toSec, metersAtStart = 0) {
+  const points = [];
+  for (let sec = fromSec; sec <= toSec; sec += 5) points.push(point(sec, metersAtStart + (sec - fromSec) * 3));
+  return points;
+}

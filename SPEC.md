@@ -199,7 +199,7 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 
 **Sound.** Beeps for the last 3 seconds of each phase, and a different tone when work, rest or the workout begins or ends. The Start tap unlocks sound. Every cue also has a visible change.
 
-- **Over my music** (default) aims to mix with music, using the browser's `ambient` or `transient` audio type.
+- **Over my music** (default) aims to mix with music, using the browser's `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
 - **Even on silent** uses the `playback` audio type, which may pause music.
 - The web standard doesn't say how these behave with the iPhone's silent mode, and one mode may not manage both. Milestone 2 tests it on the owner's phone and the result decides the default.
 - iPhones don't play website sounds reliably once the screen is off, so the site makes no promise of that.
@@ -346,7 +346,7 @@ Each one is published and checked on the owner's iPhone before the next starts. 
 
 - [x] The `https://` address opens on the iPhone and shows the site name and version.
 - [x] The Home Screen icon has its own picture and opens without Safari's address bar.
-- [ ] After a small text change is published, the icon shows it when reopened, within 15 minutes.
+- [x] After a small text change is published, the icon shows it when reopened, within 15 minutes.
 
 ### 2. Two risky things proved on the real phone
 

@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE gpx>
+<!-- Made-up route. <trkpt lat="1" lon="1"> in a comment is not a point. -->
+<g:gpx version='1.1' creator='a > b' xmlns:g='http://www.topografix.com/GPX/1/1' xmlns:x='urn:made-up'>
+  <g:metadata><g:time>2020-01-01T00:00:00Z</g:time></g:metadata>
+  <g:trk>
+    <g:name><![CDATA[Not a </tag>]]></g:name>
+    <g:trkseg>
+      <g:trkpt lat='10' lon='20'>
+        <g:ele>5</g:ele>
+        <g:time> 2026-01-02T10:00:00Z </g:time>
+        <g:extensions><x:speed>3</x:speed><x:time>1999-01-01T00:00:00Z</x:time></g:extensions>
+      </g:trkpt>
+      <g:trkpt lon='20' lat='10.001'><g:time>2026-01-02T10:01:00Z</g:time></g:trkpt>
+    </g:trkseg>
+    <g:trkseg>
+      <g:trkpt lat='10.002' lon='20'><g:time>2026-01-02T10:02:00Z</g:time></g:trkpt>
+    </g:trkseg>
+  </g:trk>
+</g:gpx>

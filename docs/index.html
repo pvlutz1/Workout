@@ -17,11 +17,57 @@
 </head>
 <body>
   <main>
-    <img class="logo" src="icons/icon-192.png" width="96" height="96" alt="">
-    <h1>Workout</h1>
-    <p>Updates reach your phone. Workouts, rowing and runs come next.</p>
-    <p id="open-mode" class="note" role="status"></p>
-    <p class="version">Version <span id="version"></span></p>
+    <header>
+      <img class="logo" src="icons/icon-192.png" width="64" height="64" alt="">
+      <h1>Workout</h1>
+      <p>Two tests before the real screens are built. Nothing is saved yet.</p>
+      <p id="open-mode" class="note" role="status"></p>
+    </header>
+
+    <section aria-labelledby="run-heading">
+      <h2 id="run-heading">Run file test</h2>
+      <p>Choose the GPX file of one run. It is read on this phone and sent nowhere.</p>
+      <label class="button" for="run-file">Choose run file</label>
+      <input id="run-file" class="visually-hidden" type="file">
+      <p id="run-message" role="status"></p>
+      <div id="run-result" hidden>
+        <p id="run-date" class="muted"></p>
+        <dl>
+          <div class="main-number"><dt>Distance</dt><dd id="run-distance"></dd></div>
+          <div class="main-number"><dt>Run time</dt><dd id="run-time"></dd></div>
+          <div><dt>Pace</dt><dd id="run-pace"></dd></div>
+          <div><dt>Time including pauses</dt><dd id="run-elapsed"></dd></div>
+          <div><dt>Pauses found</dt><dd id="run-pauses"></dd></div>
+          <div><dt>GPS points used</dt><dd id="run-points"></dd></div>
+          <div><dt>Bad GPS points ignored</dt><dd id="run-dropped"></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section aria-labelledby="timer-heading">
+      <h2 id="timer-heading">Screen and sound test</h2>
+      <p>Runs for 3 minutes, with three beeps and a longer tone every 30 seconds.</p>
+      <p id="screen-warning" class="warning" role="alert" hidden>Your screen may turn off. In iPhone Settings, open Display &amp; Brightness, then Auto-Lock, and choose Never. Change it back after your workout.</p>
+      <p id="timer-clock" class="clock" role="timer">0:00</p>
+      <p id="timer-status" role="status">Ready</p>
+      <p id="timer-hidden" class="note"></p>
+      <button id="timer-button" class="button" type="button">Start timer</button>
+
+      <fieldset>
+        <legend>Sound</legend>
+        <label><input type="radio" name="sound" value="ambient" checked> Over my music</label>
+        <label><input type="radio" name="sound" value="playback"> Even on silent</label>
+      </fieldset>
+      <button id="beep-button" class="button secondary" type="button">Play test beeps</button>
+      <p id="sound-status" role="status"></p>
+
+      <fieldset id="refuse-field">
+        <legend>Warning test</legend>
+        <label><input id="refuse-lock" type="checkbox"> Pretend the screen can't be kept on</label>
+      </fieldset>
+    </section>
+
+    <p class="muted">Version <span id="version"></span></p>
   </main>
 </body>
 </html>
