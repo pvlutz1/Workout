@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { readBackup } from '../docs/js/core/backup.js';
+import { newWorkout } from '../docs/js/core/workout.js';
 import { createStore } from '../docs/js/data/store.js';
 import { memoryDatabase } from './helpers.mjs';
 
@@ -98,6 +99,42 @@ test('merging a backup keeps what is here, and says how much it saved', async ()
   assert.deepEqual(names.sort(), ['Other', 'Towel Row']);
   assert.equal((await other.readSettings()).lastChangeAt, day(4));
   assert.equal(await other.mergeWith(backup), 0);
+});
+
+const SWINGS = { ...newWorkout(), name: 'Swings' };
+const workoutNames = async () => (await store.readWorkouts()).map(({ name }) => name).sort();
+
+test('added, changed, deleted and restored workouts are saved and count as changes', async () => {
+  const { id } = await store.addWorkout(SWINGS);
+  assert.equal((await store.readSettings()).lastChangeAt, day(1));
+  now = day(2);
+  await store.changeWorkout(id, { ...SWINGS, name: 'Swings and pulls' });
+  assert.deepEqual(await workoutNames(), ['Swings and pulls']);
+  assert.equal((await store.readSettings()).lastChangeAt, day(2));
+  await store.deleteWorkout(id);
+  assert.equal((await store.readWorkouts())[0].deletedAt, day(2));
+  await store.restoreWorkout(id);
+  assert.equal((await store.readWorkouts())[0].deletedAt, null);
+});
+
+test('changing a copy leaves the original alone', async () => {
+  const original = await store.addWorkout(SWINGS);
+  const copy = await store.duplicateWorkout(original.id);
+  assert.equal(copy.name, 'Swings copy');
+  assert.notEqual(copy.id, original.id);
+  await store.changeWorkout(copy.id, { ...copy, name: 'Other', blocks: [] });
+  assert.deepEqual((await store.readWorkouts()).find(({ id }) => id === original.id), original);
+});
+
+test('replacing with a backup brings back a deleted workout', async () => {
+  const { id } = await store.addWorkout(SWINGS);
+  const backup = await store.makeBackup();
+  now = day(3);
+  await store.deleteWorkout(id);
+  await store.addWorkout({ ...SWINGS, name: 'Later' });
+  await store.replaceWith(readBackup(JSON.stringify(backup)));
+  assert.deepEqual(await workoutNames(), ['Swings']);
+  assert.equal((await store.readWorkouts())[0].deletedAt, null);
 });
 
 test('a finished backup is remembered by the time it was made', async () => {

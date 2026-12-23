@@ -32,9 +32,11 @@ export function steady(fromSec, toSec, metersAtStart = 0) {
   return points;
 }
 
+const emptyStores = () => ({ exercises: [], workouts: [], settings: [] });
+
 // Stands in for docs/js/data/database.js, which needs a browser.
 export function memoryDatabase() {
-  let data = { exercises: [], settings: [] };
+  let data = emptyStores();
   return {
     failNext: false,
     saves: 0,
@@ -47,7 +49,7 @@ export function memoryDatabase() {
         throw new Error('Storage is full');
       }
       this.saves += 1;
-      const next = replace ? { exercises: [], settings: [] } : data;
+      const next = replace ? emptyStores() : data;
       data = Object.fromEntries(Object.entries(next).map(([store, old]) => {
         const byId = new Map(old.map((record) => [record.id, record]));
         for (const record of structuredClone(records[store] ?? [])) byId.set(record.id, record);

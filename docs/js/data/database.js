@@ -1,24 +1,30 @@
 // Saved data in the browser's IndexedDB. Sites under the same github.io
 // address share storage, so the name starts with workout-site-.
-import { SCHEMA_VERSION, STORES } from '../core/schema.js';
+import { STORES } from '../core/data-format.js';
 
 const DATABASE_NAME = 'workout-site-data';
 
 // One step per schema version: UPGRADES[0] makes version 1, and so on. Never
-// change a step that has been published. Add a new one.
+// change a step that has been published. Add a new one. The version comes from
+// this list and not from another file, because a phone can hold an old copy of
+// one file and a new copy of another for a few minutes after a release.
 const UPGRADES = [
   (database) => {
     database.createObjectStore('exercises', { keyPath: 'id' });
     database.createObjectStore('settings', { keyPath: 'id' });
   },
+  (database) => {
+    database.createObjectStore('workouts', { keyPath: 'id' });
+  },
 ];
+export const DATABASE_VERSION = UPGRADES.length;
 
 export function createDatabase(indexedDB = globalThis.indexedDB) {
   let opening = null;
 
   function open() {
     opening ??= new Promise((resolve, reject) => {
-      const request = indexedDB.open(DATABASE_NAME, SCHEMA_VERSION);
+      const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
       request.onupgradeneeded = ({ oldVersion }) => {
         UPGRADES.slice(oldVersion).forEach((upgrade) => upgrade(request.result, request.transaction));
       };

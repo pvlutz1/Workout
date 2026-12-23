@@ -20,7 +20,7 @@ A personal workout website for one person, used mainly from an iPhone Home Scree
 
 ### Not included
 
-Social features, coaching or generated plans, exercise photos or videos, nutrition, heart rate, lock-screen notifications, street maps, sync between devices.
+Social features, coaching, plans generated inside the site (section 3.9 covers asking Claude outside it), exercise photos or videos, nutrition, heart rate, lock-screen notifications, street maps, sync between devices.
 
 ### Owner's setup
 
@@ -86,11 +86,12 @@ General rules: dark by default with a light option; text readable at arm's lengt
 
 ### 3.3 Workouts and builder
 
-- List of saved workouts with estimated length and last-done date. Actions: start, edit, duplicate, delete.
+- List of saved workouts with estimated length and last-done date. Actions: start, edit, duplicate, delete. **Start** and the last-done date come with the player in milestone 5. A deleted workout can be brought back with Undo, or from Settings.
 - A workout is a list of blocks. A new workout opens with one circuit block.
 - Add movements from the library picker, which allows several at once. Reorder movements and blocks by dragging, with up and down buttons as well.
 - For each movement: reps or time, weight, side.
-- The estimated length updates as you edit.
+- The estimated length updates as you edit. Where there is no clock, it counts 3 seconds per rep. **[my call]**
+- Leaving without saving loses nothing: the changes are kept on the device, marked as not saved, until you save or discard them. They are not in backups. **[my call]**
 - **Start without saving** is allowed. The finish screen then offers to save the workout.
 
 ```
@@ -137,7 +138,18 @@ CIRCUIT                           4:00 on, 1:00 break
 
 ### 3.8 Settings
 
-Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, theme, restore deleted exercises, app version.
+Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, theme, restore deleted exercises and workouts, app version.
+
+### 3.9 Ask Claude for a workout
+
+Chosen by the owner on 23 December 2026: free, by copy and paste, with no account, key or request from the site. It is built after the workout builder. The details below are **[my call]**.
+
+- **Copy request for Claude** copies a text with the owner's equipment, the exercises in the library with their levels, and the form the answer must have. The screen says what is copied.
+- The owner pastes it into the Claude app, adds what they want, such as "25 minutes, mostly pulling", and copies the answer.
+- **Paste workout** reads the answer, also when other words surround the workout. It opens in the builder, unsaved, to check, edit and save.
+- The answer uses the block format in section 10, with exercise names in place of ids. It gets the same checks as a backup, and its text is shown as text.
+- An exercise that isn't in the library is named, and the owner picks another or adds it.
+- If the answer can't be read, the site says so, changes nothing and keeps the pasted text.
 
 ## 4. Starting library
 
@@ -171,8 +183,8 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 |---|---|---|---|
 | **Circuit, slots** (default) | Movements, slot length (default 1:00, can differ per movement), rounds per set, sets, break | Each movement has its slot: do the reps, rest until the slot ends, then the next one starts by itself | Reps and weight per movement and set |
 | **Circuit, open** | Movements, time on, sets, break | Go round the movements until time is up. Tap **Round done** each time | Full rounds, plus leftover reps |
-| **Reps** | Sets, reps, weight, rest between sets | Tap **Set done**. Rest counts down and the next set waits for you | Reps and weight per set |
-| **Timed** | Work, rest, rounds | Work and rest alternate by themselves | Intervals finished. Reps optional |
+| **Reps** | One movement, sets, reps, weight, rest between sets | Tap **Set done**. Rest counts down and the next set waits for you | Reps and weight per set |
+| **Timed** | One movement, work, rest, rounds | Work and rest alternate by themselves | Intervals finished. Reps optional |
 | **For time** | Movements, reps, rounds | The clock counts up until **Finish** | Total time, and time per round |
 
 **Circuit arithmetic.** In a slots circuit, time on = the sum of the slots x rounds per set. Four movements at 1:00 for one round is 4:00 on, and so is four movements at 0:30 for two rounds. The builder shows this as you edit. There is no break after the last set. Five sets of 4:00 with 1:00 breaks take 24:00.
@@ -328,7 +340,8 @@ Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`.
 | No search results | "Nothing matches." with **Clear filters** and **Add "…" as my own** |
 | No history | "Finish a workout, row or run and it will show up here." |
 | No record yet | A dash, and what would set it: "Row 2,000 m to set this." |
-| Empty block | Start is disabled, with "Add at least one movement" |
+| Empty block | Start is disabled, with "Add at least one movement". It can still be saved |
+| Copied answer can't be read | "There is no workout in this text. Copy Claude's whole answer and paste it again." |
 | Not a GPX file | "*name* isn't a GPX file. Export the run as GPX and try again." |
 | Damaged GPX | "*name* is damaged and can't be read. Export it again." |
 | GPX with no times | "*name* has a route but no times, so it may be a planned route, not a run." |
@@ -364,11 +377,11 @@ Nothing is saved in this milestone.
 
 ### 3. Exercise library and backup
 
-- [ ] The library has 60-100 movements, no stretches and no images, and includes the two-hand swing. Pull-up is not beginner.
-- [ ] Searching "swing", then filtering to kettlebell and beginner, shows Two-Hand Swing and not One-Arm Kettlebell Swing.
-- [ ] A changed level and an added exercise are still there after closing and reopening the site.
-- [ ] Export to iCloud Drive, delete the added exercise, import with **Replace everything**: it is back.
-- [ ] Importing a damaged file changes nothing and shows the error.
+- [x] The library has 60-100 movements, no stretches and no images, and includes the two-hand swing. Pull-up is not beginner.
+- [x] Searching "swing", then filtering to kettlebell and beginner, shows Two-Hand Swing and not One-Arm Kettlebell Swing.
+- [x] A changed level and an added exercise are still there after closing and reopening the site.
+- [x] Export to iCloud Drive, delete the added exercise, import with **Replace everything**: it is back.
+- [x] Importing a damaged file changes nothing and shows the error.
 
 ### 4. Workout builder
 
@@ -376,6 +389,13 @@ Nothing is saved in this milestone.
 - [ ] Each block type can be added, edited, reordered and removed.
 - [ ] A saved workout can be reopened, changed and duplicated. Changing the copy leaves the original alone.
 - [ ] Backup and restore include workouts.
+
+### 4b. Ask Claude for a workout
+
+- [ ] The copied request, pasted into the Claude app with a wish, gives an answer the site can read.
+- [ ] That answer opens in the builder with the right movements, times and weights, and can be saved.
+- [ ] An answer with an exercise that isn't in the library names it and offers a way on.
+- [ ] Pasting other text, or half an answer, shows the error and changes nothing.
 
 ### 5. Player and logging
 

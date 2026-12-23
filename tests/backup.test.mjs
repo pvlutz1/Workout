@@ -4,7 +4,9 @@ import {
   BackupError, backupFileName, describeBackup, isBackupDue, makeBackup, mergeBackup, readBackup,
 } from '../docs/js/core/backup.js';
 import { changeExercise, createExercise, deleteExercise, planStarterUpdate } from '../docs/js/core/library.js';
-import { SCHEMA_VERSION, STORES } from '../docs/js/core/schema.js';
+import { SCHEMA_VERSION, STORES } from '../docs/js/core/data-format.js';
+import { createWorkout, deleteWorkout, newBlock, newItem } from '../docs/js/core/workout.js';
+import { DATABASE_VERSION } from '../docs/js/data/database.js';
 import { STARTER_DATE, STARTER_LIBRARY } from '../docs/js/data/starter-library.js';
 
 const DAY_1 = '2026-12-24T10:00:00.000Z';
@@ -14,7 +16,9 @@ const FIELDS = { name: 'Towel Row', level: 'beginner', equipment: [], muscles: [
 const starters = planStarterUpdate([], STARTER_LIBRARY, STARTER_DATE);
 const mine = createExercise(FIELDS, 'id-1', DAY_1);
 const settings = { id: 'settings', createdAt: DAY_1, updatedAt: DAY_1, firstChangeAt: DAY_1, lastChangeAt: DAY_1, lastBackupAt: null };
-const data = { exercises: [...starters, mine], settings: [settings] };
+const circuit = newBlock('circuit', []);
+const workout = createWorkout({ name: 'Swings', note: '', blocks: [{ ...circuit, items: [newItem(starters[0], circuit)] }] }, 'w-1', DAY_1);
+const data = { exercises: [...starters, mine], workouts: [workout], settings: [settings] };
 const text = (change = () => {}) => {
   const backup = structuredClone(makeBackup(data, DAY_2));
   change(backup);
@@ -24,6 +28,10 @@ const refuses = (input, code) => assert.throws(
   () => readBackup(input),
   (error) => error instanceof BackupError && error.code === code,
 );
+
+test('the database and the backups use the same version', () => {
+  assert.equal(DATABASE_VERSION, SCHEMA_VERSION);
+});
 
 test('a backup holds every store and reads back the same', () => {
   const backup = readBackup(text());
@@ -43,6 +51,19 @@ test('refuses a backup from a newer version of the site', () => {
   refuses(text((backup) => { backup.schemaVersion = SCHEMA_VERSION + 1; }), 'newer');
 });
 
+test('reads a backup from version 1, which had no workouts', () => {
+  const old = JSON.parse(text());
+  old.schemaVersion = 1;
+  delete old.stores.workouts;
+  const backup = readBackup(JSON.stringify(old));
+  assert.equal(backup.schemaVersion, SCHEMA_VERSION);
+  assert.deepEqual(backup.stores, { ...data, workouts: [] });
+});
+
+test('refuses a version that never existed', () => {
+  refuses(text((backup) => { backup.schemaVersion = 0; }), 'damaged');
+});
+
 test('refuses the whole backup when any part of it is wrong', () => {
   const damage = {
     'no version': (b) => { delete b.schemaVersion; },
@@ -60,6 +81,10 @@ test('refuses the whole backup when any part of it is wrong', () => {
     'bad record date': (b) => { b.stores.exercises[5].updatedAt = 'x'; },
     'bad deleted date': (b) => { b.stores.exercises[5].deletedAt = 5; },
     'unknown source': (b) => { b.stores.exercises[5].source = 'web'; },
+    'missing workouts': (b) => { delete b.stores.workouts; },
+    'workout without a name': (b) => { b.stores.workouts[0].name = ''; },
+    'workout with a broken block': (b) => { b.stores.workouts[0].blocks[0].sets = 0; },
+    'workout note is not text': (b) => { b.stores.workouts[0].note = null; },
     'bad settings': (b) => { b.stores.settings[0].lastBackupAt = 5; },
     'foreign settings': (b) => { b.stores.settings[0].id = 'other'; },
   };
@@ -77,6 +102,14 @@ test('merging adds what is missing and keeps the newer of two', () => {
   assert.deepEqual(merge([mine], [mine]), []);
 });
 
+test('merging workouts keeps the newer of two', () => {
+  const removed = deleteWorkout(workout, DAY_2);
+  const merge = (current, backup) => mergeBackup({ workouts: current }, { workouts: backup }).workouts;
+  assert.deepEqual(merge([], [workout]), [workout]);
+  assert.deepEqual(merge([workout], [removed]), [removed]);
+  assert.deepEqual(merge([removed], [workout]), []);
+});
+
 test('merging into a new phone keeps old edits, even if its library is newer', () => {
   const edited = changeExercise(starters[0], { level: 'expert' }, DAY_1);
   const removed = deleteExercise(starters[1], DAY_1);
@@ -91,7 +124,9 @@ test("merging leaves this phone's settings alone", () => {
 
 test('describes what a backup contains', () => {
   const list = [mine, changeExercise(starters[0], { level: 'expert' }, DAY_1), deleteExercise(starters[1], DAY_1), starters[2]];
-  assert.deepEqual(describeBackup({ exercises: list }), { exercises: 3, mine: 1, edited: 1, deleted: 1 });
+  assert.deepEqual(describeBackup({ exercises: list, workouts: [workout, deleteWorkout(workout, DAY_2)] }), {
+    exercises: 3, mine: 1, edited: 1, deleted: 1, workouts: 1,
+  });
 });
 
 test('names the file by the local date', () => {
