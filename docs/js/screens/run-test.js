@@ -1,8 +1,11 @@
 import { formatClock, formatMiles, formatPace } from '../core/format.js';
+import { listContents } from '../core/gpx-contents.js';
 import { looksLikeGpx, parseGpx, RunFileError } from '../core/gpx.js';
 import { measureRun } from '../core/run.js';
 
 const START_OF_FILE_BYTES = 65536;
+const MAX_VALUE_LENGTH = 80;
+const shorten = (text) => (text.length > MAX_VALUE_LENGTH ? `${text.slice(0, MAX_VALUE_LENGTH)}…` : text);
 const element = (id) => document.getElementById(id);
 
 const PROBLEMS = {
@@ -17,7 +20,8 @@ async function readRun(file) {
   // Check the start first, so choosing a long video doesn't fill the memory.
   const start = await file.slice(0, START_OF_FILE_BYTES).text();
   if (!looksLikeGpx(start)) throw new RunFileError('not-gpx');
-  return measureRun(parseGpx(await file.text()));
+  const xml = await file.text();
+  return { run: measureRun(parseGpx(xml)), contents: listContents(xml) };
 }
 
 function showRun(run) {
@@ -30,6 +34,27 @@ function showRun(run) {
   element('run-pauses').textContent = run.pauses;
   element('run-points').textContent = run.goodPoints.toLocaleString('en-US');
   element('run-dropped').textContent = run.droppedPoints.toLocaleString('en-US');
+}
+
+function showContents({ droppedBecause }, { fields, speedMeters }) {
+  const { incomplete, outOfOrder, jump } = droppedBecause;
+  const rows = [
+    ['Distance from recorded speeds', speedMeters === null ? 'No speeds in the file' : formatMiles(speedMeters)],
+    ['Why points were ignored', `${jump} jumped, ${outOfOrder} out of order, ${incomplete} incomplete`],
+    ...fields.map(({ name, count, first, last }) => [
+      name,
+      count === 1 ? shorten(first) : `${count.toLocaleString('en-US')} times, from ${shorten(first)} to ${shorten(last)}`,
+    ]),
+  ];
+  element('run-contents').replaceChildren(...rows.map(([name, value]) => {
+    const row = document.createElement('div');
+    const label = document.createElement('dt');
+    const detail = document.createElement('dd');
+    label.textContent = name;
+    detail.textContent = value;
+    row.append(label, detail);
+    return row;
+  }));
 }
 
 export function setUpRunTest() {
@@ -45,9 +70,10 @@ export function setUpRunTest() {
     result.hidden = true;
     message.textContent = `Reading ${file.name}…`;
     try {
-      const run = await readRun(file);
+      const { run, contents } = await readRun(file);
       if (latest !== file) return;
       showRun(run);
+      showContents(run, contents);
       result.hidden = false;
       message.textContent = file.name;
     } catch (error) {

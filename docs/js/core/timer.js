@@ -2,6 +2,7 @@
 // from the current time, so it is right after the phone has been locked.
 const COUNT_IN_SEC = 3;
 const TOO_LATE_SEC = 1;
+const PLAN_AHEAD_SEC = 0.4;
 
 export function timerState({ totalSec }, startedAtMs, nowMs) {
   const elapsedSec = Math.min(totalSec, Math.max(0, (nowMs - startedAtMs) / 1000));
@@ -21,4 +22,15 @@ export function cuesBetween({ totalSec, phaseSec }, fromSec, toSec) {
     else if (left <= COUNT_IN_SEC) cues.push({ atSec, kind: 'count' });
   }
   return cues;
+}
+
+// Cues to hand to the sound clock now. Checks run unevenly, so each cue is
+// handed over a little early with the exact time left until it is due.
+export function nextCues(plan, plannedUpTo, elapsedSec) {
+  const upTo = Math.min(plan.totalSec, elapsedSec + PLAN_AHEAD_SEC);
+  const cues = cuesBetween(plan, plannedUpTo, upTo).map(({ atSec, kind }) => ({
+    kind,
+    delaySec: Math.max(0, atSec - elapsedSec),
+  }));
+  return { cues, plannedUpTo: Math.max(plannedUpTo, upTo) };
 }

@@ -61,12 +61,14 @@ test('drops and counts each kind of bad point without changing the distance', ()
     ...steady(105, 200, 315),
   ]);
   assert.equal(run.droppedPoints, 7);
+  assert.deepEqual(run.droppedBecause, { incomplete: 4, outOfOrder: 2, jump: 1 });
   near(run.distanceMeters, 600);
 });
 
 test('a first point far from the rest is the bad one', () => {
   const run = measure([point(0, 50000), ...steady(5, 605)]);
   assert.equal(run.droppedPoints, 1);
+  assert.deepEqual(run.droppedBecause, { incomplete: 0, outOfOrder: 0, jump: 1 });
   near(run.distanceMeters, 1800);
   assert.equal(run.elapsedSec, 600);
 });
