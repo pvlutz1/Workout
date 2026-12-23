@@ -26,6 +26,16 @@ const UPGRADES = [
       if (reading.result) settings.put({ sound: START_SOUND, ...reading.result });
     };
   },
+  (database, transaction) => {
+    database.createObjectStore('rows', { keyPath: 'id' });
+    const settings = transaction.objectStore('settings');
+    const reading = settings.get(SETTINGS_ID);
+    reading.onsuccess = () => {
+      // From version 1 or 2, this reads before the step above has written, so
+      // it must add the sound as well.
+      if (reading.result) settings.put({ sound: START_SOUND, rowUnit: null, ...reading.result });
+    };
+  },
 ];
 export const DATABASE_VERSION = UPGRADES.length;
 

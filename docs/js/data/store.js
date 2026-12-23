@@ -11,7 +11,7 @@ import { STARTER_DATE, STARTER_LIBRARY } from './starter-library.js';
 
 const newSettings = (now) => ({
   id: SETTINGS_ID, createdAt: now, updatedAt: now, firstChangeAt: null, lastChangeAt: null, lastBackupAt: null,
-  sound: START_SOUND,
+  sound: START_SOUND, rowUnit: null,
 });
 
 export function createStore({
@@ -69,22 +69,30 @@ export function createStore({
 
     readSessions: async () => (await database.readAll()).sessions,
 
-    // The unfinished workout. It isn't part of backups, so saving it doesn't
+    readRows: async () => (await database.readAll()).rows,
+    deleteRow: async (id) => saveChange(await database.readAll(), {}, { remove: { rows: [id] } }),
+
+    // The unfinished workout or row. It isn't part of backups, so saving it doesn't
     // count as a change.
     readActive: async () => (await database.readAll())[ACTIVE_STORE][0] ?? null,
     saveActive: (active) => database.save({ [ACTIVE_STORE]: [active] }),
     dropActive: () => database.save({}, { remove: { [ACTIVE_STORE]: [ACTIVE_ID] } }),
-    // Adds the session and clears the unfinished workout in one step, so
-    // neither can be lost or doubled. makeSession gets an id and the time.
-    async finishActive(makeSession) {
-      const session = makeSession(newId(), now());
-      await saveChange(await database.readAll(), { sessions: [session] }, { remove: { [ACTIVE_STORE]: [ACTIVE_ID] } });
-      return session;
+    // Adds the finished record and clears the unfinished one in one step, so
+    // neither can be lost or doubled. makeRecord gets an id and the time.
+    async finishActive(makeRecord, name = 'sessions') {
+      const record = makeRecord(newId(), now());
+      await saveChange(await database.readAll(), { [name]: [record] }, { remove: { [ACTIVE_STORE]: [ACTIVE_ID] } });
+      return record;
     },
 
     async changeSound(sound) {
       const settings = settingsIn(await database.readAll());
       await database.save({ settings: [{ ...settings, sound: { ...settings.sound, ...sound }, updatedAt: now() }] });
+    },
+
+    async changeRowUnit(rowUnit) {
+      const settings = settingsIn(await database.readAll());
+      await database.save({ settings: [{ ...settings, rowUnit, updatedAt: now() }] });
     },
 
     makeBackup: async () => makeBackup(await database.readAll(), now()),

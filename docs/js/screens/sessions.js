@@ -15,7 +15,7 @@ export const showDay = (iso, timeZone) => {
     return new Date(iso).toLocaleDateString('en-US', options); // a time zone this browser doesn't know
   }
 };
-const showTime = (iso, timeZone) => {
+export const showTime = (iso, timeZone) => {
   const options = { dateStyle: 'full', timeStyle: 'short' };
   try {
     return new Date(iso).toLocaleString('en-US', { ...options, timeZone });

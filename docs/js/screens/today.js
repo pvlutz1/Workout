@@ -24,6 +24,7 @@ export const todayScreen = (store, drafts, live) => async () => {
   const toStart = workouts.filter(isReady)
     .sort((a, b) => (done.get(b.id) ?? '').localeCompare(done.get(a.id) ?? '')).slice(0, SHOWN);
   const week = thisWeek(sessions, new Date());
+  const rowWeek = thisWeek(await store.readRows(), new Date());
   const unfinished = make('div');
   const problem = make('div');
   if (await live.open()) {
@@ -72,9 +73,15 @@ export const todayScreen = (store, drafts, live) => async () => {
         sessionRows(sessions.slice(0, SHOWN)),
         sessions.length > SHOWN ? make('a', { class: 'button secondary', href: '#history' }, 'See all') : null) : null,
       make('section', {},
+        make('h2', {}, 'Rowing'),
+        make('p', {}, rowWeek.count === 0
+          ? 'Time a piece and track your bests.'
+          : `This week: ${rowWeek.count} row${rowWeek.count === 1 ? '' : 's'}, ${Math.round(rowWeek.seconds / 60)} min.`),
+        make('a', { class: 'button secondary', href: '#row' }, 'Row')),
+      make('section', {},
         make('h2', {}, 'Exercise library'),
         make('p', {}, `${exercises.length} movements to browse, change and add to.`),
         make('a', { class: 'button secondary', href: '#library' }, 'Open the library')),
-      make('p', { class: 'muted' }, 'Rowing and runs come in later versions.')),
+      make('p', { class: 'muted' }, 'Runs come in a later version.')),
   };
 };

@@ -14,6 +14,8 @@ import { movementPickerScreen } from './screens/movement-picker.js';
 import { title } from './screens/parts.js';
 import { playerScreen } from './screens/player.js';
 import { setUpRunTest } from './screens/run-test.js';
+import { rowDoneScreen } from './screens/row-done.js';
+import { rowScreen, rowStartScreen } from './screens/rows.js';
 import { sessionScreen, sessionsScreen } from './screens/sessions.js';
 import { settingsScreen } from './screens/settings.js';
 import { setUpTimerTest } from './screens/timer-test.js';
@@ -85,6 +87,9 @@ startRouter({
     [/^workouts\/([^/]+)$/, afterStart(builderScreen(store, drafts, live))],
     [/^play$/, afterStart(playerScreen(store, live))],
     [/^finish$/, afterStart(finishScreen(store, drafts, live))],
+    [/^row$/, afterStart(rowStartScreen(store, live))],
+    [/^row\/done$/, afterStart(rowDoneScreen(store, live))],
+    [/^row\/([^/]+)$/, afterStart(rowScreen(store))],
     [/^history$/, afterStart(sessionsScreen(store))],
     [/^history\/([^/]+)$/, afterStart(sessionScreen(store))],
     [/^library$/, afterStart(libraryScreen(store))],

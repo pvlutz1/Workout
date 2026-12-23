@@ -2,6 +2,7 @@
 import { EQUIPMENT, isUntouched, LEVELS, SIDES } from './library.js';
 import { SCHEMA_VERSION, SETTINGS_ID, SOUND_MODES, START_SOUND, STORES, VOLUMES } from './data-format.js';
 import { areEvents, areResults, isDuration, isEffort, isPlan } from './results.js';
+import { isRowUnit, ROW_FIELDS } from './rowing.js';
 import { areBlocks } from './workout.js';
 
 const FORMAT = 'workout-site-backup';
@@ -68,24 +69,26 @@ const STORE_FIELDS = {
     effort: isEffort,
     note: (value) => typeof value === 'string',
   },
+  rows: { startedAt: isTime, timeZone: isText, ...ROW_FIELDS },
   settings: {
     id: (value) => value === SETTINGS_ID,
     firstChangeAt: isTimeOrNull,
     lastChangeAt: isTimeOrNull,
     lastBackupAt: isTimeOrNull,
     sound: (value) => isObject(value) && SOUND_MODES.includes(value.mode) && VOLUMES.includes(value.volume),
+    rowUnit: isRowUnit,
   },
 };
 
 // One step per schema version: UPGRADES[0] turns the stores of a version 1
 // backup into version 2, and so on.
+const withSetting = (settings, added) => (Array.isArray(settings)
+  ? settings.map((record) => (isObject(record) ? { ...added, ...record } : record))
+  : settings);
 const UPGRADES = [
   (stores) => ({ ...stores, workouts: [] }),
-  ({ settings, ...stores }) => ({
-    ...stores,
-    sessions: [],
-    settings: Array.isArray(settings) ? settings.map((record) => isObject(record) ? { sound: START_SOUND, ...record } : record) : settings,
-  }),
+  (stores) => ({ ...stores, sessions: [], settings: withSetting(stores.settings, { sound: START_SOUND }) }),
+  (stores) => ({ ...stores, rows: [], settings: withSetting(stores.settings, { rowUnit: null }) }),
 ];
 
 function isGoodStore(store, records) {
@@ -137,7 +140,7 @@ export function mergeBackup(data, backupData) {
   return changes;
 }
 
-export function describeBackup({ exercises, workouts, sessions }) {
+export function describeBackup({ exercises, workouts, sessions, rows }) {
   const kept = exercises.filter((exercise) => exercise.deletedAt === null);
   const mine = kept.filter((exercise) => exercise.source === 'mine').length;
   return {
@@ -147,6 +150,7 @@ export function describeBackup({ exercises, workouts, sessions }) {
     deleted: exercises.length - kept.length,
     workouts: workouts.filter((workout) => workout.deletedAt === null).length,
     sessions: sessions.length,
+    rows: rows.length,
   };
 }
 

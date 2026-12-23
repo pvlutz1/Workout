@@ -127,6 +127,9 @@ CIRCUIT                           4:00 on, 1:00 break
 - Distance pieces count up. The site can't see the rower, so you tap **Stop** when the monitor reaches the distance. Time pieces count down, beep and stop themselves.
 - Then enter the distance, plus these optional items: count/min or total strokes, resistance level 1-8, and a note.
 - The site shows the split per 500 m, the average stroke rate, and any new best.
+- A 5-second countdown comes first, as for a workout. A custom piece of a standard length counts as that standard piece. **[my call]**
+- **Pause** stops the clock, but a row paused on the way can't be a best, because the time would be too good. This also applies when iOS closes the site and the row is resumed. Pause also shows **End row**. **[my call]**
+- The Row screen also lists the bests and the finished rows, until the History tab comes in milestone 8. A saved row can already be deleted, after a question, because a mistyped distance would otherwise stay a best. Correcting one comes in milestone 8. **[my call]**
 
 ### 3.6 Runs
 
@@ -256,7 +259,8 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 - 500 m, 2k and 5k bests: the fastest piece of that type with a distance from the target up to 2% over. The recorded time is used unchanged.
 - 30 min best: the longest distance in a completed 30-minute piece.
 - Bests show the resistance level used. Distances from a magnetic home rower can't be compared with other machines, only with this one.
-- **To check in milestone 6:** which unit the monitor uses for distance. The entry form can take m, km or miles and remembers the choice.
+- **To check in milestone 6:** which unit the monitor uses for distance. The entry form can take m, km or miles and remembers the choice. Settings can change it.
+- A monitor in km or miles shows two decimals, so it can't show every target exactly. The target rounded that way, such as 0.31 mi for 500 m, counts as the target. **[my call]**
 
 ## 8. Run rules
 
@@ -315,10 +319,10 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 | `exercises` | `name`, `level`, `equipment[]`, `muscles[]`, `instructions[]`, `side`, `source` (`starter` or `mine`), `starterId`, `editedByMe`, `deletedAt` |
 | `workouts` | `name`, `note`, `blocks[]`, `deletedAt` |
 | `sessions` | `workoutId`, `workoutName`, `startedAt`, `timeZone`, `durationSec` (without pauses and the opening countdown), `status` (`complete` or `partial`), `plan` (full copy), `events[]`, `results[]`, `effort`, `note` |
-| `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
+| `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec` (without pauses and the countdown), `pausedSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
 | `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction), `droppedPoints`, `note` |
 | `routes` | `runId`, `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
-| `settings` | One record: `sound` (`mode` and `volume`), theme, rower unit, and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
+| `settings` | One record: `sound` (`mode` and `volume`), theme, `rowUnit` (`m`, `km`, `mi`, or null until it is chosen), and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
 | `active` | The unfinished session or row, if any. Not exported |
 
 A block:
@@ -441,11 +445,11 @@ Nothing is saved in this milestone.
 
 ### 5. Player and logging
 
-- [ ] A shortened circuit of 3 movements, 20-second slots, 2 sets and a 15-second break runs hands-free and ends at 2:15, within 1 second, not counting the opening countdown.
-- [ ] Pause for 30 seconds, skip one movement and go back once: the timer and the log are both right.
-- [ ] Each block type can be played and logged.
-- [ ] Force-closing the site during a workout and reopening it offers Resume.
-- [ ] After renaming, then deleting, an exercise used in a logged workout, that history entry is unchanged.
+- [x] A shortened circuit of 3 movements, 20-second slots, 2 sets and a 15-second break runs hands-free and ends at 2:15, within 1 second, not counting the opening countdown.
+- [x] Pause for 30 seconds, skip one movement and go back once: the timer and the log are both right.
+- [x] Each block type can be played and logged.
+- [x] Force-closing the site during a workout and reopening it offers Resume.
+- [x] After renaming, then deleting, an exercise used in a logged workout, that history entry is unchanged.
 
 ### 6. Rowing
 

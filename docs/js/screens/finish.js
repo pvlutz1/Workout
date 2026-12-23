@@ -32,8 +32,8 @@ function loadField({ label, ...choice }) {
 
 export const finishScreen = (store, drafts, live) => async () => {
   const active = await live.open();
-  if (!active || !live.state().isOver) {
-    goInstead(active ? 'play' : 'today');
+  if (live.route() !== 'finish') {
+    goInstead(live.route());
     return { tabs: false, content: '' };
   }
   const { plan } = active;

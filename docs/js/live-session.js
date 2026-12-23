@@ -1,6 +1,7 @@
-// The workout that is running now: its events, sounds, screen lock and saving.
+// The workout or row that is running now: its events, sounds, screen lock and saving.
 // The screens show what this reports.
 import { START_SOUND } from './core/data-format.js';
+import { createRow, makeRowSteps, newActiveRow, newRowReview } from './core/rowing.js';
 import { createSession, newReview } from './core/results.js';
 import {
   mainAction, makePlan, makeSteps, newActive, nextSounds, pauseWhereSeen, sessionState,
@@ -19,26 +20,29 @@ export function createLiveSession({
   wakeLock = { request: (type) => navigator.wakeLock.request(type) },
   now = Date.now,
 }) {
-  let active = null; // as saved, or null when there is no unfinished workout
+  let active = null; // as saved, or null when nothing is unfinished
   let steps = [];
   let planned = null;
   let lastMainTap = 0;
   let screenStaysOn = true;
   let isSaving = true;
   let saves = Promise.resolve();
-  let soundSetting = START_SOUND;
+  let settings = { sound: START_SOUND, rowUnit: null };
 
   const lock = createScreenLock({ page, wakeLock, onChange: (isOn) => { screenStaysOn = isOn; } });
   const time = () => new Date(now()).toISOString();
   const state = () => sessionState(active.plan, steps, active.events, now());
 
+  const isRow = () => active?.kind === 'row';
+
   function use(record) {
     active = record;
-    steps = record ? makeSteps(record.plan) : [];
+    if (!record) steps = [];
+    else steps = isRow() ? makeRowSteps(record.piece) : makeSteps(record.plan);
     planned = null;
   }
 
-  // Saves in order, and keeps the workout going when saving fails.
+  // Saves in order, and keeps the timer going when saving fails.
   function save() {
     const record = active;
     saves = saves.then(() => store.saveActive(record)).then(
@@ -61,17 +65,36 @@ export function createLiveSession({
 
   // Both need the tap that this is called from.
   function turnOn() {
-    sound.setVolume(soundSetting.volume);
-    sound.unlock(AUDIO_TYPES[soundSetting.mode]);
+    sound.setVolume(settings.sound.volume);
+    sound.unlock(AUDIO_TYPES[settings.sound.mode]);
     screenStaysOn = true;
     lock.start();
   }
 
-  const live = {
-    useSettings(settings) { soundSetting = settings.sound; },
-    soundMode: () => soundSetting.mode,
+  // Call from a tap. Returns false when something else is unfinished.
+  async function begin(makeRecord) {
+    turnOn();
+    try {
+      if (await live.open()) {
+        lock.stop();
+        return false;
+      }
+      const record = await makeRecord(Intl.DateTimeFormat().resolvedOptions().timeZone);
+      await store.saveActive(record);
+      use(record);
+      return true;
+    } catch (error) {
+      lock.stop();
+      throw error;
+    }
+  }
 
-    // The unfinished workout, if any. One that was running when the site was
+  const live = {
+    useSettings(changes) { settings = { ...settings, ...changes }; },
+    soundMode: () => settings.sound.mode,
+    rowUnit: () => settings.rowUnit,
+
+    // The unfinished workout or row, if any. One that was running when the site was
     // closed is paused at the last moment it was seen.
     async open() {
       if (!active) {
@@ -81,28 +104,21 @@ export function createLiveSession({
       return active;
     },
     current: () => active,
+    isRow,
+    // The screen on which the unfinished one goes on.
+    route() {
+      if (!active) return 'today';
+      if (!state().isOver) return 'play';
+      return isRow() ? 'row/done' : 'finish';
+    },
     steps: () => steps,
     state,
 
-    // Call from a tap. Returns false when another workout is unfinished.
-    async start({ workout, workoutId, isSaved }) {
-      turnOn();
-      try {
-        if (await live.open()) {
-          lock.stop();
-          return false;
-        }
-        const plan = makePlan(workout, await store.readExercises());
-        const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-        const record = newActive({ workoutId, isSaved, plan, timeZone }, time());
-        await store.saveActive(record);
-        use(record);
-        return true;
-      } catch (error) {
-        lock.stop();
-        throw error;
-      }
-    },
+    start: ({ workout, workoutId, isSaved }) => begin(async (timeZone) => {
+      const plan = makePlan(workout, await store.readExercises());
+      return newActive({ workoutId, isSaved, plan, timeZone }, time());
+    }),
+    startRow: (piece) => begin((timeZone) => newActiveRow(piece, timeZone, time())),
 
     // Called often while the player shows.
     tick() {
@@ -163,13 +179,13 @@ export function createLiveSession({
     // After the phone was locked or a call took the sound.
     wake: () => sound.wake(),
     ensureSound() {
-      if (!sound.isReady()) sound.unlock(AUDIO_TYPES[soundSetting.mode]);
+      if (!sound.isReady()) sound.unlock(AUDIO_TYPES[settings.sound.mode]);
     },
     status: () => ({ screenStaysOn, isSaving, hasSound: sound.isReady() }),
 
-    // The finish screen
+    // The finish screens
 
-    review: () => active.review ?? newReview(active.plan, steps, state().records),
+    review: () => active.review ?? (isRow() ? newRowReview(settings.rowUnit) : newReview(active.plan, steps, state().records)),
     saveReview(review) {
       active = { ...active, review };
       return save();
@@ -178,11 +194,15 @@ export function createLiveSession({
       active = { ...active, workoutId, isSaved: true, plan: { ...active.plan, name: workoutName } };
       return save();
     },
+    // The row as it would be saved with this review.
+    previewRow: (review) => createRow({ ...active, review }, steps, 'preview', time()),
     async finish() {
       await saves;
-      const session = await store.finishActive((id, at) => createSession(active, steps, id, at));
+      const record = isRow()
+        ? await store.finishActive((id, at) => createRow(active, steps, id, at), 'rows')
+        : await store.finishActive((id, at) => createSession(active, steps, id, at));
       use(null);
-      return session;
+      return record;
     },
     async discard() {
       await saves;

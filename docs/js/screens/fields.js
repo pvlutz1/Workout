@@ -1,5 +1,5 @@
 // The controls of the workout builder.
-import { formatClock } from '../core/format.js';
+import { formatClock, parseNumber } from '../core/format.js';
 import { button, make } from '../dom.js';
 
 const steps = (from, to, step) => Array.from({ length: (to - from) / step + 1 }, (_, index) => from + index * step);
@@ -28,23 +28,26 @@ export function durationField({ label, value, canBeNone = false, key, onchange }
 }
 
 // A number to type. onchange is called only with a number that `isGood`
-// accepts. Anything else shows `problem` and marks the field.
-function numberInput({ id, value, key, inputmode, isGood, problem, onchange }) {
+// accepts. Anything else shows `problem`, marks the field and calls onbad. With
+// isOptional, an empty field is good and gives null.
+function numberInput({ id, value, key, inputmode, isGood, problem, onchange, onbad = () => {}, isOptional = false }) {
   const message = make('p', { id: `${id}-problem`, class: 'field-problem', role: 'alert' });
   const input = make('input', {
     id, type: 'text', inputmode, autocomplete: 'off', 'data-key': key, 'aria-describedby': message.id,
     onfocus: () => input.select(),
     oninput: () => check(),
   });
-  input.value = String(value);
+  input.value = value === null ? '' : String(value);
   function check() {
-    const number = input.value.trim() === '' ? NaN : Number(input.value.replace(',', '.'));
-    const good = isGood(number);
+    const isEmpty = isOptional && input.value.trim() === '';
+    const number = isEmpty ? null : parseNumber(input.value);
+    const good = isEmpty || isGood(number);
     message.textContent = good ? '' : problem;
     input.setAttribute('aria-invalid', !good);
     if (good) onchange(number);
+    else onbad();
   }
-  return { input, message, set(number) { input.value = String(number); check(); } };
+  return { input, message, check, set(number) { input.value = String(number); check(); } };
 }
 
 // A whole number with minus and plus buttons.
@@ -75,6 +78,14 @@ export function weightField({ label, value, key, isGood, onchange }) {
     id, value, key, inputmode: 'decimal', isGood, problem: 'Enter a weight from 0.5 to 1000.', onchange,
   });
   return line(id, label, input, message);
+}
+
+// A number that may be left out. Returns the line and a function that checks it
+// again, for when what is allowed has changed.
+export function optionalField({ label, ...options }) {
+  const id = newId();
+  const { input, message, check } = numberInput({ id, isOptional: true, ...options });
+  return { line: line(id, label, input, message), check };
 }
 
 export function textField({ label, value, key, onchange }) {

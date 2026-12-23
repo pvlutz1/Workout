@@ -17,3 +17,18 @@ export function formatMiles(meters) {
 export function formatPace(seconds, meters) {
   return `${formatClock(seconds / (meters / METERS_PER_MILE))} /mi`;
 }
+
+export function formatTenths(seconds) {
+  const tenths = Math.round(seconds * 10);
+  return `${formatClock(Math.floor(tenths / 10))}.${tenths % 10}`;
+}
+
+export const formatMeters = (meters) => `${Math.round(meters).toLocaleString('en-US')} m`;
+
+// A typed number, or NaN. "2,000" is two thousand, and "0,5" is a half.
+export function parseNumber(text) {
+  const typed = text.trim();
+  if (typed === '') return NaN;
+  const isThousands = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(typed);
+  return Number(isThousands ? typed.replaceAll(',', '') : typed.replace(',', '.'));
+}

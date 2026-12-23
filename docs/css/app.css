@@ -74,6 +74,7 @@ h2,
 .player-name,
 .player-dose,
 .result-time,
+.best-value,
 .main-number dd,
 .length,
 #estimate {
@@ -1112,6 +1113,11 @@ details[open] .icon {
   gap: 0.75rem;
 }
 
+/* Rowing has no steps to go back to or skip. */
+.player-controls.single {
+  grid-template-columns: 1fr;
+}
+
 .player-button {
   display: flex;
   align-items: center;
@@ -1129,7 +1135,7 @@ details[open] .icon {
   touch-action: manipulation;
 }
 
-.player-controls > :is(:first-child, :last-child) {
+.player-controls:not(.single) > :is(:first-child, :last-child) {
   flex-direction: column;
   gap: 0;
   font-size: 1rem;
@@ -1202,6 +1208,10 @@ details[open] .icon {
   line-height: 1;
 }
 
+.levels .chip {
+  flex: 1 0 20%;
+}
+
 .effort .chip {
   flex: 1 0 17%;
   font-variant-numeric: tabular-nums;
@@ -1214,6 +1224,53 @@ details[open] .icon {
 .session-note {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Rowing */
+
+section > dl:first-child {
+  margin-top: 0;
+}
+
+.bests + p {
+  margin-top: 0.75rem;
+}
+
+.bests {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.best {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 60px;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.best-value {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.outcome:not(:empty) {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--corner);
+  background: var(--fill);
+}
+
+.outcome p {
+  margin: 0;
+}
+
+.outcome .split {
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {
