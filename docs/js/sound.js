@@ -5,6 +5,8 @@ const TONES = {
   finish: { hertz: 1320, seconds: 1.2 },
 };
 
+const LOUDNESS = { low: 0.2, medium: 0.45, high: 0.8 };
+
 const RESUME_WAIT_MS = 1000;
 
 export function createSound({
@@ -15,6 +17,7 @@ export function createSound({
 } = {}) {
   let context = null;
   let currentMode = null;
+  let loudness = LOUDNESS.high;
   const playing = new Set();
 
   // After another app takes over the sound, resume() may never answer.
@@ -62,6 +65,8 @@ export function createSound({
       return `Sound engine: ${context?.state ?? 'off'}. iPhone sound type: ${session}.`;
     },
 
+    setVolume(volume) { loudness = LOUDNESS[volume]; },
+
     isReady: () => context?.state === 'running',
 
     // Stops everything playing or waiting to play.
@@ -77,8 +82,8 @@ export function createSound({
       const tone = new OscillatorNode(context, { frequency: hertz });
       const volume = new GainNode(context, { gain: 0 });
       volume.gain.setValueAtTime(0, start);
-      volume.gain.linearRampToValueAtTime(0.8, start + 0.01);
-      volume.gain.setValueAtTime(0.8, start + seconds - 0.03);
+      volume.gain.linearRampToValueAtTime(loudness, start + 0.01);
+      volume.gain.setValueAtTime(loudness, start + seconds - 0.03);
       volume.gain.linearRampToValueAtTime(0, start + seconds);
       tone.connect(volume).connect(context.destination);
       playing.add(tone);

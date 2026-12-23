@@ -55,6 +55,7 @@ test('text and its background differ enough to read, and colors live in one plac
     ...['text', 'muted', 'accent', 'notice', 'danger', 'beginner', 'intermediate', 'expert']
       .flatMap((text) => ['background', 'surface'].map((behind) => [text, behind])),
     ['muted', 'bar'], ['accent', 'bar'], ['text', 'fill'], ['accent', 'fill'], ['danger', 'fill'], ['on-accent', 'accent'],
+    ...['work', 'rest', 'break'].flatMap((phase) => [[`on-${phase}`, phase], [`on-${phase}`, `${phase}-button`]]),
   ];
   for (const [text, behind] of pairs) {
     assert.ok(contrast(text, behind) >= 4.5, `${text} on ${behind}: ${contrast(text, behind).toFixed(1)}`);

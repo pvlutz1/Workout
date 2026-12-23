@@ -113,8 +113,13 @@ CIRCUIT                           4:00 on, 1:00 break
 - A 5-second countdown, then a large timer, the current movement with its target and weight, what comes next, and set and round numbers.
 - Buttons: **Pause/Resume**, **Back**, **Skip**, and one large main button whose label depends on the block ("Round done", "Set done", "Finish").
 - Work, rest and break have different colors and also different words.
+- **Back** goes to the step before, and at the first movement starts it again. Something once finished stays logged as done. **[my call]**
+- **Pause** also shows **End workout**, so it can't be tapped by accident. Leaving the player pauses the workout. **[my call]**
+- Between blocks the player waits for **Start next block**, then counts down 5 seconds, because the next block may need other weights. **[my call]**
+- A hold that is shorter than its slot turns into rest for what is left. In a circuit with reps the site can't know when you finish, so the whole slot counts as work. **[my call]**
 - Ending early asks for confirmation, then offers **Save what I did** or **Discard**.
-- Finish screen: every target is filled in as done. Correct any reps or weight, add a note, and rate the effort from 1 to 10 if wanted. Saving without changes takes one tap.
+- Finish screen: every target is filled in as done. Correct any reps or weight, add a note, and rate the effort from 1 to 10 if wanted. Saving without changes takes one tap. An amount of 0 means not done. If the site closes before you save, Today offers it again.
+- A saved workout opens as an entry that shows the plan and what was done. Today lists the latest three, with **See all**, until the History tab comes in milestone 8. **[my call]**
 
 ### 3.5 Row
 
@@ -235,10 +240,10 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 
 > Your screen may turn off. In iPhone Settings, open Display & Brightness, then Auto-Lock, and choose Never. Change it back after your workout.
 
-**Sound.** Beeps for the last 3 seconds of each phase, and a different tone when work, rest or the workout begins or ends. The Start tap unlocks sound. Every cue also has a visible change.
+**Sound.** Beeps for the last 3 seconds of each phase, and a different tone when work, rest or the workout begins or ends. The Start tap unlocks sound. The volume is low, medium or high. Every cue also has a visible change.
 
 - **Always beep, even in silent mode** (default) uses the browser's `playback` audio type.
-- **No beeps in silent mode** uses the `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
+- **No beeps in silent mode** is in Settings, away from the player, and asks before it changes. While it is on, Settings and the opening countdown say so, because it was picked by accident twice during the tests. It uses the `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
 - **Tested in milestone 2** on the owner's iPhone, with music playing through its speaker and silent mode on. The first setting was heard and the music kept playing. The second was silent. Browsers are allowed to pause music for `playback`, so check this again if music starts stopping.
 - Hand each beep to the sound clock a little early with its exact delay. After an interruption, such as a call, the next tap starts the sound again.
 - iPhones don't play website sounds reliably once the screen is off, so the site makes no promise of that.
@@ -309,11 +314,11 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 |---|---|
 | `exercises` | `name`, `level`, `equipment[]`, `muscles[]`, `instructions[]`, `side`, `source` (`starter` or `mine`), `starterId`, `editedByMe`, `deletedAt` |
 | `workouts` | `name`, `note`, `blocks[]`, `deletedAt` |
-| `sessions` | `workoutId`, `workoutName`, `startedAt`, `timeZone`, `durationSec`, `status` (`complete` or `partial`), `plan` (full copy), `events[]`, `results[]`, `effort`, `note` |
+| `sessions` | `workoutId`, `workoutName`, `startedAt`, `timeZone`, `durationSec` (without pauses and the opening countdown), `status` (`complete` or `partial`), `plan` (full copy), `events[]`, `results[]`, `effort`, `note` |
 | `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
 | `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction), `droppedPoints`, `note` |
 | `routes` | `runId`, `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
-| `settings` | One record: sound, theme, rower unit, and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
+| `settings` | One record: `sound` (`mode` and `volume`), theme, rower unit, and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
 | `active` | The unfinished session or row, if any. Not exported |
 
 A block:
@@ -338,6 +343,15 @@ A block:
   ]
 }
 ```
+
+A session's `results[]` has one entry per block, in the order of the plan:
+
+| Block | Result |
+|---|---|
+| Circuit with slots, reps | `entries[]`: `itemIndex`, `set`, `round`, `reps` or `sec` (0 is not done), `load` |
+| Open circuit | `sets[]` with `rounds` and `extraReps`, and `loads[]` |
+| Timed | `intervals`, `reps` (or null), `loads[]` |
+| For time | `finished`, `totalSec`, `roundSecs[]`, `loads[]` |
 
 Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`. The other block types are `reps`, `timed` and `forTime`.
 
@@ -413,17 +427,17 @@ Nothing is saved in this milestone.
 
 ### 4. Workout builder
 
-- [ ] The example circuit in section 3.3 can be built in under 3 minutes and shows 24 min.
-- [ ] Each block type can be added, edited, reordered and removed.
-- [ ] A saved workout can be reopened, changed and duplicated. Changing the copy leaves the original alone.
-- [ ] Backup and restore include workouts.
+- [x] The example circuit in section 3.3 can be built in under 3 minutes and shows 24 min.
+- [x] Each block type can be added, edited, reordered and removed.
+- [x] A saved workout can be reopened, changed and duplicated. Changing the copy leaves the original alone.
+- [x] Backup and restore include workouts.
 
 ### 4b. Ask Claude for a workout
 
-- [ ] The copied request, pasted into the Claude app with a wish, gives an answer the site can read.
-- [ ] That answer opens in the builder with the right movements, times and weights, and can be saved.
-- [ ] An answer with an exercise that isn't in the library names it and offers a way on.
-- [ ] Pasting other text, or half an answer, shows the error and changes nothing.
+- [x] The copied request, pasted into the Claude app with a wish, gives an answer the site can read.
+- [x] That answer opens in the builder with the right movements, times and weights, and can be saved.
+- [x] An answer with an exercise that isn't in the library names it and offers a way on.
+- [x] Pasting other text, or half an answer, shows the error and changes nothing.
 
 ### 5. Player and logging
 

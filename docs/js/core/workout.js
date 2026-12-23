@@ -211,6 +211,12 @@ function describeTarget({ target, side }) {
   return amount + { both: '', each: ' each side', alternating: ', alternating' }[side];
 }
 
+// What to do and with what, for the player: "15 reps, 50 lb".
+export const describeDose = (item, block) =>
+  [usesTarget(block) ? describeTarget(item) : '', describeLoad(item.load)].filter(Boolean).join(', ');
+
+export const labelOfBlock = ({ type }) => BLOCK_TYPES.find(({ value }) => value === type).label;
+
 export function describeItem(item, block) {
   const sideOnly = { both: '', each: 'each side', alternating: 'alternating' }[item.side];
   const parts = [
@@ -237,7 +243,7 @@ const isTarget = (target) => isObject(target) && (
 export const isWeight = (value) =>
   Number.isFinite(value) && value >= LIMITS.weight.min && value <= LIMITS.weight.max;
 
-const isLoad = (load) => isObject(load) && (
+export const isLoad = (load) => isObject(load) && (
   load.kind === 'none' ||
   (load.kind === 'band' && typeof load.label === 'string') ||
   (load.kind === 'kettlebell' && [1, 2].includes(load.count) && isWeight(load.value) && ['lb', 'kg'].includes(load.unit)));

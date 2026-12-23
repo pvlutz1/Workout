@@ -1,6 +1,7 @@
 // Making, checking and merging backup files (SPEC.md section 10).
 import { EQUIPMENT, isUntouched, LEVELS, SIDES } from './library.js';
-import { SCHEMA_VERSION, SETTINGS_ID, STORES } from './data-format.js';
+import { SCHEMA_VERSION, SETTINGS_ID, SOUND_MODES, START_SOUND, STORES, VOLUMES } from './data-format.js';
+import { areEvents, areResults, isDuration, isEffort, isPlan } from './results.js';
 import { areBlocks } from './workout.js';
 
 const FORMAT = 'workout-site-backup';
@@ -54,11 +55,25 @@ const STORE_FIELDS = {
     blocks: areBlocks,
     deletedAt: isTimeOrNull,
   },
+  sessions: {
+    workoutId: (value) => value === null || isText(value),
+    workoutName: (value) => typeof value === 'string',
+    startedAt: isTime,
+    timeZone: isText,
+    durationSec: isDuration,
+    status: (value) => value === 'complete' || value === 'partial',
+    plan: isPlan,
+    events: areEvents,
+    results: (value, { plan }) => isPlan(plan) && areResults(plan, value),
+    effort: isEffort,
+    note: (value) => typeof value === 'string',
+  },
   settings: {
     id: (value) => value === SETTINGS_ID,
     firstChangeAt: isTimeOrNull,
     lastChangeAt: isTimeOrNull,
     lastBackupAt: isTimeOrNull,
+    sound: (value) => isObject(value) && SOUND_MODES.includes(value.mode) && VOLUMES.includes(value.volume),
   },
 };
 
@@ -66,12 +81,17 @@ const STORE_FIELDS = {
 // backup into version 2, and so on.
 const UPGRADES = [
   (stores) => ({ ...stores, workouts: [] }),
+  ({ settings, ...stores }) => ({
+    ...stores,
+    sessions: [],
+    settings: Array.isArray(settings) ? settings.map((record) => isObject(record) ? { sound: START_SOUND, ...record } : record) : settings,
+  }),
 ];
 
 function isGoodStore(store, records) {
   const fields = Object.entries({ ...RECORD_FIELDS, ...STORE_FIELDS[store] });
   return Array.isArray(records) &&
-    records.every((record) => isObject(record) && fields.every(([name, check]) => check(record[name]))) &&
+    records.every((record) => isObject(record) && fields.every(([name, check]) => check(record[name], record))) &&
     new Set(records.map((record) => record.id)).size === records.length;
 }
 
@@ -117,7 +137,7 @@ export function mergeBackup(data, backupData) {
   return changes;
 }
 
-export function describeBackup({ exercises, workouts }) {
+export function describeBackup({ exercises, workouts, sessions }) {
   const kept = exercises.filter((exercise) => exercise.deletedAt === null);
   const mine = kept.filter((exercise) => exercise.source === 'mine').length;
   return {
@@ -126,6 +146,7 @@ export function describeBackup({ exercises, workouts }) {
     edited: kept.filter((exercise) => exercise.source === 'starter' && exercise.editedByMe).length,
     deleted: exercises.length - kept.length,
     workouts: workouts.filter((workout) => workout.deletedAt === null).length,
+    sessions: sessions.length,
   };
 }
 

@@ -143,3 +143,30 @@ test('a finished backup is remembered by the time it was made', async () => {
   await store.noteBackup(exportedAt);
   assert.equal((await store.readSettings()).lastBackupAt, day(1));
 });
+
+test('finishing adds the session and clears the unfinished workout in one step', async () => {
+  const active = { id: 'active', events: [] };
+  await store.saveActive(active);
+  assert.equal((await store.readSettings()).lastChangeAt, null);
+  database.failNext = true;
+  await assert.rejects(store.finishActive((id) => ({ id })));
+  assert.deepEqual(await store.readActive(), active);
+  assert.deepEqual(await store.readSessions(), []);
+  const { id } = await store.finishActive((newId) => ({ id: newId }));
+  assert.equal(await store.readActive(), null);
+  assert.deepEqual(await store.readSessions(), [{ id }]);
+  assert.equal((await store.readSettings()).lastChangeAt, now);
+});
+
+test('replacing with a backup keeps the unfinished workout', async () => {
+  const backup = await store.makeBackup();
+  await store.saveActive({ id: 'active' });
+  await store.replaceWith(readBackup(JSON.stringify(backup)));
+  assert.deepEqual(await store.readActive(), { id: 'active' });
+});
+
+test('the sound setting is remembered and is not a change to back up', async () => {
+  await store.changeSound({ volume: 'low' });
+  const { sound, lastChangeAt } = await store.readSettings();
+  assert.deepEqual([sound, lastChangeAt], [{ mode: 'always', volume: 'low' }, null]);
+});

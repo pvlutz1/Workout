@@ -1,7 +1,10 @@
 import { estimateSec, formatEstimate, isReady, itemName, sortWorkouts } from '../core/workout.js';
+import { lastDone } from '../core/results.js';
 import { button, make } from '../dom.js';
 import { icon } from '../icons.js';
 import { title, trySave, undoNotice } from './parts.js';
+import { showDay } from './sessions.js';
+import { startWorkout } from './start-workout.js';
 
 const named = (text, label, element) => {
   element.setAttribute('aria-label', `${text} ${label}`);
@@ -10,8 +13,9 @@ const named = (text, label, element) => {
 
 export const newWorkoutText = (drafts) => (drafts.read(null) ? 'Continue new workout' : 'New workout');
 
-export const workoutsScreen = (store, drafts) => async () => {
+export const workoutsScreen = (store, drafts, live) => async () => {
   const exercises = await store.readExercises();
+  const done = lastDone(await store.readSessions());
   const list = make('div');
   const newLink = make('div');
   const notice = make('div');
@@ -39,6 +43,13 @@ export const workoutsScreen = (store, drafts) => async () => {
     });
   });
 
+  // Not through run(): the sound needs the tap itself.
+  const start = (workout) => {
+    if (busy) return;
+    busy = true;
+    startWorkout(store, live, notice, { workout, workoutId: workout.id, isSaved: true }).finally(() => { busy = false; });
+  };
+
   function card(workout) {
     const { id, name, blocks } = workout;
     const movements = blocks.flatMap(({ items }) => items.map((item) => itemName(item, exercises)));
@@ -48,8 +59,10 @@ export const workoutsScreen = (store, drafts) => async () => {
         isReady(workout) ? make('span', { class: 'length' }, formatEstimate(estimateSec(workout))) : null),
       isReady(workout) ? null : make('span', { class: 'note row-extra' }, 'Not finished: a block has no movements'),
       movements.length > 0 ? make('span', { class: 'row-detail row-extra' }, movements.join(', ')) : null,
+      done.has(id) ? make('span', { class: 'row-detail row-extra' }, `Last done ${showDay(done.get(id))}`) : null,
       drafts.read(workout) ? make('span', { class: 'note row-extra' }, 'Has changes that are not saved yet') : null,
       make('div', { class: 'text-actions' },
+        isReady(workout) ? named('Start', name, button('Start', () => start(workout), 'small-button main')) : null,
         named('Edit', name, make('a', { class: 'link', href: `#workouts/${id}` }, 'Edit')),
         named('Duplicate', name, button('Duplicate', () => duplicate(workout), 'link')),
         named('Delete', name, button('Delete', () => remove(workout), 'link quiet'))));

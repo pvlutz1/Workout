@@ -2,7 +2,7 @@
 
 A personal, offline-capable workout website for one iPhone user. Static files, no server. Read `SPEC.md` before changing behavior: it holds the screens, data model, rules and milestone checks.
 
-**Status:** milestones 1 (blank site online), 2 (run file, screen and sound tests) and 3 (exercise library and backup) passed. Milestones 4 (workout builder) and 4b (ask Claude for a workout) are built and wait for their iPhone checks. The look (`SPEC.md` 3.10) is applied and waits for its iPhone check too. Next is 5 (player). Update this line as milestones pass.
+**Status:** milestones 1 (blank site online), 2 (run file, screen and sound tests), 3 (exercise library and backup), 4 (workout builder) and 4b (ask Claude for a workout) passed, and so did the look (`SPEC.md` 3.10). Milestone 5 (player and logging) is built and waits for its iPhone check. Next is 6 (rowing). Update this line as milestones pass.
 
 ## Commands
 
@@ -10,7 +10,7 @@ Needs Node 22 or later. There is nothing to install.
 
 - Run: `node tools/serve.mjs`, then open `http://localhost:8080`
 - Test everything: `node --test`
-- `tests/browser.test.mjs` and `tests/ask-claude-browser.test.mjs` run the site in a real browser when Playwright is available, and are skipped otherwise.
+- The `browser` test files in `tests/` run the site in a real browser when Playwright is available, and are skipped otherwise.
 - Test one file: `node --test tests/NAME.test.mjs`
 - Rebuild the starting library: `node tools/build-library.mjs` after editing `tools/library-list.mjs`. Raise `LIBRARY_DATE` in that file too, or phones that already have the library won't get the change
 - Deploy: merge to `main`. GitHub Pages publishes `docs/` within a few minutes.

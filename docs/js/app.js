@@ -2,15 +2,19 @@ import { createDatabase } from './data/database.js';
 import { createDrafts } from './data/drafts.js';
 import { createStore } from './data/store.js';
 import { make } from './dom.js';
+import { createLiveSession } from './live-session.js';
 import { goBack, startRouter } from './router.js';
 import { askClaudeScreen } from './screens/ask-claude.js';
 import { builderScreen } from './screens/builder.js';
 import { exerciseFormScreen } from './screens/exercise-form.js';
 import { exerciseScreen } from './screens/exercise.js';
+import { finishScreen } from './screens/finish.js';
 import { libraryScreen } from './screens/library.js';
 import { movementPickerScreen } from './screens/movement-picker.js';
 import { title } from './screens/parts.js';
+import { playerScreen } from './screens/player.js';
 import { setUpRunTest } from './screens/run-test.js';
+import { sessionScreen, sessionsScreen } from './screens/sessions.js';
 import { settingsScreen } from './screens/settings.js';
 import { setUpTimerTest } from './screens/timer-test.js';
 import { todayScreen } from './screens/today.js';
@@ -23,6 +27,7 @@ const drafts = createDrafts({
   setItem: (key, value) => localStorage.setItem(key, value),
   removeItem: (key) => localStorage.removeItem(key),
 });
+const live = createLiveSession({ store });
 const page = document.getElementById('page');
 const testsPage = document.getElementById('tests-page');
 
@@ -64,6 +69,7 @@ const afterStart = (screen) => async (address) => {
     throw error;
   });
   await started;
+  live.useSettings(await store.readSettings());
   return screen(address);
 };
 
@@ -72,16 +78,20 @@ startRouter({
   tabBar: document.getElementById('tabs'),
   onError: problemScreen,
   routes: [
-    [/^today$/, afterStart(todayScreen(store, drafts))],
-    [/^workouts$/, afterStart(workoutsScreen(store, drafts))],
+    [/^today$/, afterStart(todayScreen(store, drafts, live))],
+    [/^workouts$/, afterStart(workoutsScreen(store, drafts, live))],
     [/^workouts\/ask-claude$/, afterStart(askClaudeScreen(store, drafts))],
     [/^workouts\/([^/]+)\/add$/, afterStart(movementPickerScreen(store, drafts))],
-    [/^workouts\/([^/]+)$/, afterStart(builderScreen(store, drafts))],
+    [/^workouts\/([^/]+)$/, afterStart(builderScreen(store, drafts, live))],
+    [/^play$/, afterStart(playerScreen(store, live))],
+    [/^finish$/, afterStart(finishScreen(store, drafts, live))],
+    [/^history$/, afterStart(sessionsScreen(store))],
+    [/^history\/([^/]+)$/, afterStart(sessionScreen(store))],
     [/^library$/, afterStart(libraryScreen(store))],
     [/^library\/new$/, afterStart(exerciseFormScreen(store))],
     [/^library\/([^/]+)\/edit$/, afterStart(exerciseFormScreen(store))],
     [/^library\/([^/]+)$/, afterStart(exerciseScreen(store))],
-    [/^settings$/, afterStart(settingsScreen(store))],
+    [/^settings$/, afterStart(settingsScreen(store, live))],
     [/^settings\/tests$/, testsScreen],
   ],
 });

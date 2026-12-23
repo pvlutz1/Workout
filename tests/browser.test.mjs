@@ -77,7 +77,7 @@ test('replacing with a backup brings back a deleted exercise', options, async ()
   assert.ok(!(await rowNames()).includes('Towel Row'));
   await openSettings();
   await chooseBackup(backup);
-  await page.getByText('91 exercises in the library, 1 added by you and 0 changed by you. 0 deleted. 0 saved workouts.').waitFor();
+  await page.getByText('91 exercises in the library, 1 added by you and 0 changed by you. 0 deleted. 0 saved workouts. 0 finished workouts.').waitFor();
   await tap('Replace everything');
   await page.getByText(/You can't undo it/).waitFor();
   await tap('Replace everything');
@@ -372,7 +372,7 @@ test('backup and restore include workouts', options, async () => {
   await page.getByText('No workouts yet.').waitFor();
   await openSettings();
   await chooseBackup(backup);
-  await page.getByText(/1 saved workout\.$/).waitFor();
+  await page.getByText(/1 saved workout\./).waitFor();
   await tap('Replace everything');
   await tap('Replace everything');
   await page.getByText('Done. Everything now matches the backup.').waitFor();
