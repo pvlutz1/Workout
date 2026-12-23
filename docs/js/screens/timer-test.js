@@ -95,12 +95,15 @@ export function setUpTimerTest() {
     element('refuse-field').disabled = false;
   }
 
+  function stopEarly() {
+    if (startedAt === null) return;
+    sound.silence();
+    stop('Stopped');
+  }
+
   button.addEventListener('click', () => {
     if (startedAt === null) start();
-    else {
-      sound.silence();
-      stop('Stopped');
-    }
+    else stopEarly();
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -128,4 +131,6 @@ export function setUpTimerTest() {
     [0, 1, 2].forEach((second) => sound.play('count', second));
     sound.play('change', 3);
   });
+
+  return { stopEarly };
 }

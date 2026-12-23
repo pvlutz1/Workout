@@ -67,7 +67,7 @@ SPEC.md  CLAUDE.md
 
 ## 3. Screens
 
-A bottom bar has four tabs: **Today, Workouts, Library, History**. Settings opens from a gear on Today. The bar is hidden while a timer runs.
+A bottom bar has four tabs: **Today, Workouts, Library, History**. Each tab, store and setting appears with the milestone that builds it. Settings opens from a gear on Today. The bar is hidden while a timer runs.
 
 General rules: dark by default with a light option; text readable at arm's length and timer digits readable from about 3 m; tap targets at least 44 px, and player buttons at least 64 px; respects the notch and home bar.
 
@@ -143,7 +143,7 @@ Export backup, import backup, last backup date, sound mode and volume, sound tes
 
 Source: `github.com/yuhonas/free-exercise-db`, whose exercise data is public domain (The Unlicense). Its images are not covered by that and are not used. Checked on 23 December 2026: it has 56 kettlebell exercises, 41 of them rated intermediate, and 112 bodyweight exercises other than stretches, 89 of them rated beginner. Its ratings therefore need correcting.
 
-`tools/build-library` turns the source data and the list below into one file of 90 movements. An asterisk marks movements that need original instructions. Where the source has the exercise under another name, reuse its text.
+`tools/build-library` turns the source data and the list below into one file of 90 movements. An asterisk marks movements that need original instructions. Where the source has the exercise under another name, reuse its text. Four more movements have original text, because the source describes a different version: Two-Arm Kettlebell Military Press, Hanging Knee Raise, Wide-Grip Pull-Up and Muscle-Up.
 
 **Kettlebell**
 
@@ -163,7 +163,7 @@ Source: `github.com/yuhonas/free-exercise-db`, whose exercise data is public dom
 
 Main rating changes from the source: pull-up, chin-up and plyo push-up go from beginner to intermediate. Turkish get-up, clean and jerk, double jerk, bottoms-up clean, wide-grip pull-up, muscle-up and single-arm push-up go from intermediate to expert.
 
-**Updates to the starting library** never overwrite an exercise the owner has edited or deleted.
+**Updates to the starting library** never overwrite an exercise the owner has edited or deleted. Starting exercises have the same `id` on every device, so a backup merges into a new phone without doubles.
 
 ## 5. Blocks and logging
 
@@ -199,9 +199,10 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 
 **Sound.** Beeps for the last 3 seconds of each phase, and a different tone when work, rest or the workout begins or ends. The Start tap unlocks sound. Every cue also has a visible change.
 
-- **Over my music** (default) aims to mix with music, using the browser's `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
-- **Even on silent** uses the `playback` audio type, which may pause music.
-- The web standard doesn't say how these behave with the iPhone's silent mode, and one mode may not manage both. Milestone 2 tests it on the owner's phone and the result decides the default.
+- **Always beep, even in silent mode** (default) uses the browser's `playback` audio type.
+- **No beeps in silent mode** uses the `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
+- **Tested in milestone 2** on the owner's iPhone, with music playing through its speaker and silent mode on. The first setting was heard and the music kept playing. The second was silent. Browsers are allowed to pause music for `playback`, so check this again if music starts stopping.
+- Hand each beep to the sound clock a little early with its exact delay. After an interruption, such as a call, the next tap starts the sound again.
 - iPhones don't play website sounds reliably once the screen is off, so the site makes no promise of that.
 
 ## 7. Rowing rules
@@ -274,7 +275,7 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 | `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
 | `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction), `droppedPoints`, `note` |
 | `routes` | `runId`, `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
-| `settings` | One record: sound, theme, rower unit, last backup date |
+| `settings` | One record: sound, theme, rower unit, and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
 | `active` | The unfinished session or row, if any. Not exported |
 
 A block:
@@ -311,7 +312,7 @@ Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`.
 - **Export** makes one file, `workout-backup-YYYY-MM-DD.json`, holding every store except `active`, plus `format`, `schemaVersion` and `exportedAt`. On the iPhone it opens the share sheet, where the owner picks **Save to Files**, then iCloud Drive. On a computer it downloads.
 - The file includes run routes, so it can reveal where the owner lives. The export screen says so.
 - **Import** checks the whole file first, then shows what it contains and offers:
-  - **Merge**: add what is missing, and where both have a record keep the newer one. Records permanently deleted since the backup come back.
+  - **Merge**: add what is missing, and where both have a record keep the newer one. Records permanently deleted since the backup come back. A starting exercise the owner changed or deleted always beats one nobody touched. This device keeps its own settings.
   - **Replace everything**: offers an export first, then asks for confirmation.
 - Either all of an import succeeds or nothing changes.
 - **Reminder**: shown on Today if something has changed since the last backup and that backup is over 7 days old, or there has never been one and 7 days have passed since the first saved change.
@@ -354,12 +355,12 @@ Each one is published and checked on the owner's iPhone before the next starts. 
 
 Nothing is saved in this milestone.
 
-- [ ] One real GPX file from the watch, chosen on the iPhone, shows its time and distance. Compared with the Fitness app, time is within 10 seconds and distance within 3%.
+- [x] One real GPX file from the watch, chosen on the iPhone, shows its time and distance. Compared with the Fitness app, time is within 10 seconds and distance within 3%.
 - [x] A photo or other non-GPX file shows a clear error.
 - [x] With Auto-Lock at 30 seconds, the screen stays on through a 3-minute test timer opened from the Home Screen icon.
 - [x] When the wake lock is refused (forced with a test switch), the warning appears.
 - [x] After locking the phone for 1 minute during the timer, it is within 1 second of a separate stopwatch.
-- [ ] Beeps are tried with music playing and with silent mode on, in both sound modes. The results are written into section 6. Any result passes, because this is a finding.
+- [x] Beeps are tried with music playing and with silent mode on, in both sound modes. The results are written into section 6. Any result passes, because this is a finding.
 
 ### 3. Exercise library and backup
 
@@ -442,6 +443,5 @@ Claude does everything else. Button names can change, and Claude will correct th
 
 | Question | Settled in | Until then |
 |---|---|---|
-| Do beeps work with music and with silent mode? | Milestone 2 | "Over my music" is the default |
 | What does the GPX exporter do with pauses? Its files read correctly, but neither test run had one | Milestone 7 | Rules in section 8 |
 | What unit does the rower use for distance? | Milestone 6 | Ask on first entry |
