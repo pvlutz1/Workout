@@ -28,24 +28,29 @@ function firstPointIsWrong([first, second, third]) {
   return third !== undefined && isJump(first, second) && isJump(first, third) && !isJump(second, third);
 }
 
-function goodPoints(segment, lastTime) {
+function goodPoints(segment, lastTime, droppedBecause) {
   const complete = segment.filter(isComplete);
-  while (firstPointIsWrong(complete)) complete.shift();
+  droppedBecause.incomplete += segment.length - complete.length;
+  while (firstPointIsWrong(complete)) {
+    complete.shift();
+    droppedBecause.jump += 1;
+  }
   const good = [];
   for (const point of complete) {
     const previous = good.at(-1);
-    if (point.time <= (previous?.time ?? lastTime)) continue;
-    if (previous && isJump(previous, point)) continue;
-    good.push(point);
+    if (point.time <= (previous?.time ?? lastTime)) droppedBecause.outOfOrder += 1;
+    else if (previous && isJump(previous, point)) droppedBecause.jump += 1;
+    else good.push(point);
   }
   return good;
 }
 
 export function measureRun(rawSegments) {
   const segments = [];
+  const droppedBecause = { incomplete: 0, outOfOrder: 0, jump: 0 };
   let lastTime = -Infinity;
   for (const raw of rawSegments) {
-    const good = goodPoints(raw, lastTime);
+    const good = goodPoints(raw, lastTime, droppedBecause);
     if (good.length === 0) continue;
     segments.push(good);
     lastTime = good.at(-1).time;
@@ -79,5 +84,6 @@ export function measureRun(rawSegments) {
     pauses,
     goodPoints: points.length,
     droppedPoints: rawSegments.flat().length - points.length,
+    droppedBecause,
   };
 }

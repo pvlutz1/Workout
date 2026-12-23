@@ -46,6 +46,21 @@ h2 {
   font-size: 1.375rem;
 }
 
+h3 {
+  margin: 1.25rem 0 0;
+  font-size: 1.125rem;
+}
+
+.contents div {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.contents dt,
+.contents dd {
+  overflow-wrap: anywhere;
+}
+
 p + p,
 h1 + p,
 h2 + p,

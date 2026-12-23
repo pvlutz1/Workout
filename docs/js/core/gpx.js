@@ -20,23 +20,23 @@ const TOKEN = new RegExp(
   ].join('|'),
   'g',
 );
-const ATTRIBUTE = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+export const ATTRIBUTE = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 const ISO_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(Z|[+-]\d\d:?\d\d)?$/i;
 
-const withoutPrefix = (name) => name.slice(name.indexOf(':') + 1);
+export const withoutPrefix = (name) => name.slice(name.indexOf(':') + 1);
 
 export function looksLikeGpx(startOfFile) {
   return GPX_ROOT.test(startOfFile);
 }
 
-function readNumber(text) {
+export function readNumber(text) {
   const trimmed = (text ?? '').trim();
   const value = Number(trimmed);
   return trimmed !== '' && Number.isFinite(value) ? value : null;
 }
 
 // Milliseconds since 1970, UTC. GPX times are UTC even if the zone is missing.
-function readTime(text) {
+export function readTime(text) {
   const trimmed = text.trim();
   const match = ISO_TIME.exec(trimmed);
   if (!match) return null;
@@ -52,7 +52,7 @@ function readPosition(attributes) {
 
 // Calls back for each opening tag, closing tag and piece of text, and throws
 // 'damaged' unless every tag is complete and closed in order.
-function scan(xml, { onOpen, onClose, onText }) {
+export function scan(xml, { onOpen, onClose, onText }) {
   const open = [];
   let position = 0;
   const text = (end) => {
