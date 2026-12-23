@@ -641,6 +641,52 @@ fieldset:disabled {
   padding-right: 0;
 }
 
+/* Asking Claude for a workout */
+
+details {
+  margin-top: 0.5rem;
+}
+
+summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+summary .icon {
+  transition: transform 180ms ease-out;
+}
+
+details[open] .icon {
+  transform: rotate(180deg);
+}
+
+/* Smaller lettering would make the iPhone zoom in on a tap. */
+#request,
+#answer {
+  font-size: 1rem;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.missing {
+  padding: 0.75rem 0 0.25rem;
+}
+
+.missing .link {
+  color: var(--accent);
+}
+
+.missing select {
+  margin-top: 0.5rem;
+}
+
 /* The builder and the movement picker */
 
 .with-action-bar {

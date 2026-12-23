@@ -10,7 +10,7 @@ import { go, goBack, goInstead } from '../router.js';
 import { dragToReorder } from './drag.js';
 import { choiceField, countField, durationField } from './fields.js';
 import { backButton, title, trySave, undoNotice } from './parts.js';
-import { missingWorkout, openWorkout, picking } from './workout-edit.js';
+import { arrival, missingWorkout, openWorkout, picking } from './workout-edit.js';
 import { workoutItem } from './workout-item.js';
 
 const PACE_HINTS = {
@@ -26,6 +26,8 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
   const exercises = await store.readExercises();
   const fromPicker = picking.returned;
   Object.assign(picking, { address: null, ids: [], returned: false });
+  const { fromClaude } = arrival;
+  arrival.fromClaude = false;
 
   const blockList = make('div', { class: 'blocks' });
   const addArea = make('div');
@@ -309,7 +311,9 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
       backButton('Workouts', 'workouts'),
       title(saved ? 'Edit workout' : 'New workout'),
       hasDraft && !fromPicker
-        ? make('p', { class: 'banner', role: 'status' }, 'These changes are from earlier and are not saved yet.') : null,
+        ? make('p', { class: 'banner', role: 'status' }, fromClaude
+          ? 'Claude wrote this workout. Check it, then tap Save.'
+          : 'These changes are from earlier and are not saved yet.') : null,
       make('label', { class: 'field', for: 'workout-name' }, 'Name'), name, nameProblem,
       blockList,
       addArea,

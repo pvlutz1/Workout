@@ -69,5 +69,12 @@ export const workoutsScreen = (store, drafts) => async () => {
   }
   await show();
 
-  return { keepScroll: true, content: make('div', {}, make('header', { class: 'title-row' }, title('Workouts'), newLink), notice, list) };
+  return {
+    keepScroll: true,
+    content: make('div', {},
+      make('header', { class: 'title-row' }, title('Workouts'), newLink),
+      make('a', { class: 'button secondary', href: '#workouts/ask-claude' }, 'Ask Claude for a workout'),
+      notice,
+      list),
+  };
 };

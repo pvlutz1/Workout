@@ -2,51 +2,10 @@
 // Playwright, which isn't part of this project, and is skipped without it.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { after, before, beforeEach, test } from 'node:test';
-import { server } from '../tools/serve.mjs';
+import { test } from 'node:test';
+import { address, browser, errors, heading, options, page, tap } from './browser-page.mjs';
 
-let playwright = null;
-try {
-  playwright = createRequire(import.meta.url)('playwright');
-} catch {
-  // Skipped below.
-}
-const options = { skip: playwright ? false : 'Playwright is not installed' };
-
-let browser;
-let page;
-let address;
-let errors;
-
-before(async () => {
-  if (!playwright) return;
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  address = `http://127.0.0.1:${server.address().port}/`;
-  browser = await playwright.chromium.launch();
-});
-
-after(async () => {
-  await browser?.close();
-  server.close();
-});
-
-beforeEach(async () => {
-  if (!playwright) return;
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  page = await context.newPage();
-  page.setDefaultTimeout(5000);
-  errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  await page.goto(address);
-});
-
-const tap = (name, role = 'button') => page.getByRole(role, { name, exact: true }).tap();
 const rowNames = () => page.locator('.rows .row-name').allTextContents();
-const heading = (name) => page.getByRole('heading', { level: 1, name, exact: true }).waitFor();
 const openLibrary = async () => {
   await page.goto(`${address}#library`);
   await heading('Library');

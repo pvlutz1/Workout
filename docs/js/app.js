@@ -3,6 +3,7 @@ import { createDrafts } from './data/drafts.js';
 import { createStore } from './data/store.js';
 import { make } from './dom.js';
 import { goBack, startRouter } from './router.js';
+import { askClaudeScreen } from './screens/ask-claude.js';
 import { builderScreen } from './screens/builder.js';
 import { exerciseFormScreen } from './screens/exercise-form.js';
 import { exerciseScreen } from './screens/exercise.js';
@@ -73,6 +74,7 @@ startRouter({
   routes: [
     [/^today$/, afterStart(todayScreen(store, drafts))],
     [/^workouts$/, afterStart(workoutsScreen(store, drafts))],
+    [/^workouts\/ask-claude$/, afterStart(askClaudeScreen(store, drafts))],
     [/^workouts\/([^/]+)\/add$/, afterStart(movementPickerScreen(store, drafts))],
     [/^workouts\/([^/]+)$/, afterStart(builderScreen(store, drafts))],
     [/^library$/, afterStart(libraryScreen(store))],
