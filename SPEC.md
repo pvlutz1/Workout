@@ -1,0 +1,445 @@
+# Workout site: specification
+
+Version 1, 23 December 2026. `CLAUDE.md` says which milestones are built. Items marked **[my call]** were chosen by Claude, not stated by the owner, and are easy to change before the milestone that builds them.
+
+## 1. What this is
+
+A personal workout website for one person, used mainly from an iPhone Home Screen. It covers kettlebell and calisthenics workouts, rowing-machine pieces and outdoor runs, and it shows progress over time.
+
+**It succeeds if** the owner can start a saved circuit in a few taps, follow it from across the room, and see later whether they are improving.
+
+**It fails if** it loses history, if a timer is wrong after the phone locks, or if logging takes longer than resting.
+
+### Fixed limits
+
+- Free to host. No Mac, no Apple developer program, no server, no accounts.
+- All data stays in the browser on the phone, with export and import of everything from the first version that saves data (milestone 3).
+- Works offline after the first load (milestone 8).
+- The code is public. No workout data, real GPX files, names, email addresses or locations go in the repository.
+- No GPS tracking, and no direct link to the watch, Apple Health or the rower.
+
+### Not included
+
+Social features, coaching or generated plans, exercise photos or videos, nutrition, heart rate, lock-screen notifications, street maps, sync between devices.
+
+### Owner's setup
+
+| Item | Detail | Effect on the design |
+|---|---|---|
+| Phone | iPhone, iOS 27.2.1 | Screen Wake Lock works in Home Screen sites from iOS 18.4 |
+| Computer | Windows laptop, used sometimes | Every manual step must work on Windows or the iPhone |
+| Weights | Pounds. Two 25 lb and two 50 lb kettlebells | Weight picker offers 25 and 50, one bell or two, plus "other" |
+| Other gear | Pull-up bar, bands | The starting library needs nothing else |
+| Rower | Magnetic, 8 resistance levels. Monitor shows time, count, total count, distance, calories, count/min and scan | Count/min is stroke rate |
+| Usual workout | 20-30 min. 4-6 movements in a timed circuit, about 5 sets with a break between. Each movement is 5-20 reps, then rest for what is left of its 30 or 60 seconds. Times vary by workout | The circuit block in section 5 is the default |
+
+## 2. How it is built
+
+**Approaches considered**
+
+| Approach | For | Against |
+|---|---|---|
+| **Plain HTML, CSS and JavaScript modules (chosen)** | Nothing to compile or update. The published files are the source files | A little more hand-written screen code |
+| A framework with a build step | Quicker for complex screens | Tooling that ages and breaks, which is hard for a non-developer owner |
+| One single HTML file | Simplest to publish | Hard to test and change at this size |
+
+**Layout [my call]**
+
+```
+docs/              the website; GitHub Pages publishes only this folder
+  index.html  app.webmanifest  sw.js (milestone 8)  icons/  css/
+  js/core/         calculations with no screen or storage code
+  js/data/         storage, backup, starting library
+  js/screens/      one file per screen
+tests/             automated tests and made-up GPX files
+tools/             local server, library builder
+SPEC.md  CLAUDE.md
+```
+
+**Rules**
+
+- No runtime dependencies and no requests to other websites. A content security policy in `index.html` enforces this.
+- Use relative links, because the site lives at `https://USERNAME.github.io/REPOSITORY/`.
+- All sites under the same `USERNAME.github.io` share browser storage. Prefix the database and cache names with `workout-site-`.
+- Calculations (timers, splits, GPX, records) live in `js/core/` and are tested without a browser.
+
+**Hosting.** GitHub Pages, publishing from the `main` branch, `/docs` folder. It is free for public repositories. Cloudflare Pages is the fallback if a private repository is ever wanted. Changing the site's address starts with empty data, so export a backup first.
+
+## 3. Screens
+
+A bottom bar has four tabs: **Today, Workouts, Library, History**. Settings opens from a gear on Today. The bar is hidden while a timer runs.
+
+General rules: dark by default with a light option; text readable at arm's length and timer digits readable from about 3 m; tap targets at least 44 px, and player buttons at least 64 px; respects the notch and home bar.
+
+### 3.1 Today
+
+- **Start a workout** (last used first), **New workout**, **Row**, **Import runs**, **Add a run by hand**.
+- This week: workouts, rowing time, miles run.
+- Banners when needed: resume an unfinished session, backup due, site opened outside the Home Screen icon.
+
+### 3.2 Library
+
+- Search by name, and filter by equipment (kettlebell, bodyweight, pull-up bar, band) and level (beginner, intermediate, expert). Filters combine, and the result count is shown.
+- Exercise page: name, level, equipment, muscles, instructions, side setting, and your history with it. The level can be changed here in one tap.
+- Add, edit and delete. Name and level are required. A duplicate name gives a warning, not a block.
+- Deleting hides the exercise. Past history is untouched, and saved workouts that use it keep working and show "deleted from library". Settings has a list to restore from.
+
+### 3.3 Workouts and builder
+
+- List of saved workouts with estimated length and last-done date. Actions: start, edit, duplicate, delete.
+- A workout is a list of blocks. A new workout opens with one circuit block.
+- Add movements from the library picker, which allows several at once. Reorder movements and blocks by dragging, with up and down buttons as well.
+- For each movement: reps or time, weight, side.
+- The estimated length updates as you edit.
+- **Start without saving** is allowed. The finish screen then offers to save the workout.
+
+```
+Swing and pull circuit                    about 24 min
+------------------------------------------------------
+CIRCUIT                           4:00 on, 1:00 break
+  = Two-hand swing         15 reps    50 lb      1:00
+  = Pull-up                 6 reps               1:00
+  = Goblet squat           12 reps    50 lb      1:00
+  = Curl to press          10 reps    2 x 25 lb  1:00
+  + Add movement
+  Pace: [Slots]  Open      Rounds per set: 1   Sets: 5
+------------------------------------------------------
++ Add block                          [Save]  [Start]
+```
+
+### 3.4 Player
+
+- A 5-second countdown, then a large timer, the current movement with its target and weight, what comes next, and set and round numbers.
+- Buttons: **Pause/Resume**, **Back**, **Skip**, and one large main button whose label depends on the block ("Round done", "Set done", "Finish").
+- Work, rest and break have different colors and also different words.
+- Ending early asks for confirmation, then offers **Save what I did** or **Discard**.
+- Finish screen: every target is filled in as done. Correct any reps or weight, add a note, and rate the effort from 1 to 10 if wanted. Saving without changes takes one tap.
+
+### 3.5 Row
+
+- Choose 500 m, 2k, 5k, 30 min, or a custom distance or time.
+- Distance pieces count up. The site can't see the rower, so you tap **Stop** when the monitor reaches the distance. Time pieces count down, beep and stop themselves.
+- Then enter the distance, plus these optional items: count/min or total strokes, resistance level 1-8, and a note.
+- The site shows the split per 500 m, the average stroke rate, and any new best.
+
+### 3.6 Runs
+
+- **Import** opens the iPhone file picker and accepts several GPX files. A results list shows one line per file: imported, duplicate skipped, or an error with its reason. One bad file never stops the others.
+- Run page: date, distance, time, pace per mile, best 1 mile, 5K and 10K inside the run, and the route as a line on a plain background with start and end marks. There is no street map, so it works offline and tells no map company where you run.
+- **Correct** lets you change distance or time to match the watch. The original numbers are kept.
+- **By hand**: date, distance in miles (with 1 mile, 5K and 10K buttons), time, note.
+
+### 3.7 History
+
+- One list of workouts, rows and runs, newest first, with a type filter. Entries can be opened, corrected and deleted. Deleting asks first.
+- **Records**: rowing 500 m, 2k, 5k and 30 min; running 1 mile, 5K and 10K; each saved workout's best result.
+- **Charts**: see section 9.
+
+### 3.8 Settings
+
+Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, theme, restore deleted exercises, app version.
+
+## 4. Starting library
+
+Source: `github.com/yuhonas/free-exercise-db`, whose exercise data is public domain (The Unlicense). Its images are not covered by that and are not used. Checked on 23 December 2026: it has 56 kettlebell exercises, 41 of them rated intermediate, and 112 bodyweight exercises other than stretches, 89 of them rated beginner. Its ratings therefore need correcting.
+
+`tools/build-library` turns the source data and the list below into one file of 90 movements. An asterisk marks movements that need original instructions. Where the source has the exercise under another name, reuse its text.
+
+**Kettlebell**
+
+- Beginner: Goblet Squat, Two-Hand Swing*, Kettlebell Deadlift*, Kettlebell Romanian Deadlift*, Kettlebell Halo, Alternating Floor Press, One-Arm Kettlebell Floor Press, One-Arm Kettlebell Row, Two-Arm Kettlebell Row, Kettlebell Curl*, Kettlebell Overhead Triceps Extension, Suitcase Carry*, Farmer's Carry*, Goblet Reverse Lunge*
+- Intermediate: One-Arm Kettlebell Swing, Kettlebell Curl to Press*, One-Arm Kettlebell Press*, Two-Arm Kettlebell Military Press, Alternating Kettlebell Press, Kettlebell Seated Press, Kettlebell Seesaw Press, Kettlebell Arnold Press, One-Arm Kettlebell Push Press, Double Kettlebell Push Press, One-Arm Kettlebell Clean, Two-Arm Kettlebell Clean, Clean and Press*, Kettlebell Thruster, Front Squat with Two Kettlebells, Kettlebell Sumo High Pull, Kettlebell One-Legged Deadlift, Gorilla Row*, Kettlebell Figure 8, Lunge Pass Through, Kettlebell Windmill, Double Kettlebell Swing*
+- Expert: Turkish Get-Up, One-Arm Kettlebell Snatch, Double Kettlebell Snatch, One-Arm Kettlebell Clean and Jerk, Double Kettlebell Jerk, Bent Press, Kettlebell Pistol Squat, One-Arm Overhead Kettlebell Squat, Alternating Renegade Row, Bottoms-Up Clean
+
+**Bodyweight and pull-up bar**
+
+- Beginner: Bodyweight Squat, Reverse Lunge*, Walking Lunge, Push-Up, Knee Push-Up*, Plank, Side Plank, Dead Bug, Glute Bridge, Single-Leg Glute Bridge, Mountain Climber, Jumping Jack, High Knees, Bear Crawl*, Superman, Dead Hang*, Scapular Pull-Up
+- Intermediate: Pull-Up, Chin-Up, Negative Pull-Up*, Close-Grip Push-Up, Wide Push-Up, Pike Push-Up*, Plyo Push-Up, Burpee, Jump Squat, Split Jump, Hollow Hold*, Hanging Knee Raise, V-Up, Russian Twist
+- Expert: Wide-Grip Pull-Up, Muscle-Up, Single-Arm Push-Up, Handstand Push-Up, Pistol Squat*, Hanging Leg Raise, L-Sit Hang*
+
+**Band** (a few, because the owner has bands)
+
+- Beginner: Band-Assisted Pull-Up, Band Pull-Apart, Band Row*, Band Good Morning, Band Shoulder Press, Band Squat
+
+Main rating changes from the source: pull-up, chin-up and plyo push-up go from beginner to intermediate. Turkish get-up, clean and jerk, double jerk, bottoms-up clean, wide-grip pull-up, muscle-up and single-arm push-up go from intermediate to expert.
+
+**Updates to the starting library** never overwrite an exercise the owner has edited or deleted.
+
+## 5. Blocks and logging
+
+| Block | Settings | How it runs | What is logged |
+|---|---|---|---|
+| **Circuit, slots** (default) | Movements, slot length (default 1:00, can differ per movement), rounds per set, sets, break | Each movement has its slot: do the reps, rest until the slot ends, then the next one starts by itself | Reps and weight per movement and set |
+| **Circuit, open** | Movements, time on, sets, break | Go round the movements until time is up. Tap **Round done** each time | Full rounds, plus leftover reps |
+| **Reps** | Sets, reps, weight, rest between sets | Tap **Set done**. Rest counts down and the next set waits for you | Reps and weight per set |
+| **Timed** | Work, rest, rounds | Work and rest alternate by themselves | Intervals finished. Reps optional |
+| **For time** | Movements, reps, rounds | The clock counts up until **Finish** | Total time, and time per round |
+
+**Circuit arithmetic.** In a slots circuit, time on = the sum of the slots x rounds per set. Four movements at 1:00 for one round is 4:00 on, and so is four movements at 0:30 for two rounds. The builder shows this as you edit. There is no break after the last set. Five sets of 4:00 with 1:00 breaks take 24:00.
+
+**Slots need no tapping.** Movements count as done at their targets. If you fall short, correct it on the finish screen. A movement you skip is logged as not done.
+
+**Weight** is none, one or two kettlebells at a weight in pounds, or a band by color or name.
+
+**Side** is one of: both together, each side (12 means 12 left and 12 right), or alternating (12 means 12 in total). In a timed block, "each side" beeps at half time to switch.
+
+**Comparing** uses the last time you did the same saved workout. If its timing or movements have changed since, the site says so and does not claim a record.
+
+## 6. Timers, sound and screen
+
+**Time comes from timestamps.** A session stores its plan and a list of events with their times: start, pause, resume, skip, back, round done, set done, finish. The current state is always worked out from the plan, the events and the current time. Screen refreshes only redraw it.
+
+- After the phone locks or you switch apps, the timer is right on return. The site says how long it was hidden.
+- Events are saved as they happen. If iOS closes the site, Today offers **Resume** (paused at the last event or screen refresh, saved at least every 5 seconds), **Save what I did** or **Discard**.
+- Only one session can be active.
+
+**Keeping the screen on.** Ask for the wake lock when Start is tapped, ask again whenever the site becomes visible, and release it on finish. If it is missing, refused or lost, show a banner for as long as that lasts:
+
+> Your screen may turn off. In iPhone Settings, open Display & Brightness, then Auto-Lock, and choose Never. Change it back after your workout.
+
+**Sound.** Beeps for the last 3 seconds of each phase, and a different tone when work, rest or the workout begins or ends. The Start tap unlocks sound. Every cue also has a visible change.
+
+- **Over my music** (default) aims to mix with music, using the browser's `ambient` or `transient` audio type.
+- **Even on silent** uses the `playback` audio type, which may pause music.
+- The web standard doesn't say how these behave with the iPhone's silent mode, and one mode may not manage both. Milestone 2 tests it on the owner's phone and the result decides the default.
+- iPhones don't play website sounds reliably once the screen is off, so the site makes no promise of that.
+
+## 7. Rowing rules
+
+- Split = time in seconds / (distance in meters / 500). Example: 2,000 m in 8:00 is 2:00.0 per 500 m.
+- Stroke rate is the entered count/min. If total strokes are entered instead, it is strokes / minutes. Strokes for this row are the monitor's **count**, not **total count**, which I take to be the machine's running total.
+- Distance is optional. Without it the row is saved with its time and a note that it can't have a split or a best.
+- 500 m, 2k and 5k bests: the fastest piece of that type with a distance from the target up to 2% over. The recorded time is used unchanged.
+- 30 min best: the longest distance in a completed 30-minute piece.
+- Bests show the resistance level used. Distances from a magnetic home rower can't be compared with other machines, only with this one.
+- **To check in milestone 6:** which unit the monitor uses for distance. The entry form can take m, km or miles and remembers the choice.
+
+## 8. Run rules
+
+### Getting a run into the site
+
+1. Record the run with the Workout app on the watch.
+2. On the iPhone, export it as GPX with **WorkoutGPX**. Its App Store page lists it as free, with no data collected, and able to export several runs at once. Save the files to the Files app.
+3. In the site, tap **Import runs** and choose the files.
+
+A website can't appear as a target in the iPhone's share sheet, so the Files step is needed. If the app disappears, the Health app's **Export All Health Data** makes a zip file that includes routes as GPX. Other free exporters also exist.
+
+### Reading GPX
+
+- Don't restrict the file picker by type, because iOS may grey out GPX files. Check the contents instead.
+- Read track points with latitude, longitude, time and, if present, elevation. Work with any track or segment count, with or without XML namespaces.
+- **Bad points** are dropped and counted: missing or impossible coordinates, missing time, time not later than the previous good point, or a jump that implies more than 10 m/s.
+- **Distance** is the sum of great-circle distances between good points, never across a segment break.
+- **Elapsed time** is last point minus first. **Run time** removes pauses: segment breaks, and gaps over 10 seconds in which the average speed was under 0.5 m/s. The site shows run time and uses it for pace.
+- A file needs at least 2 good points and 50 m, or it is refused.
+
+### Duplicates
+
+- Skip a file if a run already exists that starts within 5 seconds and whose distance is within 5%. This also applies within one batch.
+- If a hand-entered run has the same date and a distance within 5%, ask whether to replace it or keep both.
+
+### Records
+
+- An imported run gives the fastest continuous 1 mile (1,609.344 m), 5K (5,000 m) and 10K (10,000 m) found anywhere inside it. Interpolate between points so the length is exact. Use elapsed time for this, so a pause can't create a false record.
+- If distance or time has been corrected, scale these results to match and mark them "corrected".
+- A hand-entered run counts only if its distance is from 0.5% under to 2% over the record distance. Its total time is used unchanged.
+- Weekly mileage runs Monday to Sunday, by local date at the time of the run.
+- Records are always recalculated from the runs, so deleting or correcting a run fixes them.
+
+## 9. Charts
+
+Drawn as SVG by the site itself. Each has a range control: 3 months, 1 year, all.
+
+| Chart | Shows |
+|---|---|
+| Training per week | Minutes, split into workouts, rowing and running |
+| Saved workout | Result each time: rounds, total reps or finish time |
+| Exercise | Heaviest weight and total reps per week |
+| Rowing | Split over time for the chosen piece; distance for 30 min |
+| Running | Miles per week, and pace per run |
+
+Faster is always drawn higher for splits, paces and finish times, and the axis says so. With one result, show the number instead of a chart. Tapping a point shows its date and value.
+
+## 10. Data model
+
+Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` and `updatedAt` (UTC, ISO 8601). Distances are in meters and durations in seconds. Weights keep their unit. Miles and paces are worked out for display only.
+
+| Store | Main fields |
+|---|---|
+| `exercises` | `name`, `level`, `equipment[]`, `muscles[]`, `instructions[]`, `side`, `source` (`starter` or `mine`), `starterId`, `editedByMe`, `deletedAt` |
+| `workouts` | `name`, `note`, `blocks[]`, `deletedAt` |
+| `sessions` | `workoutId`, `workoutName`, `startedAt`, `timeZone`, `durationSec`, `status` (`complete` or `partial`), `plan` (full copy), `events[]`, `results[]`, `effort`, `note` |
+| `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
+| `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `original` (numbers before correction), `droppedPoints`, `note` |
+| `routes` | `runId`, `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
+| `settings` | One record: sound, theme, rower unit, last backup date |
+| `active` | The unfinished session or row, if any. Not exported |
+
+A block:
+
+```json
+{
+  "id": "b1",
+  "type": "circuit",
+  "pace": "slots",
+  "sets": 5,
+  "breakSec": 60,
+  "roundsPerSet": 1,
+  "items": [
+    {
+      "exerciseId": "…",
+      "exerciseName": "Two-Hand Swing",
+      "target": { "kind": "reps", "reps": 15 },
+      "load": { "kind": "kettlebell", "count": 1, "value": 50, "unit": "lb" },
+      "side": "both",
+      "slotSec": 60
+    }
+  ]
+}
+```
+
+Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`. The other block types are `reps`, `timed` and `forTime`.
+
+**History never changes by accident.** A session keeps its own copy of the plan, with each exercise's name, level and equipment as they were that day. History screens read that copy, never the live library.
+
+**Format changes.** The data has a `schemaVersion`. Each upgrade step has a test that loads data from the previous version. Backups from older versions import. A backup from a newer version is refused with a message to update the site.
+
+### Backup
+
+- **Export** makes one file, `workout-backup-YYYY-MM-DD.json`, holding every store except `active`, plus `format`, `schemaVersion` and `exportedAt`. On the iPhone it opens the share sheet, where the owner picks **Save to Files**, then iCloud Drive. On a computer it downloads.
+- The file includes run routes, so it can reveal where the owner lives. The export screen says so.
+- **Import** checks the whole file first, then shows what it contains and offers:
+  - **Merge**: add what is missing, and where both have a record keep the newer one. Records permanently deleted since the backup come back.
+  - **Replace everything**: offers an export first, then asks for confirmation.
+- Either all of an import succeeds or nothing changes.
+- **Reminder**: shown on Today if something has changed since the last backup and that backup is over 7 days old, or there has never been one and 7 days have passed since the first saved change.
+- Ask the browser for persistent storage, and show in Settings whether it was granted.
+
+**Safari and the Home Screen icon keep separate data.** When the site is opened in Safari on the iPhone, it says so and explains how to add or open the icon. Removing the icon can delete the data.
+
+## 11. Empty and error states
+
+| Situation | What the owner sees |
+|---|---|
+| No saved workouts | "No workouts yet." and **Build your first workout** |
+| No search results | "Nothing matches." with **Clear filters** and **Add "…" as my own** |
+| No history | "Finish a workout, row or run and it will show up here." |
+| No record yet | A dash, and what would set it: "Row 2,000 m to set this." |
+| Empty block | Start is disabled, with "Add at least one movement" |
+| Not a GPX file | "*name* isn't a GPX file. Export the run as GPX and try again." |
+| Damaged GPX | "*name* is damaged and can't be read. Export it again." |
+| GPX with no times | "*name* has a route but no times, so it may be a planned route, not a run." |
+| Too few good points | "*name* has too little GPS data. You can add this run by hand." |
+| Some points dropped | Imported, with "Ignored 12 bad GPS points" |
+| Duplicate | "Already imported: 5.02 mi on Dec 20" |
+| Impossible entry | A message beside the field, such as "Time must be more than zero" |
+| Backup can't be read | "This isn't a workout backup, or it is damaged. Nothing was changed." |
+| Storage full or failed | "This wasn't saved." The entry stays on screen, with **Try again** and **Export backup** |
+| Screen may turn off | The banner in section 6 |
+| New version ready | "Update ready" with **Update now**. Never shown or applied during a session |
+
+## 12. Milestones
+
+Each one is published and checked on the owner's iPhone before the next starts. A milestone passes only if every line passes.
+
+### 1. Blank site online and on the Home Screen
+
+- [ ] The `https://` address opens on the iPhone and shows the site name and version.
+- [ ] The Home Screen icon has its own picture and opens without Safari's address bar.
+- [ ] After a small text change is published, the icon shows it when reopened, within 15 minutes.
+
+### 2. Two risky things proved on the real phone
+
+Nothing is saved in this milestone.
+
+- [ ] One real GPX file from the watch, chosen on the iPhone, shows its time and distance. Compared with the Fitness app, time is within 10 seconds and distance within 3%.
+- [ ] A photo or other non-GPX file shows a clear error.
+- [ ] With Auto-Lock at 30 seconds, the screen stays on through a 3-minute test timer opened from the Home Screen icon.
+- [ ] When the wake lock is refused (forced with a test switch), the warning appears.
+- [ ] After locking the phone for 1 minute during the timer, it is within 1 second of a separate stopwatch.
+- [ ] Beeps are tried with music playing and with silent mode on, in both sound modes. The results are written into section 6. Any result passes, because this is a finding.
+
+### 3. Exercise library and backup
+
+- [ ] The library has 60-100 movements, no stretches and no images, and includes the two-hand swing. Pull-up is not beginner.
+- [ ] Searching "swing", then filtering to kettlebell and beginner, shows Two-Hand Swing and not One-Arm Kettlebell Swing.
+- [ ] A changed level and an added exercise are still there after closing and reopening the site.
+- [ ] Export to iCloud Drive, delete the added exercise, import with **Replace everything**: it is back.
+- [ ] Importing a damaged file changes nothing and shows the error.
+
+### 4. Workout builder
+
+- [ ] The example circuit in section 3.3 can be built in under 3 minutes and shows 24 min.
+- [ ] Each block type can be added, edited, reordered and removed.
+- [ ] A saved workout can be reopened, changed and duplicated. Changing the copy leaves the original alone.
+- [ ] Backup and restore include workouts.
+
+### 5. Player and logging
+
+- [ ] A shortened circuit of 3 movements, 20-second slots, 2 sets and a 15-second break runs hands-free and ends at 2:15, within 1 second, not counting the opening countdown.
+- [ ] Pause for 30 seconds, skip one movement and go back once: the timer and the log are both right.
+- [ ] Each block type can be played and logged.
+- [ ] Force-closing the site during a workout and reopening it offers Resume.
+- [ ] After renaming, then deleting, an exercise used in a logged workout, that history entry is unchanged.
+
+### 6. Rowing
+
+- [ ] A real piece can be timed and saved, and the monitor's distance unit is confirmed.
+- [ ] 2,000 m in 8:00 shows 2:00.0 per 500 m. 240 strokes in 8:00 shows 30 per minute.
+- [ ] A faster 500 m replaces the best. A slower one doesn't. A 480 m piece doesn't count.
+- [ ] A row without a distance is saved, and no split or best is shown.
+
+### 7. Runs
+
+- [ ] Choosing three files at once (one new, one already imported, one damaged) gives three correct result lines and adds one run.
+- [ ] The route has the same shape as in the Fitness app.
+- [ ] A hand-entered 5K in 25:00 shows 8:03 per mile and appears in the 5K record if it is the fastest.
+- [ ] A made-up test file with a known fastest mile in the middle gives that mile to within 1 second.
+- [ ] Weekly mileage equals the sum of that week's runs.
+- [ ] Backup and restore include routes.
+
+### 8. History, charts and offline use
+
+- [ ] Workouts, rows and runs appear in one list. The filter, correction and deletion work, and records follow.
+- [ ] Each chart in section 9 matches its entries when checked by hand on three points.
+- [ ] After one online load, in airplane mode with the site force-closed, it opens, plays and logs a workout, and imports a GPX file from the iPhone.
+- [ ] A new version installs through "Update ready" and keeps all data.
+- [ ] A backup restores fully on the laptop's browser.
+
+## 13. Owner's steps for milestone 1
+
+Claude does everything else. Button names can change, and Claude will correct these steps if a screen looks different.
+
+**A. Create the repository (once, on the laptop)**
+
+1. Go to `github.com` and sign in.
+2. Click the **+** at the top right, then **New repository**.
+3. Under **Repository name**, type a short name such as `workout`. It will be part of the site's address, so avoid personal details.
+4. Choose **Public**.
+5. Turn on **Add a README file**.
+6. Click **Create repository**.
+7. Send Claude the repository's address. If Claude can't open it, Claude will send a link to grant access.
+
+**B. Turn on the website (once, after Claude says the first files are in)**
+
+1. Open the repository and click **Settings** in its top row.
+2. In the left column, click **Pages**.
+3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
+4. Under **Branch**, choose **main**, then **/docs**, then click **Save**.
+5. Wait about two minutes and refresh the page. The site's address appears at the top.
+
+**C. Add it to the iPhone**
+
+1. Open the address in **Safari**.
+2. Tap the **Share** button (a square with an arrow pointing up). If you don't see it, tap the **•••** button first.
+3. Scroll down and tap **Add to Home Screen**.
+4. If there is an **Open as Web App** switch, leave it on.
+5. Tap **Add**. From now on, always open the site from this icon.
+
+## 14. Still to find out
+
+| Question | Settled in | Until then |
+|---|---|---|
+| Do beeps work with music and with silent mode? | Milestone 2 | "Over my music" is the default |
+| Does the GPX exporter write files the site can read, and what does it do with pauses? | Milestone 2 | Rules in section 8 |
+| What unit does the rower use for distance? | Milestone 6 | Ask on first entry |
