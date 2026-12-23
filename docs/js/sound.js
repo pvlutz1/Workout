@@ -5,26 +5,61 @@ const TONES = {
   finish: { hertz: 1320, seconds: 1.2 },
 };
 
-export function createSound() {
+const RESUME_WAIT_MS = 1000;
+
+export function createSound({
+  AudioContext = globalThis.AudioContext,
+  audioSession = globalThis.navigator?.audioSession,
+  onChange = () => {},
+  resumeWaitMs = RESUME_WAIT_MS,
+} = {}) {
   let context = null;
+  let currentMode = null;
   const playing = new Set();
+
+  // After another app takes over the sound, resume() may never answer.
+  async function resume() {
+    try {
+      await Promise.race([
+        context.resume(),
+        new Promise((resolve) => setTimeout(resolve, resumeWaitMs)),
+      ]);
+    } catch {
+      // isReady() tells the screen.
+    }
+  }
 
   return {
     // Must be called from a tap, or the iPhone keeps the sound off.
     // 'ambient' mixes with music. 'playback' ignores silent mode.
     async unlock(mode) {
-      if (navigator.audioSession) navigator.audioSession.type = mode;
-      try {
-        context ??= new AudioContext();
-        await context.resume();
-      } catch {
-        // isReady() tells the screen.
+      if (audioSession) audioSession.type = mode;
+      if (context && (mode !== currentMode || context.state !== 'running')) {
+        context.close().catch(() => {});
+        context = null;
+        playing.clear();
       }
+      currentMode = mode;
+      if (!context) {
+        try {
+          context = new AudioContext();
+        } catch {
+          return;
+        }
+        context.addEventListener('statechange', onChange);
+      }
+      await resume();
     },
 
     // iOS interrupts sound when the phone locks or takes a call.
     async wake() {
-      if (context && context.state !== 'running') await context.resume().catch(() => {});
+      if (context && context.state !== 'running') await resume();
+    },
+
+    // What the browser reports, for finding out why nothing is heard.
+    report() {
+      const session = audioSession ? `${audioSession.type}, ${audioSession.state ?? 'state unknown'}` : 'not supported';
+      return `Sound engine: ${context?.state ?? 'off'}. iPhone sound type: ${session}.`;
     },
 
     isReady: () => context?.state === 'running',

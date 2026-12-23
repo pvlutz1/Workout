@@ -16,7 +16,7 @@ export function setUpTimerTest() {
   const warning = element('screen-warning');
   const refuseLock = element('refuse-lock');
   const soundStatus = element('sound-status');
-  const sound = createSound();
+  const sound = createSound({ onChange: () => showSoundStatus() });
 
   let startedAt = null; // null when no timer is running
   let plannedUpTo = 0;
@@ -41,7 +41,8 @@ export function setUpTimerTest() {
 
   const soundMode = () => document.querySelector('input[name="sound"]:checked').value;
   const showSoundStatus = () => {
-    soundStatus.textContent = sound.isReady() ? '' : "Sound isn't working. Tap Play test beeps to try again.";
+    const advice = sound.isReady() ? '' : "Sound isn't working. Tap Play test beeps to try again. ";
+    soundStatus.textContent = advice + sound.report();
   };
 
   function flash() {
