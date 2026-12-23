@@ -3,7 +3,10 @@ import { makeBackup, mergeBackup } from '../core/backup.js';
 import {
   changeExercise, createExercise, deleteExercise, planStarterUpdate, restoreExercise,
 } from '../core/library.js';
-import { ACTIVE_ID, ACTIVE_STORE, SETTINGS_ID, START_SOUND } from '../core/data-format.js';
+import { ACTIVE_ID, ACTIVE_STORE, ROUTE_STORE, SETTINGS_ID, START_SOUND } from '../core/data-format.js';
+import {
+  correctRun, createImportedRun, createManualRun, findDuplicate, findSameByHand,
+} from '../core/runs.js';
 import {
   changeWorkout, copyName, createWorkout, deleteWorkout, restoreWorkout,
 } from '../core/workout.js';
@@ -72,6 +75,36 @@ export function createStore({
     readRows: async () => (await database.readAll()).rows,
     deleteRow: async (id) => saveChange(await database.readAll(), {}, { remove: { rows: [id] } }),
 
+    readRuns: async () => (await database.readAll()).runs,
+    // The segments of a run's route, or null for a run without one.
+    readRoute: async (id) => (await database.readRoute(id))?.segments ?? null,
+    // Saves a run read from a file, unless it is here already. Returns either
+    // { duplicate } or { run, byHand }, where byHand is a run typed in for the
+    // same day that is probably the same one.
+    async addImportedRun(measured, timeZone) {
+      const data = await database.readAll();
+      const { run, route } = createImportedRun(measured, timeZone, newId(), now());
+      const duplicate = findDuplicate(run, data.runs);
+      if (duplicate) return { duplicate };
+      await saveChange(data, { runs: [run], [ROUTE_STORE]: [route] });
+      return { run, byHand: findSameByHand(run, data.runs) };
+    },
+    addManualRun: (fields) => saveIn('runs')(null, () => createManualRun(fields, newId(), now())),
+    async correctRun(id, numbers) {
+      const route = await this.readRoute(id);
+      return saveIn('runs')(id, (run) => correctRun(run, route, numbers, now()));
+    },
+    // Removes the run typed in by hand and gives its note to the imported one.
+    async replaceByHand(byHandId, id) {
+      const data = await database.readAll();
+      const find = (wanted) => data.runs.find((run) => run.id === wanted);
+      const [byHand, run] = [find(byHandId), find(id)];
+      if (!byHand || !run) return;
+      const note = [run.note, byHand.note].filter(Boolean).join('\n');
+      await saveChange(data, { runs: [{ ...run, note, updatedAt: now() }] }, { remove: { runs: [byHandId] } });
+    },
+    deleteRun: async (id) => saveChange(await database.readAll(), {}, { remove: { runs: [id], [ROUTE_STORE]: [id] } }),
+
     // The unfinished workout or row. It isn't part of backups, so saving it doesn't
     // count as a change.
     readActive: async () => (await database.readAll())[ACTIVE_STORE][0] ?? null,
@@ -95,7 +128,7 @@ export function createStore({
       await database.save({ settings: [{ ...settings, rowUnit, updatedAt: now() }] });
     },
 
-    makeBackup: async () => makeBackup(await database.readAll(), now()),
+    makeBackup: async () => makeBackup(await database.readAll({ withRoutes: true }), now()),
 
     async noteBackup(exportedAt) {
       const settings = settingsIn(await database.readAll());
@@ -104,11 +137,12 @@ export function createStore({
 
     // Returns how many records were added or updated.
     async mergeWith(backup) {
-      const data = await database.readAll();
+      const data = await database.readAll({ withRoutes: true });
       const { settings, ...records } = mergeBackup(data, backup.stores);
-      const count = Object.values(records).reduce((total, list) => total + list.length, 0);
-      if (count > 0) await saveChange(data, records);
-      return count;
+      const changed = Object.entries(records).filter(([, list]) => list.length > 0);
+      if (changed.length > 0) await saveChange(data, records);
+      // A route is part of its run, so it isn't counted.
+      return changed.reduce((total, [name, list]) => total + (name === ROUTE_STORE ? 0 : list.length), 0);
     },
 
     async replaceWith({ stores, exportedAt }) {

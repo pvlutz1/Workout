@@ -26,6 +26,8 @@
   --break: #12507f;
   --break-button: #0c3c61;
   --on-break: #ffffff;
+  /* Running, in drawings. */
+  --running: #5cc8a0;
   --corner: 6px;
   /* The first of each is on every iPhone. The others are for computers. */
   --headline: 'Avenir Next Condensed', 'Bahnschrift', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
@@ -450,6 +452,7 @@ body:has(.tabs:not([hidden])) main {
 
 input[type='search'],
 input[type='text'],
+input[type='date'],
 textarea,
 select {
   display: block;
@@ -465,6 +468,7 @@ select {
 
 input[type='search'],
 input[type='text'],
+input[type='date'],
 textarea {
   appearance: none;
 }
@@ -1271,6 +1275,109 @@ section > dl:first-child {
 
 .outcome .split {
   font-weight: 700;
+}
+
+/* Runs */
+
+.bests a.best {
+  color: var(--text);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.bests a.best:active {
+  opacity: 0.6;
+}
+
+.week-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.import-line {
+  padding: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+
+.import-line > a {
+  padding: 0;
+}
+
+.failed {
+  color: var(--danger);
+}
+
+.setting.first {
+  border-top: 0;
+}
+
+section > .field:first-child {
+  margin-top: 0;
+}
+
+.setting input[type='date'] {
+  width: 11rem;
+}
+
+.time-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.time-parts input {
+  width: 100%;
+  height: auto;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.route {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  margin: 1rem auto 0.5rem;
+}
+
+.route-line {
+  fill: none;
+  stroke: var(--running);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route-start,
+.route-end {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.route-start {
+  fill: var(--surface);
+}
+
+.route-end {
+  fill: var(--text);
+}
+
+.route-keys {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.route-keys span {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.route-key {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

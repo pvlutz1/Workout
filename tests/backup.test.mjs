@@ -9,6 +9,10 @@ import { createWorkout, deleteWorkout, newBlock, newItem } from '../docs/js/core
 import { createSession } from '../docs/js/core/results.js';
 import { makePlan, makeSteps, newActive } from '../docs/js/core/session.js';
 import { createRow, makePiece, makeRowSteps, newActiveRow, newRowReview } from '../docs/js/core/rowing.js';
+import { createImportedRun } from '../docs/js/core/runs.js';
+import { parseGpx } from '../docs/js/core/gpx.js';
+import { measureRun, withSummary } from '../docs/js/core/run.js';
+import { gpx, steady } from './helpers.mjs';
 import { DATABASE_VERSION } from '../docs/js/data/database.js';
 import { STARTER_DATE, STARTER_LIBRARY } from '../docs/js/data/starter-library.js';
 
@@ -26,7 +30,9 @@ const session = createSession(newActive({ workoutId: 'w-1', isSaved: true, plan,
 const piece = makePiece('time', 60);
 const activeRow = { ...newActiveRow(piece, 'UTC', DAY_1), review: { ...newRowReview('m'), distance: 250 } };
 const row = createRow(activeRow, makeRowSteps(piece), 'r-1', DAY_2);
-const data = { exercises: [...starters, mine], workouts: [workout], sessions: [session], rows: [row], settings: [settings] };
+const measured = withSummary(measureRun(parseGpx(gpx(steady(0, 600)))), { distanceMeters: null, runSec: null });
+const { run, route } = createImportedRun(measured, 'UTC', 'run-1', DAY_2);
+const data = { exercises: [...starters, mine], workouts: [workout], sessions: [session], rows: [row], runs: [run], routes: [route], settings: [settings] };
 const text = (change = () => {}) => {
   const backup = structuredClone(makeBackup(data, DAY_2));
   change(backup);
@@ -69,7 +75,7 @@ test('reads a backup from version 1, which had no workouts', () => {
   delete old.stores.settings[0].rowUnit;
   const backup = readBackup(JSON.stringify(old));
   assert.equal(backup.schemaVersion, SCHEMA_VERSION);
-  assert.deepEqual(backup.stores, { ...data, workouts: [], sessions: [], rows: [] });
+  assert.deepEqual(backup.stores, { ...data, workouts: [], sessions: [], rows: [], runs: [], routes: [] });
 });
 
 test('reads a backup from version 2, which had no finished workouts or sound setting', () => {
@@ -79,7 +85,7 @@ test('reads a backup from version 2, which had no finished workouts or sound set
   delete old.stores.rows;
   delete old.stores.settings[0].sound;
   delete old.stores.settings[0].rowUnit;
-  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, sessions: [], rows: [] });
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, sessions: [], rows: [], runs: [], routes: [] });
 });
 
 test('reads a backup from version 3, which had no rows or rower unit', () => {
@@ -87,7 +93,15 @@ test('reads a backup from version 3, which had no rows or rower unit', () => {
   old.schemaVersion = 3;
   delete old.stores.rows;
   delete old.stores.settings[0].rowUnit;
-  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, rows: [] });
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, rows: [], runs: [], routes: [] });
+});
+
+test('reads a backup from version 4, which had no runs', () => {
+  const old = JSON.parse(text());
+  old.schemaVersion = 4;
+  delete old.stores.runs;
+  delete old.stores.routes;
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, runs: [], routes: [] });
 });
 
 test('an unfinished workout stays out of backups', () => {
@@ -131,6 +145,15 @@ test('refuses the whole backup when any part of it is wrong', () => {
     'row without its target': (b) => { b.stores.rows[0].targetSec = null; },
     'row with a distance as text': (b) => { b.stores.rows[0].distanceMeters = '250'; },
     'row with an impossible level': (b) => { b.stores.rows[0].resistance = 9; },
+    'missing runs': (b) => { delete b.stores.runs; },
+    'missing routes': (b) => { delete b.stores.routes; },
+    'run without a distance': (b) => { b.stores.runs[0].distanceMeters = 0; },
+    'run from an unknown source': (b) => { b.stores.runs[0].source = 'watch'; },
+    'run without its bests': (b) => { delete b.stores.runs[0].bests; },
+    'imported run without its GPS numbers': (b) => { b.stores.runs[0].gps = null; },
+    'route of another run': (b) => { b.stores.routes[0].runId = 'x'; },
+    'route with an impossible place': (b) => { b.stores.routes[0].segments[0][3][1] = 91; },
+    'route without points': (b) => { b.stores.routes[0].segments = []; },
     'unknown rower unit': (b) => { b.stores.settings[0].rowUnit = 'yards'; },
     'unknown sound': (b) => { b.stores.settings[0].sound.mode = 'loud'; },
     'bad settings': (b) => { b.stores.settings[0].lastBackupAt = 5; },
@@ -172,8 +195,8 @@ test("merging leaves this phone's settings alone", () => {
 
 test('describes what a backup contains', () => {
   const list = [mine, changeExercise(starters[0], { level: 'expert' }, DAY_1), deleteExercise(starters[1], DAY_1), starters[2]];
-  assert.deepEqual(describeBackup({ exercises: list, workouts: [workout, deleteWorkout(workout, DAY_2)], sessions: [session], rows: [row] }), {
-    exercises: 3, mine: 1, edited: 1, deleted: 1, workouts: 1, sessions: 1, rows: 1,
+  assert.deepEqual(describeBackup({ exercises: list, workouts: [workout, deleteWorkout(workout, DAY_2)], sessions: [session], rows: [row], runs: [run] }), {
+    exercises: 3, mine: 1, edited: 1, deleted: 1, workouts: 1, sessions: 1, rows: 1, runs: 1,
   });
 });
 

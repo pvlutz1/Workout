@@ -221,7 +221,7 @@ test('rows are in the backup and come back with it', options, async () => {
   const other = await (await browser.newContext()).newPage();
   await other.goto(`${address}#settings`);
   await other.locator('#backup-file').setInputFiles(file);
-  await other.getByText(/ 1 row\.$/).waitFor();
+  await other.getByText(/ 1 row\. 0 runs\.$/).waitFor();
   await other.getByRole('button', { name: 'Merge' }).click();
   await other.getByText('Done. Added or updated 1.').waitFor();
   await other.goto(`${address}#row`);
@@ -263,7 +263,7 @@ test('data saved by version 0.7.0 is kept when the site updates', options, async
   const download = phone.waitForEvent('download');
   await phone.getByRole('button', { name: 'Export backup' }).click();
   await phone.locator('#backup-file').setInputFiles(await (await download).path());
-  await phone.getByText(/1 finished workout\. 0 rows\.$/).waitFor();
+  await phone.getByText(/1 finished workout\. 0 rows\. 0 runs\.$/).waitFor();
   await phone.goto(`${address}#history/s1`);
   await phone.getByText('8 of 8 rounds').waitFor();
   await context.close();

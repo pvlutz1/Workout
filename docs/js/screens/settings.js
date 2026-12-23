@@ -23,8 +23,8 @@ async function readFile(file) {
   return readBackup(await file.text());
 }
 
-function contents({ exercises, mine, edited, deleted, workouts, sessions, rows }) {
-  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted. ${workouts} saved workout${workouts === 1 ? '' : 's'}. ${sessions} finished workout${sessions === 1 ? '' : 's'}. ${rows} row${rows === 1 ? '' : 's'}.`;
+function contents({ exercises, mine, edited, deleted, workouts, sessions, rows, runs }) {
+  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted. ${workouts} saved workout${workouts === 1 ? '' : 's'}. ${sessions} finished workout${sessions === 1 ? '' : 's'}. ${rows} row${rows === 1 ? '' : 's'}. ${runs} run${runs === 1 ? '' : 's'}.`;
 }
 
 function backupSection(store, settings, refresh) {
@@ -112,6 +112,7 @@ function backupSection(store, settings, refresh) {
   return make('section', { 'aria-labelledby': 'backup-heading' },
     make('h2', { id: 'backup-heading' }, 'Backup'),
     make('p', {}, 'Everything is saved only on this device. A backup file keeps it safe if the icon or the phone is lost.'),
+    make('p', { class: 'muted' }, 'The file includes the routes of your runs, so it can show where you live. Keep it private.'),
     lastBackup,
     button('Export backup', runExport),
     make('label', { class: 'button secondary', for: 'backup-file' }, 'Import backup'),

@@ -315,7 +315,7 @@ test('data saved by version 0.6.0 is kept when the site updates', options, async
   const download = phone.waitForEvent('download');
   await phone.getByRole('button', { name: 'Export backup' }).click();
   await phone.locator('#backup-file').setInputFiles(await (await download).path());
-  await phone.getByText(/1 saved workout\. 0 finished workouts\. 0 rows\.$/).waitFor();
+  await phone.getByText(/1 saved workout\. 0 finished workouts\. 0 rows\. 0 runs\.$/).waitFor();
   await phone.goto(`${address}#workouts`);
   await phone.getByRole('button', { name: 'Start Old swings' }).click();
   await phone.locator('.player').waitFor();

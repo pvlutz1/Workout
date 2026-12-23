@@ -84,8 +84,38 @@ export function weightField({ label, value, key, isGood, onchange }) {
 // again, for when what is allowed has changed.
 export function optionalField({ label, ...options }) {
   const id = newId();
-  const { input, message, check } = numberInput({ id, isOptional: true, ...options });
-  return { line: line(id, label, input, message), check };
+  const { input, message, check, set } = numberInput({ id, isOptional: true, ...options });
+  return { line: line(id, label, input, message), check, set };
+}
+
+// Hours, minutes and seconds to type. An empty box is 0. onchange gets the
+// seconds in all, or null while one of the boxes is wrong.
+export function timeField({ label, value, onchange }) {
+  const total = Math.round(value);
+  const parts = [
+    { name: 'Hours', max: 99, count: Math.floor(total / 3600), sec: 3600 },
+    { name: 'Minutes', max: 599, count: Math.floor(total / 60) % 60, sec: 60 },
+    { name: 'Seconds', max: 59, count: total % 60, sec: 1 },
+  ];
+  const report = () => onchange(parts.some(({ count }) => count === null)
+    ? null : parts.reduce((sum, { count, sec }) => sum + count * sec, 0));
+  return make('fieldset', {},
+    make('legend', {}, label),
+    make('div', { class: 'time-parts' }, parts.map((part) => {
+      const id = newId();
+      const change = (count) => {
+        part.count = count;
+        report();
+      };
+      const { input, message } = numberInput({
+        id, value: total === 0 ? null : part.count, inputmode: 'numeric', isOptional: true,
+        isGood: (number) => Number.isInteger(number) && number >= 0 && number <= part.max,
+        problem: `Use 0 to ${part.max}.`,
+        onchange: (number) => change(number ?? 0),
+        onbad: () => change(null),
+      });
+      return make('div', {}, make('label', { for: id }, part.name), input, message);
+    })));
 }
 
 export function textField({ label, value, key, onchange }) {

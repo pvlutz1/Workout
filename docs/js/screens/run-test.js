@@ -1,28 +1,10 @@
 import { formatClock, formatMiles, formatPace } from '../core/format.js';
 import { listContents } from '../core/gpx-contents.js';
-import { looksLikeGpx, parseGpx, readSummary, RunFileError } from '../core/gpx.js';
-import { measureRun, withSummary } from '../core/run.js';
+import { fileProblem, readRunFile } from './run-file.js';
 
-const START_OF_FILE_BYTES = 65536;
 const MAX_VALUE_LENGTH = 80;
 const shorten = (text) => (text.length > MAX_VALUE_LENGTH ? `${text.slice(0, MAX_VALUE_LENGTH)}…` : text);
 const element = (id) => document.getElementById(id);
-
-const PROBLEMS = {
-  'not-gpx': (name) => `${name} isn't a GPX file. Export the run as GPX and try again.`,
-  damaged: (name) => `${name} is damaged and can't be read. Export it again.`,
-  'no-times': (name) => `${name} has a route but no times, so it may be a planned route, not a run.`,
-  'too-little': (name) => `${name} has too little GPS data.`,
-  unreadable: (name) => `${name} couldn't be opened. If it is in iCloud Drive, open it once in the Files app, then try again.`,
-};
-
-async function readRun(file) {
-  // Check the start first, so choosing a long video doesn't fill the memory.
-  const start = await file.slice(0, START_OF_FILE_BYTES).text();
-  if (!looksLikeGpx(start)) throw new RunFileError('not-gpx');
-  const xml = await file.text();
-  return { run: withSummary(measureRun(parseGpx(xml)), readSummary(xml)), contents: listContents(xml) };
-}
 
 function showRun(run) {
   const started = new Date(run.startedAt);
@@ -72,16 +54,15 @@ export function setUpRunTest() {
     result.hidden = true;
     message.textContent = `Reading ${file.name}…`;
     try {
-      const { run, contents } = await readRun(file);
+      const { run, xml } = await readRunFile(file);
       if (latest !== file) return;
       showRun(run);
-      showContents(run, contents);
+      showContents(run, listContents(xml));
       result.hidden = false;
       message.textContent = file.name;
     } catch (error) {
       if (latest !== file) return;
-      const code = error instanceof RunFileError ? error.code : 'unreadable';
-      message.textContent = PROBLEMS[code](file.name);
+      message.textContent = fileProblem(error, file.name);
     } finally {
       // Lets the same file be chosen again.
       if (latest === file) input.value = '';

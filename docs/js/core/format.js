@@ -1,4 +1,4 @@
-const METERS_PER_MILE = 1609.344;
+export const METERS_PER_MILE = 1609.344;
 
 export function formatClock(seconds) {
   const total = Math.round(seconds);

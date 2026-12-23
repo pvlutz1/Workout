@@ -16,6 +16,9 @@ import { playerScreen } from './screens/player.js';
 import { setUpRunTest } from './screens/run-test.js';
 import { rowDoneScreen } from './screens/row-done.js';
 import { rowScreen, rowStartScreen } from './screens/rows.js';
+import { correctRunScreen, newRunScreen } from './screens/run-form.js';
+import { runImportScreen } from './screens/run-import.js';
+import { runScreen, runsScreen } from './screens/runs.js';
 import { sessionScreen, sessionsScreen } from './screens/sessions.js';
 import { settingsScreen } from './screens/settings.js';
 import { setUpTimerTest } from './screens/timer-test.js';
@@ -90,6 +93,11 @@ startRouter({
     [/^row$/, afterStart(rowStartScreen(store, live))],
     [/^row\/done$/, afterStart(rowDoneScreen(store, live))],
     [/^row\/([^/]+)$/, afterStart(rowScreen(store))],
+    [/^runs$/, afterStart(runsScreen(store))],
+    [/^runs\/import$/, afterStart(runImportScreen(store))],
+    [/^runs\/new$/, afterStart(newRunScreen(store))],
+    [/^runs\/([^/]+)\/correct$/, afterStart(correctRunScreen(store))],
+    [/^runs\/([^/]+)$/, afterStart(runScreen(store))],
     [/^history$/, afterStart(sessionsScreen(store))],
     [/^history\/([^/]+)$/, afterStart(sessionScreen(store))],
     [/^library$/, afterStart(libraryScreen(store))],

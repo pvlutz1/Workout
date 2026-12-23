@@ -52,7 +52,7 @@ test('text and its background differ enough to read, and colors live in one plac
     return (bright + 0.05) / (dark + 0.05);
   };
   const pairs = [
-    ...['text', 'muted', 'accent', 'notice', 'danger', 'beginner', 'intermediate', 'expert']
+    ...['text', 'muted', 'accent', 'notice', 'danger', 'running', 'beginner', 'intermediate', 'expert']
       .flatMap((text) => ['background', 'surface'].map((behind) => [text, behind])),
     ['muted', 'bar'], ['accent', 'bar'], ['text', 'fill'], ['accent', 'fill'], ['danger', 'fill'], ['on-accent', 'accent'],
     ...['work', 'rest', 'break'].flatMap((phase) => [[`on-${phase}`, phase], [`on-${phase}`, `${phase}-button`]]),

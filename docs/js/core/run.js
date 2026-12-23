@@ -2,7 +2,7 @@
 import { RunFileError } from './gpx.js';
 
 const EARTH_RADIUS_M = 6371008.8;
-const MAX_SPEED = 10; // m/s; anything faster is a GPS jump
+export const MAX_SPEED = 10; // m/s; anything faster is a GPS jump
 const PAUSE_MIN_SEC = 10;
 const PAUSE_MAX_SPEED = 0.5; // m/s
 const MIN_DISTANCE_M = 50;
@@ -11,7 +11,7 @@ const MAX_EXTRA_SEC = 60; // the watch can start before its first GPS point
 
 const radians = (degrees) => (degrees * Math.PI) / 180;
 
-function metersBetween(a, b) {
+export function metersBetween(a, b) {
   const halfLat = Math.sin(radians(b.lat - a.lat) / 2);
   const halfLon = Math.sin(radians(b.lon - a.lon) / 2);
   const h = halfLat ** 2 + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * halfLon ** 2;
@@ -78,6 +78,7 @@ export function measureRun(rawSegments) {
   const points = segments.flat();
   if (points.length < 2 || distanceMeters < MIN_DISTANCE_M) throw new RunFileError('too-little');
   const elapsedSec = secondsBetween(points[0], points.at(-1));
+  if (elapsedSec <= pausedSec) throw new RunFileError('too-little');
   return {
     startedAt: new Date(points[0].time).toISOString(),
     distanceMeters,
@@ -87,6 +88,7 @@ export function measureRun(rawSegments) {
     goodPoints: points.length,
     droppedPoints: rawSegments.flat().length - points.length,
     droppedBecause,
+    segments,
   };
 }
 
