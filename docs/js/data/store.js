@@ -3,7 +3,10 @@ import { makeBackup, mergeBackup } from '../core/backup.js';
 import {
   changeExercise, createExercise, deleteExercise, planStarterUpdate, restoreExercise,
 } from '../core/library.js';
-import { SETTINGS_ID } from '../core/schema.js';
+import { SETTINGS_ID } from '../core/data-format.js';
+import {
+  changeWorkout, copyName, createWorkout, deleteWorkout, restoreWorkout,
+} from '../core/workout.js';
 import { STARTER_DATE, STARTER_LIBRARY } from './starter-library.js';
 
 const newSettings = (now) => ({
@@ -29,12 +32,15 @@ export function createStore({
     });
   }
 
-  async function saveExercise(id, change) {
+  // change gets the saved record, if any, and every record of its store.
+  const saveIn = (name) => async (id, change) => {
     const data = await database.readAll();
-    const saved = change(data.exercises.find((exercise) => exercise.id === id));
-    await saveChange(data, { exercises: [saved] });
+    const saved = change(data[name].find((record) => record.id === id), data[name]);
+    await saveChange(data, { [name]: [saved] });
     return saved;
-  }
+  };
+  const saveExercise = saveIn('exercises');
+  const saveWorkout = saveIn('workouts');
 
   return {
     // Adds new starting exercises. Call once, before anything else.
@@ -51,6 +57,14 @@ export function createStore({
     changeExercise: (id, fields) => saveExercise(id, (exercise) => changeExercise(exercise, fields, now())),
     deleteExercise: (id) => saveExercise(id, (exercise) => deleteExercise(exercise, now())),
     restoreExercise: (id) => saveExercise(id, (exercise) => restoreExercise(exercise, now())),
+
+    readWorkouts: async () => (await database.readAll()).workouts,
+    addWorkout: (workout) => saveWorkout(null, () => createWorkout(workout, newId(), now())),
+    changeWorkout: (id, workout) => saveWorkout(id, (saved) => changeWorkout(saved, workout, now())),
+    duplicateWorkout: (id) => saveWorkout(id, (saved, all) =>
+      createWorkout({ ...saved, name: copyName(saved.name, all) }, newId(), now())),
+    deleteWorkout: (id) => saveWorkout(id, (saved) => deleteWorkout(saved, now())),
+    restoreWorkout: (id) => saveWorkout(id, (saved) => restoreWorkout(saved, now())),
 
     makeBackup: async () => makeBackup(await database.readAll(), now()),
 

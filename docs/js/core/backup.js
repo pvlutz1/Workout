@@ -1,6 +1,7 @@
 // Making, checking and merging backup files (SPEC.md section 10).
 import { EQUIPMENT, isUntouched, LEVELS, SIDES } from './library.js';
-import { SCHEMA_VERSION, SETTINGS_ID, STORES } from './schema.js';
+import { SCHEMA_VERSION, SETTINGS_ID, STORES } from './data-format.js';
+import { areBlocks } from './workout.js';
 
 const FORMAT = 'workout-site-backup';
 const REMIND_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
@@ -47,6 +48,12 @@ const STORE_FIELDS = {
     editedByMe: (value) => typeof value === 'boolean',
     deletedAt: isTimeOrNull,
   },
+  workouts: {
+    name: isText,
+    note: (value) => typeof value === 'string',
+    blocks: areBlocks,
+    deletedAt: isTimeOrNull,
+  },
   settings: {
     id: (value) => value === SETTINGS_ID,
     firstChangeAt: isTimeOrNull,
@@ -54,6 +61,12 @@ const STORE_FIELDS = {
     lastBackupAt: isTimeOrNull,
   },
 };
+
+// One step per schema version: UPGRADES[0] turns the stores of a version 1
+// backup into version 2, and so on.
+const UPGRADES = [
+  (stores) => ({ ...stores, workouts: [] }),
+];
 
 function isGoodStore(store, records) {
   const fields = Object.entries({ ...RECORD_FIELDS, ...STORE_FIELDS[store] });
@@ -70,15 +83,17 @@ export function readBackup(text) {
   } catch {
     throw new BackupError('damaged');
   }
-  if (!isObject(backup) || backup.format !== FORMAT || !Number.isInteger(backup.schemaVersion)) {
+  if (!isObject(backup) || backup.format !== FORMAT || !Number.isInteger(backup.schemaVersion) || backup.schemaVersion < 1) {
     throw new BackupError('damaged');
   }
   if (backup.schemaVersion > SCHEMA_VERSION) throw new BackupError('newer');
-  const { stores, exportedAt } = backup;
-  if (!isTime(exportedAt) || !isObject(stores) || !STORES.every((store) => isGoodStore(store, stores[store]))) {
+  const { exportedAt } = backup;
+  if (!isTime(exportedAt) || !isObject(backup.stores)) throw new BackupError('damaged');
+  const stores = UPGRADES.slice(backup.schemaVersion - 1).reduce((data, upgrade) => upgrade(data), backup.stores);
+  if (!STORES.every((store) => isGoodStore(store, stores[store]))) {
     throw new BackupError('damaged');
   }
-  return backup;
+  return { ...backup, schemaVersion: SCHEMA_VERSION, stores };
 }
 
 function isNewer(record, current) {
@@ -102,7 +117,7 @@ export function mergeBackup(data, backupData) {
   return changes;
 }
 
-export function describeBackup({ exercises }) {
+export function describeBackup({ exercises, workouts }) {
   const kept = exercises.filter((exercise) => exercise.deletedAt === null);
   const mine = kept.filter((exercise) => exercise.source === 'mine').length;
   return {
@@ -110,6 +125,7 @@ export function describeBackup({ exercises }) {
     mine,
     edited: kept.filter((exercise) => exercise.source === 'starter' && exercise.editedByMe).length,
     deleted: exercises.length - kept.length,
+    workouts: workouts.filter((workout) => workout.deletedAt === null).length,
   };
 }
 

@@ -1,17 +1,27 @@
 import { createDatabase } from './data/database.js';
+import { createDrafts } from './data/drafts.js';
 import { createStore } from './data/store.js';
 import { make } from './dom.js';
 import { goBack, startRouter } from './router.js';
+import { builderScreen } from './screens/builder.js';
 import { exerciseFormScreen } from './screens/exercise-form.js';
 import { exerciseScreen } from './screens/exercise.js';
 import { libraryScreen } from './screens/library.js';
+import { movementPickerScreen } from './screens/movement-picker.js';
 import { title } from './screens/parts.js';
 import { setUpRunTest } from './screens/run-test.js';
 import { settingsScreen } from './screens/settings.js';
 import { setUpTimerTest } from './screens/timer-test.js';
 import { todayScreen } from './screens/today.js';
+import { workoutsScreen } from './screens/workouts.js';
 
 const store = createStore({ database: createDatabase() });
+// Reading localStorage itself can fail, so it is only touched when used.
+const drafts = createDrafts({
+  getItem: (key) => localStorage.getItem(key),
+  setItem: (key, value) => localStorage.setItem(key, value),
+  removeItem: (key) => localStorage.removeItem(key),
+});
 const page = document.getElementById('page');
 const testsPage = document.getElementById('tests-page');
 
@@ -61,7 +71,10 @@ startRouter({
   tabBar: document.getElementById('tabs'),
   onError: problemScreen,
   routes: [
-    [/^today$/, afterStart(todayScreen(store))],
+    [/^today$/, afterStart(todayScreen(store, drafts))],
+    [/^workouts$/, afterStart(workoutsScreen(store, drafts))],
+    [/^workouts\/([^/]+)\/add$/, afterStart(movementPickerScreen(store, drafts))],
+    [/^workouts\/([^/]+)$/, afterStart(builderScreen(store, drafts))],
     [/^library$/, afterStart(libraryScreen(store))],
     [/^library\/new$/, afterStart(exerciseFormScreen(store))],
     [/^library\/([^/]+)\/edit$/, afterStart(exerciseFormScreen(store))],

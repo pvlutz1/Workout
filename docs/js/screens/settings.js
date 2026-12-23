@@ -1,5 +1,6 @@
 import { BackupError, describeBackup, readBackup } from '../core/backup.js';
 import { findExercises } from '../core/library.js';
+import { sortWorkouts } from '../core/workout.js';
 import { button, make } from '../dom.js';
 import { VERSION } from '../version.js';
 import { exportBackup } from './export-backup.js';
@@ -19,8 +20,8 @@ async function readFile(file) {
   return readBackup(await file.text());
 }
 
-function contents({ exercises, mine, edited, deleted }) {
-  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted.`;
+function contents({ exercises, mine, edited, deleted, workouts }) {
+  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted. ${workouts} saved workout${workouts === 1 ? '' : 's'}.`;
 }
 
 function backupSection(store, settings, refresh) {
@@ -79,7 +80,7 @@ function backupSection(store, settings, refresh) {
         () => store.mergeWith(backup),
         (count) => (count === 0 ? 'Nothing to add. Everything in the backup is already here.' : `Done. Added or updated ${count}.`),
       )),
-      make('p', { class: 'muted' }, 'Adds what is missing. Where both have an exercise, the newer one stays.'),
+      make('p', { class: 'muted' }, 'Adds what is missing. Where both have the same exercise or workout, the newer one stays.'),
       button('Replace everything', () => confirmReplace(backup), 'button secondary'),
       make('p', { class: 'muted' }, 'Removes what is here first. Asks you once more.'),
       button('Cancel', cancel, 'button secondary')));
@@ -124,21 +125,26 @@ async function storageNote() {
 }
 
 export const settingsScreen = (store) => async () => {
-  const deletedList = make('div');
+  const deletedExercises = make('div');
+  const deletedWorkouts = make('div');
 
   async function showDeleted() {
-    const deleted = findExercises(await store.readExercises(), { deleted: true });
+    showList(deletedExercises, findExercises(await store.readExercises(), { deleted: true }), store.restoreExercise);
+    showList(deletedWorkouts, sortWorkouts(await store.readWorkouts(), { deleted: true }), store.restoreWorkout);
+  }
+
+  function showList(place, deleted, restore) {
     if (deleted.length === 0) {
-      deletedList.replaceChildren(make('p', { class: 'muted' }, 'Nothing is deleted.'));
+      place.replaceChildren(make('p', { class: 'muted' }, 'Nothing is deleted.'));
       return;
     }
     const problem = make('div');
-    deletedList.replaceChildren(problem, make('ul', { class: 'rows' }, deleted.map(({ id, name }) => make('li', { class: 'row-with-button' },
+    place.replaceChildren(problem, make('ul', { class: 'rows' }, deleted.map(({ id, name }) => make('li', { class: 'row-with-button' },
       make('span', { class: 'row-name' }, name),
       make('button', {
         type: 'button', class: 'small-button', 'aria-label': `Restore ${name}`,
         onclick: () => trySave(store, problem, async () => {
-          await store.restoreExercise(id);
+          await restore(id);
           await showDeleted();
         }),
       }, 'Restore')))));
@@ -151,7 +157,8 @@ export const settingsScreen = (store) => async () => {
       title('Settings'),
       backupSection(store, await store.readSettings(), showDeleted),
       make('section', {}, make('h2', {}, 'Saved data'), make('p', {}, await storageNote())),
-      make('section', {}, make('h2', {}, 'Deleted exercises'), deletedList),
+      make('section', {}, make('h2', {}, 'Deleted exercises'), deletedExercises),
+      make('section', {}, make('h2', {}, 'Deleted workouts'), deletedWorkouts),
       make('section', {},
         make('h2', {}, 'Tests'),
         make('p', {}, 'Check the screen, the beeps and reading a run file. These save nothing.'),

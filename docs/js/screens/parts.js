@@ -28,3 +28,10 @@ export async function trySave(store, place, save) {
     return false;
   }
 }
+
+// Says what was just removed, with a button that puts it back.
+export function undoNotice(store, place, text, undo) {
+  place.replaceChildren(make('p', { class: 'banner floating', role: 'status' },
+    `${text} `,
+    button('Undo', () => trySave(store, place, undo), 'link')));
+}

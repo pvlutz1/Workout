@@ -482,3 +482,319 @@ dl + h2 {
   outline: 3px solid var(--text);
   outline-offset: 2px;
 }
+
+/* Workouts and the builder */
+
+.tabs a {
+  padding-inline: 0.25rem;
+}
+
+.workout {
+  padding: 1rem 0;
+}
+
+.row-extra {
+  display: block;
+  font-size: 1rem;
+}
+
+.rows .workout .row-detail {
+  display: block;
+}
+
+.rows .button-row a {
+  display: inline-flex;
+  padding: 0.25rem 1rem;
+}
+
+.with-action-bar > h1 {
+  margin-bottom: 1rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.small-button.danger,
+.icon-button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.with-action-bar {
+  padding-bottom: 6.5rem;
+}
+
+.with-action-bar .floating {
+  bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+  z-index: 3;
+}
+
+.action-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding:
+    0.75rem
+    calc(env(safe-area-inset-right) + 1.25rem)
+    calc(env(safe-area-inset-bottom) + 0.75rem)
+    calc(env(safe-area-inset-left) + 1.25rem);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.action-bar > span {
+  flex: 1;
+  max-width: 17rem;
+  font-weight: 600;
+}
+
+.action-bar .button {
+  flex: 1;
+  max-width: 31.5rem;
+  margin: 0;
+}
+
+.button:disabled,
+.small-button:disabled,
+.icon-button:disabled {
+  opacity: 0.4;
+}
+
+.block {
+  position: relative;
+  margin: 1rem 0;
+  padding: 1rem;
+}
+
+.block-head,
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.block-head h2 {
+  flex: 1;
+}
+
+.block-body > .button {
+  min-height: 52px;
+  margin: 0.75rem 0;
+  padding: 0.5rem;
+}
+
+.block-summary {
+  font-variant-numeric: tabular-nums;
+}
+
+.compact .block-body {
+  display: none;
+}
+
+.handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  margin-left: -0.75rem;
+  color: var(--muted);
+  font-size: 1.75rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.icon-button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  touch-action: manipulation;
+}
+
+.items {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.item-toggle,
+.pick,
+.block-choice {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.item-toggle::after {
+  content: '▾';
+  float: right;
+  margin-top: -2.25rem;
+  color: var(--muted);
+}
+
+.item-toggle[aria-expanded='true']::after {
+  content: '▴';
+}
+
+.item-toggle .row-name {
+  padding-right: 1.5rem;
+}
+
+.item-toggle .row-detail {
+  display: block;
+  padding-right: 1.5rem;
+}
+
+.item-settings {
+  padding: 0 0 1rem;
+}
+
+/* The others slide out of the way of the one being dragged. */
+.sorting > * {
+  transition: transform 150ms;
+}
+
+.sorting > .dragged {
+  z-index: 1;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sorting > * {
+    transition: none;
+  }
+}
+
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  min-height: 60px;
+}
+
+.setting label {
+  flex: 1;
+}
+
+.setting .field-problem {
+  flex-basis: 100%;
+  margin: 0 0 0.5rem;
+  text-align: right;
+}
+
+.setting input,
+.setting select {
+  width: 8.5rem;
+  text-align: center;
+}
+
+.setting select {
+  min-height: 48px;
+  padding: 0.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.75rem;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  text-align-last: center;
+}
+
+.stepper {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.stepper input {
+  width: 4.5rem;
+  padding-inline: 0.25rem;
+}
+
+.step {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--muted);
+  border-radius: 0.75rem;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.chips legend {
+  margin-bottom: 0.375rem;
+}
+
+.hint {
+  font-size: 1rem;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+
+.pick-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.pick[aria-pressed='true'] .pick-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--background);
+}
+
+.block-choice {
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+
+:is(.item-toggle, .pick, .block-choice, .step, .icon-button, select):focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}

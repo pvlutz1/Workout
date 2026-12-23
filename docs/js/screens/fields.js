@@ -1,0 +1,98 @@
+// The controls of the workout builder.
+import { formatClock } from '../core/format.js';
+import { button, make } from '../dom.js';
+
+const steps = (from, to, step) => Array.from({ length: (to - from) / step + 1 }, (_, index) => from + index * step);
+const DURATIONS = [...steps(5, 60, 5), ...steps(75, 300, 15), ...steps(330, 600, 30), ...steps(660, 3600, 60)];
+
+let lastId = 0;
+const newId = () => `field-${lastId += 1}`;
+
+// `key` lets the builder put the focus back after it draws the screen again.
+const line = (id, label, control, problem) => make('div', { class: 'setting' },
+  make('label', { for: id }, label), control, problem);
+
+// A list to choose a time from. The iPhone's number keys have no colon.
+// A value of null shows "Mixed".
+export function durationField({ label, value, canBeNone = false, key, onchange }) {
+  const id = newId();
+  const values = new Set([...(canBeNone ? [0] : []), ...DURATIONS, ...(value === null ? [] : [value])]);
+  const select = make('select', {
+    id, 'data-key': key, onchange: () => onchange(Number(select.value)),
+  },
+  value === null ? make('option', { value: '', selected: true, disabled: true }, 'Mixed') : null,
+  [...values].sort((a, b) => a - b).map((seconds) => make('option', {
+    value: String(seconds), selected: seconds === value,
+  }, seconds === 0 ? 'None' : formatClock(seconds))));
+  return line(id, label, select);
+}
+
+// A number to type. onchange is called only with a number that `isGood`
+// accepts. Anything else shows `problem` and marks the field.
+function numberInput({ id, value, key, inputmode, isGood, problem, onchange }) {
+  const message = make('p', { id: `${id}-problem`, class: 'field-problem', role: 'alert' });
+  const input = make('input', {
+    id, type: 'text', inputmode, autocomplete: 'off', 'data-key': key, 'aria-describedby': message.id,
+    onfocus: () => input.select(),
+    oninput: () => check(),
+  });
+  input.value = String(value);
+  function check() {
+    const number = input.value.trim() === '' ? NaN : Number(input.value.replace(',', '.'));
+    const good = isGood(number);
+    message.textContent = good ? '' : problem;
+    input.setAttribute('aria-invalid', !good);
+    if (good) onchange(number);
+  }
+  return { input, message, set(number) { input.value = String(number); check(); } };
+}
+
+// A whole number with minus and plus buttons.
+export function countField({ label, value, limits: { min, max }, key, onchange }) {
+  const id = newId();
+  let current = value;
+  const { input, message, set } = numberInput({
+    id, value, key, inputmode: 'numeric',
+    isGood: (number) => Number.isInteger(number) && number >= min && number <= max,
+    problem: `Enter a whole number from ${min} to ${max}.`,
+    onchange: (number) => {
+      current = number;
+      onchange(number);
+    },
+  });
+  const step = (sign, name, change) => {
+    const stepButton = button(sign, () => set(Math.min(max, Math.max(min, current + change))), 'step');
+    stepButton.setAttribute('aria-label', `${label}: ${name}`);
+    return stepButton;
+  };
+  return line(id, label,
+    make('span', { class: 'stepper' }, step('−', 'one less', -1), input, step('+', 'one more', 1)), message);
+}
+
+export function weightField({ label, value, key, isGood, onchange }) {
+  const id = newId();
+  const { input, message } = numberInput({
+    id, value, key, inputmode: 'decimal', isGood, problem: 'Enter a weight from 0.5 to 1000.', onchange,
+  });
+  return line(id, label, input, message);
+}
+
+export function textField({ label, value, key, onchange }) {
+  const id = newId();
+  const input = make('input', {
+    id, type: 'text', autocomplete: 'off', autocapitalize: 'none', maxlength: '30', 'data-key': key,
+    oninput: () => onchange(input.value.trim()),
+  });
+  input.value = value;
+  return line(id, label, input);
+}
+
+// Buttons of which one is on. options is a list of { value, label }.
+export function choiceField({ label, options, value, key, onchange }) {
+  return make('fieldset', { class: 'chips' },
+    make('legend', {}, label),
+    options.map((option) => make('button', {
+      type: 'button', class: 'chip', 'data-key': `${key}-${option.value}`,
+      'aria-pressed': String(option.value === value), onclick: () => onchange(option.value),
+    }, option.label)));
+}

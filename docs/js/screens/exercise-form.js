@@ -70,7 +70,9 @@ export const exerciseFormScreen = (store) => async ({ id, options }) => {
         goBack(`library/${id}`);
       } else {
         const added = await store.addExercise(fields);
-        goInstead(`library/${added.id}`);
+        // The movement picker asks to come back to it.
+        if (options.get('then') === 'back') goBack('library');
+        else goInstead(`library/${added.id}`);
       }
     });
     saving = false;
