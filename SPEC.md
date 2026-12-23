@@ -67,7 +67,7 @@ SPEC.md  CLAUDE.md
 
 ## 3. Screens
 
-A bottom bar has four tabs: **Today, Workouts, Library, History**. Settings opens from a gear on Today. The bar is hidden while a timer runs.
+A bottom bar has four tabs: **Today, Workouts, Library, History**. Each tab, store and setting appears with the milestone that builds it. Settings opens from a gear on Today. The bar is hidden while a timer runs.
 
 General rules: dark by default with a light option; text readable at arm's length and timer digits readable from about 3 m; tap targets at least 44 px, and player buttons at least 64 px; respects the notch and home bar.
 
@@ -143,7 +143,7 @@ Export backup, import backup, last backup date, sound mode and volume, sound tes
 
 Source: `github.com/yuhonas/free-exercise-db`, whose exercise data is public domain (The Unlicense). Its images are not covered by that and are not used. Checked on 23 December 2026: it has 56 kettlebell exercises, 41 of them rated intermediate, and 112 bodyweight exercises other than stretches, 89 of them rated beginner. Its ratings therefore need correcting.
 
-`tools/build-library` turns the source data and the list below into one file of 90 movements. An asterisk marks movements that need original instructions. Where the source has the exercise under another name, reuse its text.
+`tools/build-library` turns the source data and the list below into one file of 90 movements. An asterisk marks movements that need original instructions. Where the source has the exercise under another name, reuse its text. Four more movements have original text, because the source describes a different version: Two-Arm Kettlebell Military Press, Hanging Knee Raise, Wide-Grip Pull-Up and Muscle-Up.
 
 **Kettlebell**
 
@@ -163,7 +163,7 @@ Source: `github.com/yuhonas/free-exercise-db`, whose exercise data is public dom
 
 Main rating changes from the source: pull-up, chin-up and plyo push-up go from beginner to intermediate. Turkish get-up, clean and jerk, double jerk, bottoms-up clean, wide-grip pull-up, muscle-up and single-arm push-up go from intermediate to expert.
 
-**Updates to the starting library** never overwrite an exercise the owner has edited or deleted.
+**Updates to the starting library** never overwrite an exercise the owner has edited or deleted. Starting exercises have the same `id` on every device, so a backup merges into a new phone without doubles.
 
 ## 5. Blocks and logging
 
@@ -275,7 +275,7 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 | `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
 | `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction), `droppedPoints`, `note` |
 | `routes` | `runId`, `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
-| `settings` | One record: sound, theme, rower unit, last backup date |
+| `settings` | One record: sound, theme, rower unit, and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
 | `active` | The unfinished session or row, if any. Not exported |
 
 A block:
@@ -312,7 +312,7 @@ Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`.
 - **Export** makes one file, `workout-backup-YYYY-MM-DD.json`, holding every store except `active`, plus `format`, `schemaVersion` and `exportedAt`. On the iPhone it opens the share sheet, where the owner picks **Save to Files**, then iCloud Drive. On a computer it downloads.
 - The file includes run routes, so it can reveal where the owner lives. The export screen says so.
 - **Import** checks the whole file first, then shows what it contains and offers:
-  - **Merge**: add what is missing, and where both have a record keep the newer one. Records permanently deleted since the backup come back.
+  - **Merge**: add what is missing, and where both have a record keep the newer one. Records permanently deleted since the backup come back. A starting exercise the owner changed or deleted always beats one nobody touched. This device keeps its own settings.
   - **Replace everything**: offers an export first, then asks for confirmation.
 - Either all of an import succeeds or nothing changes.
 - **Reminder**: shown on Today if something has changed since the last backup and that backup is over 7 days old, or there has never been one and 7 days have passed since the first saved change.

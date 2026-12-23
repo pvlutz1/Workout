@@ -1,14 +1,75 @@
-import { openModeMessage } from './core/open-mode.js';
+import { createDatabase } from './data/database.js';
+import { createStore } from './data/store.js';
+import { make } from './dom.js';
+import { goBack, startRouter } from './router.js';
+import { exerciseFormScreen } from './screens/exercise-form.js';
+import { exerciseScreen } from './screens/exercise.js';
+import { libraryScreen } from './screens/library.js';
+import { title } from './screens/parts.js';
 import { setUpRunTest } from './screens/run-test.js';
+import { settingsScreen } from './screens/settings.js';
 import { setUpTimerTest } from './screens/timer-test.js';
-import { VERSION } from './version.js';
+import { todayScreen } from './screens/today.js';
 
-const isStandalone =
-  window.matchMedia('(display-mode: standalone)').matches ||
-  window.navigator.standalone === true;
+const store = createStore({ database: createDatabase() });
+const page = document.getElementById('page');
+const testsPage = document.getElementById('tests-page');
 
-document.getElementById('version').textContent = VERSION;
-document.getElementById('open-mode').textContent = openModeMessage(isStandalone);
-
+// The milestone 2 tests are written out in index.html, not built by script.
 setUpRunTest();
-setUpTimerTest();
+const timerTest = setUpTimerTest();
+document.getElementById('tests-back').addEventListener('click', () => goBack('settings'));
+
+function testsScreen() {
+  page.hidden = true;
+  testsPage.hidden = false;
+  testsPage.querySelector('h1').focus();
+  return {
+    tabs: false,
+    content: '',
+    onLeave() {
+      timerTest.stopEarly();
+      testsPage.hidden = true;
+      page.hidden = false;
+    },
+  };
+}
+
+function problemScreen(error) {
+  console.error(error);
+  return {
+    content: make('div', {},
+      title("Your saved data couldn't be opened"),
+      make('p', {}, 'Nothing was deleted. Close the site completely, then open it again. If it keeps happening, restart the phone.')),
+  };
+}
+
+// The starting library goes in before the first screen reads anything. If that
+// fails, the next screen tries again.
+let started = null;
+const afterStart = (screen) => async (address) => {
+  started ??= store.start().catch((error) => {
+    started = null;
+    throw error;
+  });
+  await started;
+  return screen(address);
+};
+
+startRouter({
+  page,
+  tabBar: document.getElementById('tabs'),
+  onError: problemScreen,
+  routes: [
+    [/^today$/, afterStart(todayScreen(store))],
+    [/^library$/, afterStart(libraryScreen(store))],
+    [/^library\/new$/, afterStart(exerciseFormScreen(store))],
+    [/^library\/([^/]+)\/edit$/, afterStart(exerciseFormScreen(store))],
+    [/^library\/([^/]+)$/, afterStart(exerciseScreen(store))],
+    [/^settings$/, afterStart(settingsScreen(store))],
+    [/^settings\/tests$/, testsScreen],
+  ],
+});
+
+// Asks the browser not to clear the data by itself. Settings shows the answer.
+navigator.storage?.persist?.().catch(() => {});

@@ -31,3 +31,28 @@ export function steady(fromSec, toSec, metersAtStart = 0) {
   for (let sec = fromSec; sec <= toSec; sec += 5) points.push(point(sec, metersAtStart + (sec - fromSec) * 3));
   return points;
 }
+
+// Stands in for docs/js/data/database.js, which needs a browser.
+export function memoryDatabase() {
+  let data = { exercises: [], settings: [] };
+  return {
+    failNext: false,
+    saves: 0,
+    async readAll() {
+      return structuredClone(data);
+    },
+    async save(records, { replace = false } = {}) {
+      if (this.failNext) {
+        this.failNext = false;
+        throw new Error('Storage is full');
+      }
+      this.saves += 1;
+      const next = replace ? { exercises: [], settings: [] } : data;
+      data = Object.fromEntries(Object.entries(next).map(([store, old]) => {
+        const byId = new Map(old.map((record) => [record.id, record]));
+        for (const record of structuredClone(records[store] ?? [])) byId.set(record.id, record);
+        return [store, [...byId.values()]];
+      }));
+    },
+  };
+}

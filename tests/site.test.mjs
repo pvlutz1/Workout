@@ -14,7 +14,7 @@ async function pngSize(path) {
 
 test('every link in the page is relative and points to a real file', async () => {
   const html = (await read('index.html')).toString();
-  const links = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
+  const links = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)].map((match) => match[1]);
   assert.ok(links.length > 0);
   for (const link of links) {
     assert.doesNotMatch(link, /^(\/|[a-z]+:)/i, `${link} must be relative`);
