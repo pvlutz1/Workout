@@ -199,9 +199,10 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 
 **Sound.** Beeps for the last 3 seconds of each phase, and a different tone when work, rest or the workout begins or ends. The Start tap unlocks sound. Every cue also has a visible change.
 
-- **Over my music** (default) aims to mix with music, using the browser's `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
-- **Even on silent** uses the `playback` audio type, which may pause music.
-- The web standard doesn't say how these behave with the iPhone's silent mode, and one mode may not manage both. Milestone 2 tests it on the owner's phone and the result decides the default.
+- **Always beep, even in silent mode** (default) uses the browser's `playback` audio type.
+- **No beeps in silent mode** uses the `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
+- **Tested in milestone 2** on the owner's iPhone, with music playing through its speaker and silent mode on. The first setting was heard and the music kept playing. The second was silent. Browsers are allowed to pause music for `playback`, so check this again if music starts stopping.
+- Hand each beep to the sound clock a little early with its exact delay. After an interruption, such as a call, the next tap starts the sound again.
 - iPhones don't play website sounds reliably once the screen is off, so the site makes no promise of that.
 
 ## 7. Rowing rules
@@ -354,12 +355,12 @@ Each one is published and checked on the owner's iPhone before the next starts. 
 
 Nothing is saved in this milestone.
 
-- [ ] One real GPX file from the watch, chosen on the iPhone, shows its time and distance. Compared with the Fitness app, time is within 10 seconds and distance within 3%.
+- [x] One real GPX file from the watch, chosen on the iPhone, shows its time and distance. Compared with the Fitness app, time is within 10 seconds and distance within 3%.
 - [x] A photo or other non-GPX file shows a clear error.
 - [x] With Auto-Lock at 30 seconds, the screen stays on through a 3-minute test timer opened from the Home Screen icon.
 - [x] When the wake lock is refused (forced with a test switch), the warning appears.
 - [x] After locking the phone for 1 minute during the timer, it is within 1 second of a separate stopwatch.
-- [ ] Beeps are tried with music playing and with silent mode on, in both sound modes. The results are written into section 6. Any result passes, because this is a finding.
+- [x] Beeps are tried with music playing and with silent mode on, in both sound modes. The results are written into section 6. Any result passes, because this is a finding.
 
 ### 3. Exercise library and backup
 
@@ -442,6 +443,5 @@ Claude does everything else. Button names can change, and Claude will correct th
 
 | Question | Settled in | Until then |
 |---|---|---|
-| Do beeps work with music and with silent mode? | Milestone 2 | "Over my music" is the default |
 | What does the GPX exporter do with pauses? Its files read correctly, but neither test run had one | Milestone 7 | Rules in section 8 |
 | What unit does the rower use for distance? | Milestone 6 | Ask on first entry |

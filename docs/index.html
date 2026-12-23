@@ -60,8 +60,8 @@
 
       <fieldset>
         <legend>Sound</legend>
-        <label><input type="radio" name="sound" value="playback" checked> Even on silent</label>
-        <label><input type="radio" name="sound" value="ambient"> Over my music, muted by silent mode</label>
+        <label><input type="radio" name="sound" value="playback" autocomplete="off" checked> Always beep, even in silent mode</label>
+        <label><input type="radio" name="sound" value="ambient" autocomplete="off"> No beeps in silent mode</label>
       </fieldset>
       <button id="beep-button" class="button secondary" type="button">Play test beeps</button>
       <p id="sound-status" role="status"></p>
