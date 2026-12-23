@@ -131,3 +131,34 @@ export function parseGpx(xml) {
   if (hasRoute && points.every(({ time }) => time === null)) throw new RunFileError('no-times');
   return segments;
 }
+
+const UNIT_METERS = { mi: 1609.344, km: 1000, m: 1 };
+
+function readDuration(text) {
+  const match = /\bDuration (?=\d)(?:(\d+)h ?)?(?:(\d+)m ?)?(?:(\d+)s)?/.exec(text);
+  if (!match) return null;
+  const [, hours = 0, minutes = 0, seconds = 0] = match;
+  return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+}
+
+// WorkoutGPX writes Apple's own totals in the file's description, such as
+// "Distance 1.47 mi, Duration 19m 38s". Either is null if it isn't there.
+export function readSummary(xml) {
+  const path = [];
+  let description = '';
+  scan(xml, {
+    onOpen: (name) => path.push(name),
+    onText(text) {
+      if (path.at(-1) === 'desc' && ['metadata', 'trk'].includes(path.at(-2))) description += text;
+    },
+    onClose(name) {
+      if (name === 'desc') description += '\n';
+      path.pop();
+    },
+  });
+  const distance = /\bDistance (\d+(?:\.\d+)?) ?(mi|km|m)\b/.exec(description);
+  return {
+    distanceMeters: distance ? Number(distance[1]) * UNIT_METERS[distance[2]] : null,
+    runSec: readDuration(description),
+  };
+}
