@@ -2,7 +2,7 @@
 
 A personal, offline-capable workout website for one iPhone user. Static files, no server. Read `SPEC.md` before changing behavior: it holds the screens, data model, rules and milestone checks.
 
-**Status:** milestones 1 (blank site online), 2 (run file, screen and sound tests) and 3 (exercise library and backup) passed. Milestone 4 (workout builder) is built and waits for its iPhone checks. Next is 4b (ask Claude for a workout), then 5 (player). Update this line as milestones pass.
+**Status:** milestones 1 (blank site online), 2 (run file, screen and sound tests) and 3 (exercise library and backup) passed. Milestone 4 (workout builder) is built and waits for its iPhone checks. The look (`SPEC.md` 3.10) is applied and waits for its iPhone check too. Next is 4b (ask Claude for a workout), then 5 (player). Update this line as milestones pass.
 
 ## Commands
 
@@ -32,6 +32,7 @@ Needs Node 22 or later. There is nothing to install.
 - **Protect saved data:** any change to stored data raises `schemaVersion` and comes with an upgrade step and a test. Export and import must cover every store. Never clear or rename the database.
 - **Units:** store meters, seconds and UTC times. Weights keep their own unit. Show miles and pounds.
 - **Calculations** go in `docs/js/core/` with no screen or storage code, and each has tests.
+- **Look:** follow `SPEC.md` section 3.10. Take colors, lettering and corners from the variables in `docs/css/app.css`, and icons from `docs/js/icons.js`. Use the `ui-ux-pro-max` skill for new screens when it is available.
 - **Text from files or typing** goes on screen with `textContent`, never as HTML.
 - **Version:** raise `docs/js/version.js` with every release, so the owner can see which one the phone has.
 - **From milestone 8:** raise the version in `docs/sw.js` with every release, or phones keep the old site.

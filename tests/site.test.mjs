@@ -36,6 +36,32 @@ test('the iPhone icon is 180 pixels square', async () => {
   assert.equal(await pngSize('icons/apple-touch-icon.png'), '180x180');
 });
 
+test('text and its background differ enough to read, and colors live in one place', async () => {
+  const css = (await read('css/app.css')).toString();
+  const [, variables, rest] = /:root \{(.*?)\n\}(.*)/s.exec(css);
+  assert.doesNotMatch(rest, /#[0-9a-f]{3,8}\b/i, 'colors belong in :root');
+  const colors = Object.fromEntries([...variables.matchAll(/--([\w-]+): #(\w{6});/g)].map((match) => match.slice(1)));
+  const light = (name) => {
+    const [red, green, blue] = colors[name].match(/../g)
+      .map((part) => parseInt(part, 16) / 255)
+      .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const contrast = (one, other) => {
+    const [dark, bright] = [light(one), light(other)].sort((a, b) => a - b);
+    return (bright + 0.05) / (dark + 0.05);
+  };
+  const pairs = [
+    ...['text', 'muted', 'accent', 'notice', 'danger', 'beginner', 'intermediate', 'expert']
+      .flatMap((text) => ['background', 'surface'].map((behind) => [text, behind])),
+    ['muted', 'bar'], ['accent', 'bar'], ['text', 'fill'], ['accent', 'fill'], ['danger', 'fill'], ['on-accent', 'accent'],
+  ];
+  for (const [text, behind] of pairs) {
+    assert.ok(contrast(text, behind) >= 4.5, `${text} on ${behind}: ${contrast(text, behind).toFixed(1)}`);
+  }
+  assert.ok(contrast('edge', 'surface') >= 3, 'the edge of a field must be visible');
+});
+
 test('the version has three numbers', () => {
   assert.match(VERSION, /^\d+\.\d+\.\d+$/);
 });

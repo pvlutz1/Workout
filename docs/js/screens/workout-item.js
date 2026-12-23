@@ -4,6 +4,7 @@ import {
   describeItem, isDeletedFromLibrary, isLongerThanSlot, isWeight, itemName, LIMITS, START_TARGETS, usesSlots, usesTarget,
 } from '../core/workout.js';
 import { make } from '../dom.js';
+import { icon } from '../icons.js';
 import { choiceField, countField, durationField, textField, weightField } from './fields.js';
 
 const bells = (count, value) => ({ kind: 'kettlebell', count, value, unit: 'lb' });
@@ -86,7 +87,7 @@ export function workoutItem({ read, exercises, isOpen, ui, key, toggle, actions,
   const name = itemName(item, exercises);
   const detail = make('span', { class: 'row-detail' });
   const slotNote = make('p', { class: 'note', role: 'status' });
-  const handle = make('span', { class: 'handle', 'aria-hidden': 'true' }, '≡');
+  const handle = make('span', { class: 'handle', 'aria-hidden': 'true' }, icon('grip'));
 
   function refresh() {
     const now = read();
@@ -102,9 +103,11 @@ export function workoutItem({ read, exercises, isOpen, ui, key, toggle, actions,
       make('button', {
         type: 'button', class: 'item-toggle', 'aria-expanded': String(isOpen), 'data-key': key, onclick: toggle,
       },
-      make('span', { class: 'row-name' }, name),
-      detail,
-      isDeletedFromLibrary(item, exercises) ? make('span', { class: 'note row-extra' }, 'Deleted from library') : null)),
+      make('span', { class: 'item-text' },
+        make('span', { class: 'row-name' }, name),
+        detail,
+        isDeletedFromLibrary(item, exercises) ? make('span', { class: 'note row-extra' }, 'Deleted from library') : null),
+      icon('open'))),
     slotNote,
     isOpen ? make('div', { class: 'item-settings', role: 'group', 'aria-label': `Settings for ${name}` },
       usesTarget(block) ? targetFields(item, tools) : null,

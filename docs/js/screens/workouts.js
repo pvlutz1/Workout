@@ -1,5 +1,6 @@
 import { estimateSec, formatEstimate, isReady, itemName, sortWorkouts } from '../core/workout.js';
 import { button, make } from '../dom.js';
+import { icon } from '../icons.js';
 import { title, trySave, undoNotice } from './parts.js';
 
 const named = (text, label, element) => {
@@ -12,6 +13,7 @@ export const newWorkoutText = (drafts) => (drafts.read(null) ? 'Continue new wor
 export const workoutsScreen = (store, drafts) => async () => {
   const exercises = await store.readExercises();
   const list = make('div');
+  const newLink = make('div');
   const notice = make('div');
 
   let busy = false; // a second tap would make a second copy
@@ -41,30 +43,31 @@ export const workoutsScreen = (store, drafts) => async () => {
     const { id, name, blocks } = workout;
     const movements = blocks.flatMap(({ items }) => items.map((item) => itemName(item, exercises)));
     return make('li', { class: 'workout' },
-      make('span', { class: 'row-name' }, name),
-      make('span', { class: 'row-detail' },
-        isReady(workout) ? formatEstimate(estimateSec(workout)) : 'Not finished: a block has no movements'),
+      make('div', { class: 'workout-head' },
+        make('span', { class: 'row-name' }, name),
+        isReady(workout) ? make('span', { class: 'length' }, formatEstimate(estimateSec(workout))) : null),
+      isReady(workout) ? null : make('span', { class: 'note row-extra' }, 'Not finished: a block has no movements'),
       movements.length > 0 ? make('span', { class: 'row-detail row-extra' }, movements.join(', ')) : null,
       drafts.read(workout) ? make('span', { class: 'note row-extra' }, 'Has changes that are not saved yet') : null,
-      make('div', { class: 'button-row' },
-        named('Edit', name, make('a', { class: 'small-button', href: `#workouts/${id}` }, 'Edit')),
-        named('Duplicate', name, button('Duplicate', () => duplicate(workout), 'small-button')),
-        named('Delete', name, button('Delete', () => remove(workout), 'small-button danger'))));
+      make('div', { class: 'text-actions' },
+        named('Edit', name, make('a', { class: 'link', href: `#workouts/${id}` }, 'Edit')),
+        named('Duplicate', name, button('Duplicate', () => duplicate(workout), 'link')),
+        named('Delete', name, button('Delete', () => remove(workout), 'link quiet'))));
   }
 
   async function show() {
     const workouts = sortWorkouts(await store.readWorkouts());
     const newText = newWorkoutText(drafts);
+    newLink.replaceChildren(...(workouts.length > 0
+      ? [make('a', { class: 'small-button main', href: '#workouts/new' }, icon('plus'), newText)]
+      : []));
     list.replaceChildren(...(workouts.length > 0
-      ? [
-        make('a', { class: 'button', href: '#workouts/new' }, newText),
-        make('ul', { class: 'rows' }, workouts.map(card)),
-      ]
+      ? [make('ul', { class: 'cards' }, workouts.map(card))]
       : [make('div', { class: 'empty' },
         make('p', {}, 'No workouts yet.'),
         make('a', { class: 'button', href: '#workouts/new' }, drafts.read(null) ? newText : 'Build your first workout'))]));
   }
   await show();
 
-  return { keepScroll: true, content: make('div', {}, title('Workouts'), notice, list) };
+  return { keepScroll: true, content: make('div', {}, make('header', { class: 'title-row' }, title('Workouts'), newLink), notice, list) };
 };

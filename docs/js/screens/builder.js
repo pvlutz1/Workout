@@ -5,6 +5,7 @@ import {
 } from '../core/workout.js';
 import { labelOf } from '../core/library.js';
 import { button, make } from '../dom.js';
+import { icon } from '../icons.js';
 import { go, goBack, goInstead } from '../router.js';
 import { dragToReorder } from './drag.js';
 import { choiceField, countField, durationField } from './fields.js';
@@ -103,11 +104,11 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
   }
 
   function moveButtons({ name, index, length, key, move, buttonClass, short }) {
-    const one = (text, label, to, side) => make('button', {
+    const one = (content, label, to, side) => make('button', {
       type: 'button', class: buttonClass, 'aria-label': `Move ${name} ${label}`, 'data-key': `${key}-${side}`,
       disabled: to < 0 || to >= length, onclick: () => move(index, to, side),
-    }, text);
-    return [one(short ? '↑' : '↑ Up', 'up', index - 1, 'up'), one(short ? '↓' : '↓ Down', 'down', index + 1, 'down')];
+    }, content);
+    return [one([icon('up'), short ? null : 'Up'], 'up', index - 1, 'up'), one([icon('down'), short ? null : 'Down'], 'down', index + 1, 'down')];
   }
 
   function itemRow(blockIndex, list) {
@@ -184,7 +185,7 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
     const name = labelOf(BLOCK_TYPES, block.type);
     const summary = make('p', { class: 'muted block-summary' });
     refreshers.push(() => { summary.textContent = describeBlock(workout.blocks[index]); });
-    const handle = make('span', { class: 'handle', 'aria-hidden': 'true' }, '≡');
+    const handle = make('span', { class: 'handle', 'aria-hidden': 'true' }, icon('grip'));
     const items = make('ul', { class: 'items' });
     items.append(...block.items.map(itemRow(index, items)));
     const isFull = holdsOneMovement(block) && block.items.length > 0;
@@ -201,12 +202,12 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
           type: 'button', class: 'icon-button danger', 'aria-label': `Remove ${name}`,
           onclick: () => removeWithUndo(`Removed ${name}.`, () =>
             change({ blocks: workout.blocks.filter((each) => each.id !== block.id) })),
-        }, '✕')),
+        }, icon('close'))),
       make('div', { class: 'block-body' },
         summary,
         items,
-        block.items.length === 0 ? make('p', { class: 'note' }, 'Add at least one movement') : null,
-        isFull ? null : button('+ Add movement', () => {
+        block.items.length === 0 ? make('p', { class: 'note empty-block' }, 'Add at least one movement') : null,
+        isFull ? null : button([icon('plus'), 'Add movement'], () => {
           if (!goToProblem()) go(`workouts/${id}/add?block=${encodeURIComponent(block.id)}`);
         }, 'button secondary'),
         blockSettings(block, index)));
@@ -229,7 +230,7 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
   // Adding a block
 
   function showAddButton() {
-    addArea.replaceChildren(button('+ Add block', () => {
+    addArea.replaceChildren(button([icon('plus'), 'Add block'], () => {
       addArea.replaceChildren(make('div', { class: 'panel', role: 'group', 'aria-label': 'Add a block' },
         BLOCK_TYPES.map(({ value, label, hint }) => make('button', {
           type: 'button', class: 'block-choice',
