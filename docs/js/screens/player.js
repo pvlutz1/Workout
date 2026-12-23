@@ -1,6 +1,7 @@
-// Plays the workout. The whole screen takes the color of the phase, and the
+// Plays the workout, or times the row. The whole screen takes the color of the phase, and the
 // phase is also named in words (SPEC.md sections 3.4 and 3.10).
 import { formatClock } from '../core/format.js';
+import { describeRow } from '../core/rowing.js';
 import { describeState, mainAction } from '../core/session.js';
 import { button, make } from '../dom.js';
 import { icon } from '../icons.js';
@@ -8,7 +9,7 @@ import { goInstead } from '../router.js';
 import { trySave } from './parts.js';
 
 const REDRAW_MS = 100;
-const MAIN_WORDS = { blockStart: 'Start next block', roundDone: 'Round done', setDone: 'Set done', finish: 'Finish' };
+const MAIN_WORDS = { blockStart: 'Start next block', roundDone: 'Round done', setDone: 'Set done', finish: 'Finish', stop: 'Stop' };
 const SCREEN_WARNING = 'Your screen may turn off. In iPhone Settings, open Display & Brightness, then Auto-Lock, and choose Never. Change it back after your workout.';
 
 // Only touches the page when the text is new, so screen readers stay quiet.
@@ -18,12 +19,15 @@ function setText(element, text) {
 
 export const playerScreen = (store, live) => async () => {
   const active = await live.open();
-  if (!active || live.state().isOver) {
-    goInstead(active ? 'finish' : 'today');
+  if (live.route() !== 'play') {
+    goInstead(live.route());
     return { tabs: false, content: '' };
   }
-  const { plan } = active;
+  const { plan, piece } = active;
   const steps = live.steps();
+  const isRow = live.isRow();
+  const noun = isRow ? 'row' : 'workout';
+  const describe = (state) => (isRow ? describeRow(piece, steps, state, live.rowUnit()) : describeState(plan, steps, state));
 
   const phaseWord = make('p', { class: 'player-phase' });
   const where = make('p', { class: 'player-where' });
@@ -54,8 +58,8 @@ export const playerScreen = (store, live) => async () => {
   const pauseButton = control('pause', 'Pause', live.pause);
   const resumeButton = control('play', 'Resume', live.resume);
   resumeButton.classList.add('player-main');
-  const endButton = button('End workout', () => askToEnd(), 'player-button');
-  const ask = make('div', { class: 'player-ask', role: 'group', 'aria-label': 'End workout', hidden: true });
+  const endButton = button(`End ${noun}`, () => askToEnd(), 'player-button');
+  const ask = make('div', { class: 'player-ask', role: 'group', 'aria-label': `End ${noun}`, hidden: true });
 
   function showAsk(text, ...choices) {
     ask.replaceChildren(make('p', { tabindex: '-1' }, text), ...choices);
@@ -68,18 +72,22 @@ export const playerScreen = (store, live) => async () => {
     draw();
   }
   function askToEnd() {
-    showAsk('End this workout now?',
+    if (isRow && live.state().totalMs === 0) { // nothing was rowed yet
+      askToDiscard();
+      return;
+    }
+    showAsk(`End this ${noun} now?`,
       button('Save what I did', act(live.end)),
       button('Discard', askToDiscard, 'button danger'),
       button('Keep going', closeAsk, 'button secondary'));
   }
   function askToDiscard() {
-    showAsk("Throw this workout away? It won't be in your history, and you can't undo this.",
+    showAsk(`Throw this ${noun} away? It won't be in your history, and you can't undo this.`,
       button('Yes, discard it', () => trySave(store, problem, async () => {
         await live.discard();
         leave('today');
       }), 'button danger'),
-      button('No, go back', askToEnd, 'button secondary'));
+      button('No, go back', isRow ? closeAsk : askToEnd, 'button secondary'));
   }
 
   let timer = null;
@@ -111,10 +119,10 @@ export const playerScreen = (store, live) => async () => {
     if (hasLeft) return;
     const state = live.tick();
     if (state.isOver) {
-      leave('finish');
+      leave(live.route());
       return;
     }
-    const view = describeState(plan, steps, state);
+    const view = describe(state);
     root.dataset.phase = view.phase;
     document.documentElement.dataset.phase = view.phase; // behind the notch and home bar
     setText(phaseWord, view.phaseWord);
@@ -158,15 +166,17 @@ export const playerScreen = (store, live) => async () => {
     setText(soundNote, soundText);
   }
 
-  const controls = make('div', { class: 'player-controls' },
-    control('previous', 'Back', () => live.move('back'), 'Back to the one before'),
-    pauseButton,
-    resumeButton,
-    control('next', 'Skip', () => live.move('skip'), 'Skip this one'));
+  const controls = isRow
+    ? make('div', { class: 'player-controls single' }, pauseButton, resumeButton)
+    : make('div', { class: 'player-controls' },
+      control('previous', 'Back', () => live.move('back'), 'Back to the one before'),
+      pauseButton,
+      resumeButton,
+      control('next', 'Skip', () => live.move('skip'), 'Skip this one'));
   const middle = make('div', { class: 'player-middle' }, clock,
     make('div', { class: 'player-words' }, kicker, movements, hint, next, total));
   const root = make('div', { class: 'player', onclick: () => { if (!live.state().paused) live.ensureSound(); } },
-    make('h1', { class: 'visually-hidden', tabindex: '-1' }, plan.name || 'Workout'),
+    make('h1', { class: 'visually-hidden', tabindex: '-1' }, isRow ? 'Row' : plan.name || 'Workout'),
     spoken,
     make('div', { class: 'player-top' }, phaseWord, where),
     make('div', { class: 'player-notes' }, screenWarning, saveWarning, soundNote, hiddenNote),

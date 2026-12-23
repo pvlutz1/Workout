@@ -1,5 +1,6 @@
 import { BackupError, describeBackup, readBackup } from '../core/backup.js';
 import { findExercises } from '../core/library.js';
+import { UNIT_CHOICES } from '../core/rowing.js';
 import { sortWorkouts } from '../core/workout.js';
 import { button, make } from '../dom.js';
 import { createSound } from '../sound.js';
@@ -22,8 +23,8 @@ async function readFile(file) {
   return readBackup(await file.text());
 }
 
-function contents({ exercises, mine, edited, deleted, workouts, sessions }) {
-  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted. ${workouts} saved workout${workouts === 1 ? '' : 's'}. ${sessions} finished workout${sessions === 1 ? '' : 's'}.`;
+function contents({ exercises, mine, edited, deleted, workouts, sessions, rows }) {
+  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted. ${workouts} saved workout${workouts === 1 ? '' : 's'}. ${sessions} finished workout${sessions === 1 ? '' : 's'}. ${rows} row${rows === 1 ? '' : 's'}.`;
 }
 
 function backupSection(store, settings, refresh) {
@@ -173,6 +174,26 @@ function soundSection(store, live, settings) {
   };
 }
 
+function rowingSection(store, live, { rowUnit }) {
+  const area = make('div');
+  const problem = make('div');
+  function show(unit) {
+    area.replaceChildren(choiceField({
+      label: "The unit of distance on your rower's monitor", key: 'unit', value: unit, options: UNIT_CHOICES,
+      onchange: (chosen) => trySave(store, problem, async () => {
+        await store.changeRowUnit(chosen);
+        live.useSettings({ rowUnit: chosen });
+        show(chosen);
+        area.querySelector(`[data-key="unit-${chosen}"]`).focus();
+      }),
+    }));
+  }
+  show(rowUnit);
+  return make('section', { 'aria-labelledby': 'rowing-heading' },
+    make('h2', { id: 'rowing-heading' }, 'Rowing'), area, problem,
+    make('p', { class: 'muted' }, 'Rows you already saved keep their distance.'));
+}
+
 async function storageNote() {
   const isKept = await navigator.storage?.persisted?.().catch(() => false);
   return isKept
@@ -215,6 +236,7 @@ export const settingsScreen = (store, live) => async () => {
       backButton('Today', 'today'),
       title('Settings'),
       sound.section,
+      rowingSection(store, live, settings),
       backupSection(store, settings, showDeleted),
       make('section', {}, make('h2', {}, 'Saved data'), make('p', {}, await storageNote())),
       make('section', {}, make('h2', {}, 'Deleted exercises'), deletedExercises),

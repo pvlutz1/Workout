@@ -32,7 +32,7 @@ export function steady(fromSec, toSec, metersAtStart = 0) {
   return points;
 }
 
-const emptyStores = () => ({ exercises: [], workouts: [], sessions: [], settings: [], active: [] });
+const emptyStores = () => ({ exercises: [], workouts: [], sessions: [], rows: [], settings: [], active: [] });
 
 // Stands in for docs/js/data/database.js, which needs a browser.
 export function memoryDatabase() {

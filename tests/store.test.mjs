@@ -170,3 +170,22 @@ test('the sound setting is remembered and is not a change to back up', async () 
   const { sound, lastChangeAt } = await store.readSettings();
   assert.deepEqual([sound, lastChangeAt], [{ mode: 'always', volume: 'low' }, null]);
 });
+
+test('a finished row is added, counts as a change and can be deleted', async () => {
+  await store.saveActive({ id: 'active' });
+  await store.finishActive((id) => ({ id: `row-${id}` }), 'rows');
+  assert.equal(await store.readActive(), null);
+  const [{ id }] = await store.readRows();
+  assert.equal((await store.readSettings()).lastChangeAt, day(1));
+  now = day(2);
+  await store.deleteRow(id);
+  assert.deepEqual(await store.readRows(), []);
+  assert.equal((await store.readSettings()).lastChangeAt, day(2));
+});
+
+test("the monitor's unit is remembered and is not a change to back up", async () => {
+  assert.equal((await store.readSettings()).rowUnit, null);
+  await store.changeRowUnit('km');
+  const { rowUnit, lastChangeAt } = await store.readSettings();
+  assert.deepEqual([rowUnit, lastChangeAt], ['km', null]);
+});

@@ -8,6 +8,7 @@ import { SCHEMA_VERSION, STORES } from '../docs/js/core/data-format.js';
 import { createWorkout, deleteWorkout, newBlock, newItem } from '../docs/js/core/workout.js';
 import { createSession } from '../docs/js/core/results.js';
 import { makePlan, makeSteps, newActive } from '../docs/js/core/session.js';
+import { createRow, makePiece, makeRowSteps, newActiveRow, newRowReview } from '../docs/js/core/rowing.js';
 import { DATABASE_VERSION } from '../docs/js/data/database.js';
 import { STARTER_DATE, STARTER_LIBRARY } from '../docs/js/data/starter-library.js';
 
@@ -17,12 +18,15 @@ const DAY_3 = '2026-12-26T10:00:00.000Z';
 const FIELDS = { name: 'Towel Row', level: 'beginner', equipment: [], muscles: [], instructions: [], side: 'both' };
 const starters = planStarterUpdate([], STARTER_LIBRARY, STARTER_DATE);
 const mine = createExercise(FIELDS, 'id-1', DAY_1);
-const settings = { id: 'settings', createdAt: DAY_1, updatedAt: DAY_1, firstChangeAt: DAY_1, lastChangeAt: DAY_1, lastBackupAt: null, sound: { mode: 'always', volume: 'high' } };
+const settings = { id: 'settings', createdAt: DAY_1, updatedAt: DAY_1, firstChangeAt: DAY_1, lastChangeAt: DAY_1, lastBackupAt: null, sound: { mode: 'always', volume: 'high' }, rowUnit: null };
 const circuit = newBlock('circuit', []);
 const workout = createWorkout({ name: 'Swings', note: '', blocks: [{ ...circuit, items: [newItem(starters[0], circuit)] }] }, 'w-1', DAY_1);
 const plan = makePlan(workout, starters);
 const session = createSession(newActive({ workoutId: 'w-1', isSaved: true, plan, timeZone: 'UTC' }, DAY_1), makeSteps(plan), 's-1', DAY_2);
-const data = { exercises: [...starters, mine], workouts: [workout], sessions: [session], settings: [settings] };
+const piece = makePiece('time', 60);
+const activeRow = { ...newActiveRow(piece, 'UTC', DAY_1), review: { ...newRowReview('m'), distance: 250 } };
+const row = createRow(activeRow, makeRowSteps(piece), 'r-1', DAY_2);
+const data = { exercises: [...starters, mine], workouts: [workout], sessions: [session], rows: [row], settings: [settings] };
 const text = (change = () => {}) => {
   const backup = structuredClone(makeBackup(data, DAY_2));
   change(backup);
@@ -60,18 +64,30 @@ test('reads a backup from version 1, which had no workouts', () => {
   old.schemaVersion = 1;
   delete old.stores.workouts;
   delete old.stores.sessions;
+  delete old.stores.rows;
   delete old.stores.settings[0].sound;
+  delete old.stores.settings[0].rowUnit;
   const backup = readBackup(JSON.stringify(old));
   assert.equal(backup.schemaVersion, SCHEMA_VERSION);
-  assert.deepEqual(backup.stores, { ...data, workouts: [], sessions: [] });
+  assert.deepEqual(backup.stores, { ...data, workouts: [], sessions: [], rows: [] });
 });
 
 test('reads a backup from version 2, which had no finished workouts or sound setting', () => {
   const old = JSON.parse(text());
   old.schemaVersion = 2;
   delete old.stores.sessions;
+  delete old.stores.rows;
   delete old.stores.settings[0].sound;
-  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, sessions: [] });
+  delete old.stores.settings[0].rowUnit;
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, sessions: [], rows: [] });
+});
+
+test('reads a backup from version 3, which had no rows or rower unit', () => {
+  const old = JSON.parse(text());
+  old.schemaVersion = 3;
+  delete old.stores.rows;
+  delete old.stores.settings[0].rowUnit;
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, rows: [] });
 });
 
 test('an unfinished workout stays out of backups', () => {
@@ -109,6 +125,13 @@ test('refuses the whole backup when any part of it is wrong', () => {
     'session with broken results': (b) => { b.stores.sessions[0].results[0].entries[0].load = null; },
     'session with an unknown event': (b) => { b.stores.sessions[0].events[0].type = 'dance'; },
     'session with an impossible effort': (b) => { b.stores.sessions[0].effort = 11; },
+    'missing rows': (b) => { delete b.stores.rows; },
+    'row without a time': (b) => { b.stores.rows[0].durationSec = 0; },
+    'row with an unknown piece': (b) => { b.stores.rows[0].pieceType = '3k'; },
+    'row without its target': (b) => { b.stores.rows[0].targetSec = null; },
+    'row with a distance as text': (b) => { b.stores.rows[0].distanceMeters = '250'; },
+    'row with an impossible level': (b) => { b.stores.rows[0].resistance = 9; },
+    'unknown rower unit': (b) => { b.stores.settings[0].rowUnit = 'yards'; },
     'unknown sound': (b) => { b.stores.settings[0].sound.mode = 'loud'; },
     'bad settings': (b) => { b.stores.settings[0].lastBackupAt = 5; },
     'foreign settings': (b) => { b.stores.settings[0].id = 'other'; },
@@ -149,8 +172,8 @@ test("merging leaves this phone's settings alone", () => {
 
 test('describes what a backup contains', () => {
   const list = [mine, changeExercise(starters[0], { level: 'expert' }, DAY_1), deleteExercise(starters[1], DAY_1), starters[2]];
-  assert.deepEqual(describeBackup({ exercises: list, workouts: [workout, deleteWorkout(workout, DAY_2)], sessions: [session] }), {
-    exercises: 3, mine: 1, edited: 1, deleted: 1, workouts: 1, sessions: 1,
+  assert.deepEqual(describeBackup({ exercises: list, workouts: [workout, deleteWorkout(workout, DAY_2)], sessions: [session], rows: [row] }), {
+    exercises: 3, mine: 1, edited: 1, deleted: 1, workouts: 1, sessions: 1, rows: 1,
   });
 });
 
