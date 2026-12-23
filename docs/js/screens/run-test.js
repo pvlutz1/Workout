@@ -1,7 +1,7 @@
 import { formatClock, formatMiles, formatPace } from '../core/format.js';
 import { listContents } from '../core/gpx-contents.js';
-import { looksLikeGpx, parseGpx, RunFileError } from '../core/gpx.js';
-import { measureRun } from '../core/run.js';
+import { looksLikeGpx, parseGpx, readSummary, RunFileError } from '../core/gpx.js';
+import { measureRun, withSummary } from '../core/run.js';
 
 const START_OF_FILE_BYTES = 65536;
 const MAX_VALUE_LENGTH = 80;
@@ -21,7 +21,7 @@ async function readRun(file) {
   const start = await file.slice(0, START_OF_FILE_BYTES).text();
   if (!looksLikeGpx(start)) throw new RunFileError('not-gpx');
   const xml = await file.text();
-  return { run: measureRun(parseGpx(xml)), contents: listContents(xml) };
+  return { run: withSummary(measureRun(parseGpx(xml)), readSummary(xml)), contents: listContents(xml) };
 }
 
 function showRun(run) {
@@ -30,6 +30,8 @@ function showRun(run) {
   element('run-distance').textContent = formatMiles(run.distanceMeters);
   element('run-time').textContent = formatClock(run.runSec);
   element('run-pace').textContent = formatPace(run.runSec, run.distanceMeters);
+  element('run-source').textContent = run.distanceFrom === 'file' ? "Apple's, from the file" : 'GPS points';
+  element('run-gps').textContent = `${formatMiles(run.gps.distanceMeters)} in ${formatClock(run.gps.runSec)}`;
   element('run-elapsed').textContent = formatClock(run.elapsedSec);
   element('run-pauses').textContent = run.pauses;
   element('run-points').textContent = run.goodPoints.toLocaleString('en-US');

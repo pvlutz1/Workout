@@ -6,6 +6,8 @@ const MAX_SPEED = 10; // m/s; anything faster is a GPS jump
 const PAUSE_MIN_SEC = 10;
 const PAUSE_MAX_SPEED = 0.5; // m/s
 const MIN_DISTANCE_M = 50;
+const MAX_SUMMARY_DIFFERENCE = 0.2; // of the GPS distance
+const MAX_EXTRA_SEC = 60; // the watch can start before its first GPS point
 
 const radians = (degrees) => (degrees * Math.PI) / 180;
 
@@ -85,5 +87,22 @@ export function measureRun(rawSegments) {
     goodPoints: points.length,
     droppedPoints: rawSegments.flat().length - points.length,
     droppedBecause,
+  };
+}
+
+// Prefers Apple's totals from the file to the ones worked out from GPS, so the
+// site matches the Fitness app. Totals that can't belong to this route are ignored.
+export function withSummary(run, summary) {
+  const gps = { distanceMeters: run.distanceMeters, runSec: run.runSec };
+  const distanceFits =
+    summary.distanceMeters !== null &&
+    Math.abs(summary.distanceMeters - gps.distanceMeters) <= MAX_SUMMARY_DIFFERENCE * gps.distanceMeters;
+  const timeFits = summary.runSec > 0 && summary.runSec <= run.elapsedSec + MAX_EXTRA_SEC;
+  return {
+    ...run,
+    distanceMeters: distanceFits ? summary.distanceMeters : gps.distanceMeters,
+    runSec: timeFits ? summary.runSec : gps.runSec,
+    distanceFrom: distanceFits ? 'file' : 'gps',
+    gps,
   };
 }

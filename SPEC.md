@@ -229,8 +229,9 @@ A website can't appear as a target in the iPhone's share sheet, so the Files ste
 - Don't restrict the file picker by type, because iOS may grey out GPX files. Check the contents instead.
 - Read track points with latitude, longitude, time and, if present, elevation. Work with any track or segment count, with or without XML namespaces.
 - **Bad points** are dropped and counted: missing or impossible coordinates, missing time, time not later than the previous good point, or a jump that implies more than 10 m/s.
-- **Distance** is the sum of great-circle distances between good points, never across a segment break.
-- **Elapsed time** is last point minus first. **Run time** removes pauses: segment breaks, and gaps over 10 seconds in which the average speed was under 0.5 m/s. The site shows run time and uses it for pace.
+- **Totals from the file come first.** WorkoutGPX writes Apple's own totals in the description, such as "Distance 1.47 mi, Duration 19m 38s". Use them, so the site matches the Fitness app. Ignore a distance more than 20% away from the GPS distance, and a time more than 60 seconds over the elapsed time. The two totals are checked separately. Keep the GPS numbers as well.
+- **GPS distance** is the sum of great-circle distances between good points, never across a segment break. It is used when the file has no usable total. On two real runs it was 3% over and 6% under Apple's.
+- **Elapsed time** is last point minus first. **Run time** removes pauses: segment breaks, and gaps over 10 seconds in which the average speed was under 0.5 m/s. The site shows run time and uses it for pace, unless the file gives Apple's duration.
 - A file needs at least 2 good points and 50 m, or it is refused.
 
 ### Duplicates
@@ -241,6 +242,7 @@ A website can't appear as a target in the iPhone's share sheet, so the Files ste
 ### Records
 
 - An imported run gives the fastest continuous 1 mile (1,609.344 m), 5K (5,000 m) and 10K (10,000 m) found anywhere inside it. Interpolate between points so the length is exact. Use elapsed time for this, so a pause can't create a false record.
+- If the run's distance comes from Apple's total, scale the GPS distances to match it before looking for these.
 - If distance or time has been corrected, scale these results to match and mark them "corrected".
 - A hand-entered run counts only if its distance is from 0.5% under to 2% over the record distance. Its total time is used unchanged.
 - Weekly mileage runs Monday to Sunday, by local date at the time of the run.
@@ -270,7 +272,7 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 | `workouts` | `name`, `note`, `blocks[]`, `deletedAt` |
 | `sessions` | `workoutId`, `workoutName`, `startedAt`, `timeZone`, `durationSec`, `status` (`complete` or `partial`), `plan` (full copy), `events[]`, `results[]`, `effort`, `note` |
 | `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
-| `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `original` (numbers before correction), `droppedPoints`, `note` |
+| `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction), `droppedPoints`, `note` |
 | `routes` | `runId`, `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
 | `settings` | One record: sound, theme, rower unit, last backup date |
 | `active` | The unfinished session or row, if any. Not exported |
@@ -353,10 +355,10 @@ Each one is published and checked on the owner's iPhone before the next starts. 
 Nothing is saved in this milestone.
 
 - [ ] One real GPX file from the watch, chosen on the iPhone, shows its time and distance. Compared with the Fitness app, time is within 10 seconds and distance within 3%.
-- [ ] A photo or other non-GPX file shows a clear error.
-- [ ] With Auto-Lock at 30 seconds, the screen stays on through a 3-minute test timer opened from the Home Screen icon.
-- [ ] When the wake lock is refused (forced with a test switch), the warning appears.
-- [ ] After locking the phone for 1 minute during the timer, it is within 1 second of a separate stopwatch.
+- [x] A photo or other non-GPX file shows a clear error.
+- [x] With Auto-Lock at 30 seconds, the screen stays on through a 3-minute test timer opened from the Home Screen icon.
+- [x] When the wake lock is refused (forced with a test switch), the warning appears.
+- [x] After locking the phone for 1 minute during the timer, it is within 1 second of a separate stopwatch.
 - [ ] Beeps are tried with music playing and with silent mode on, in both sound modes. The results are written into section 6. Any result passes, because this is a finding.
 
 ### 3. Exercise library and backup
@@ -441,5 +443,5 @@ Claude does everything else. Button names can change, and Claude will correct th
 | Question | Settled in | Until then |
 |---|---|---|
 | Do beeps work with music and with silent mode? | Milestone 2 | "Over my music" is the default |
-| Does the GPX exporter write files the site can read, and what does it do with pauses? | Milestone 2 | Rules in section 8 |
+| What does the GPX exporter do with pauses? Its files read correctly, but neither test run had one | Milestone 7 | Rules in section 8 |
 | What unit does the rower use for distance? | Milestone 6 | Ask on first entry |
