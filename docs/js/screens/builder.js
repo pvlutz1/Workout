@@ -10,6 +10,7 @@ import { go, goBack, goInstead } from '../router.js';
 import { dragToReorder } from './drag.js';
 import { choiceField, countField, durationField } from './fields.js';
 import { backButton, title, trySave, undoNotice } from './parts.js';
+import { startWorkout } from './start-workout.js';
 import { arrival, missingWorkout, openWorkout, picking } from './workout-edit.js';
 import { workoutItem } from './workout-item.js';
 
@@ -18,7 +19,7 @@ const PACE_HINTS = {
   open: 'Go round the movements as often as you can until time is up.',
 };
 
-export const builderScreen = (store, drafts) => async ({ id }) => {
+export const builderScreen = (store, drafts, live) => async ({ id }) => {
   const opened = await openWorkout(store, drafts, id);
   if (!opened) return missingWorkout();
   const { saved, original, hasDraft } = opened;
@@ -101,6 +102,7 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
 
   function showTotals() {
     estimate.textContent = isReady(workout) ? formatEstimate(estimateSec(workout)) : 'Not finished yet';
+    startButton.disabled = !isReady(workout);
     if (!isChanged()) discardArea.replaceChildren();
     else if (discardArea.children.length === 0) offerDiscard();
   }
@@ -293,6 +295,16 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
     saving = false;
   }
 
+  // Starts the workout as it is here, saved or not. The draft stays.
+  function start() {
+    if (saving || goToProblem()) return;
+    saving = true;
+    startWorkout(store, live, saveProblem, {
+      workout: cleanWorkout(workout), workoutId: saved?.id ?? null, isSaved: saved !== null && !isChanged(),
+    }).finally(() => { saving = false; });
+  }
+  const startButton = button('Start', start, 'button secondary');
+
   const name = make('input', {
     id: 'workout-name', type: 'text', autocomplete: 'off', maxlength: '80', 'aria-describedby': 'name-problem',
     oninput: thenRefresh(() => change({ name: name.value })),
@@ -321,6 +333,6 @@ export const builderScreen = (store, drafts) => async ({ id }) => {
       discardArea,
       saveProblem,
       notice,
-      make('div', { class: 'action-bar' }, estimate, button('Save', save))),
+      make('div', { class: 'action-bar' }, estimate, startButton, button('Save', save))),
   };
 };

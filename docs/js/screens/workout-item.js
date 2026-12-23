@@ -8,7 +8,7 @@ import { icon } from '../icons.js';
 import { choiceField, countField, durationField, textField, weightField } from './fields.js';
 
 const bells = (count, value) => ({ kind: 'kettlebell', count, value, unit: 'lb' });
-const LOADS = [
+export const LOADS = [
   { value: 'none', label: 'None', load: { kind: 'none' } },
   { value: '1x25', label: '25 lb', load: bells(1, 25) },
   { value: '2x25', label: '2 × 25 lb', load: bells(2, 25) },

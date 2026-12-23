@@ -2,7 +2,9 @@ import { BackupError, describeBackup, readBackup } from '../core/backup.js';
 import { findExercises } from '../core/library.js';
 import { sortWorkouts } from '../core/workout.js';
 import { button, make } from '../dom.js';
+import { createSound } from '../sound.js';
 import { VERSION } from '../version.js';
+import { choiceField } from './fields.js';
 import { exportBackup } from './export-backup.js';
 import { backButton, title, trySave } from './parts.js';
 
@@ -20,8 +22,8 @@ async function readFile(file) {
   return readBackup(await file.text());
 }
 
-function contents({ exercises, mine, edited, deleted, workouts }) {
-  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted. ${workouts} saved workout${workouts === 1 ? '' : 's'}.`;
+function contents({ exercises, mine, edited, deleted, workouts, sessions }) {
+  return `${exercises} exercises in the library, ${mine} added by you and ${edited} changed by you. ${deleted} deleted. ${workouts} saved workout${workouts === 1 ? '' : 's'}. ${sessions} finished workout${sessions === 1 ? '' : 's'}.`;
 }
 
 function backupSection(store, settings, refresh) {
@@ -117,6 +119,60 @@ function backupSection(store, settings, refresh) {
     panel);
 }
 
+// The quiet choice has been picked by accident before, so it asks first, says
+// what will be missing, and stays marked for as long as it is on.
+function soundSection(store, live, settings) {
+  let { sound } = settings;
+  const tester = createSound();
+  const area = make('div');
+  const problem = make('div');
+  const AUDIO_TYPES = { always: 'playback', unlessSilent: 'ambient' };
+
+  const save = (changes) => trySave(store, problem, async () => {
+    await store.changeSound(changes);
+    sound = { ...sound, ...changes };
+    live.useSettings({ sound });
+    show();
+  });
+
+  async function play() {
+    tester.setVolume(sound.volume);
+    await tester.unlock(AUDIO_TYPES[sound.mode]);
+    tester.silence();
+    [0, 1, 2].forEach((second) => tester.play('count', second));
+    tester.play('change', 3);
+  }
+
+  function askForQuiet() {
+    area.replaceChildren(make('div', { class: 'problem', role: 'group', 'aria-label': 'No beeps in silent mode' },
+      make('p', {}, "With the iPhone in silent mode you won't hear when to work or rest. Is that what you want?"),
+      button('Keep beeping', show),
+      button('No beeps in silent mode', () => save({ mode: 'unlessSilent' }), 'button secondary')));
+  }
+
+  function show() {
+    const isAlways = sound.mode === 'always';
+    area.replaceChildren(
+      make('p', { class: isAlways ? '' : 'note' }, isAlways
+        ? 'The timer always beeps, even when the iPhone is in silent mode.'
+        : 'The timer does not beep when the iPhone is in silent mode.'),
+      isAlways
+        ? button('Change to no beeps in silent mode', askForQuiet, 'link quiet')
+        : button('Always beep', () => save({ mode: 'always' })),
+      choiceField({
+        label: 'Beep volume', key: 'volume', value: sound.volume,
+        options: [{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }],
+        onchange: (volume) => save({ volume }),
+      }),
+      button('Play test beeps', play, 'button secondary'));
+  }
+  show();
+  return {
+    stop: () => tester.silence(),
+    section: make('section', { 'aria-labelledby': 'sound-heading' }, make('h2', { id: 'sound-heading' }, 'Sound'), area, problem),
+  };
+}
+
 async function storageNote() {
   const isKept = await navigator.storage?.persisted?.().catch(() => false);
   return isKept
@@ -124,7 +180,7 @@ async function storageNote() {
     : 'This browser may clear your data if the site is unused for a long time or space runs out. Keep a recent backup.';
 }
 
-export const settingsScreen = (store) => async () => {
+export const settingsScreen = (store, live) => async () => {
   const deletedExercises = make('div');
   const deletedWorkouts = make('div');
 
@@ -150,12 +206,16 @@ export const settingsScreen = (store) => async () => {
       }, 'Restore')))));
   }
   await showDeleted();
+  const settings = await store.readSettings();
+  const sound = soundSection(store, live, settings);
 
   return {
+    onLeave: sound.stop,
     content: make('div', {},
       backButton('Today', 'today'),
       title('Settings'),
-      backupSection(store, await store.readSettings(), showDeleted),
+      sound.section,
+      backupSection(store, settings, showDeleted),
       make('section', {}, make('h2', {}, 'Saved data'), make('p', {}, await storageNote())),
       make('section', {}, make('h2', {}, 'Deleted exercises'), deletedExercises),
       make('section', {}, make('h2', {}, 'Deleted workouts'), deletedWorkouts),

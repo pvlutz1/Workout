@@ -1,7 +1,8 @@
 // Saved data in the browser's IndexedDB. Sites under the same github.io
 // address share storage, so the name starts with workout-site-.
-import { STORES } from '../core/data-format.js';
+import { ACTIVE_STORE, SETTINGS_ID, START_SOUND, STORES } from '../core/data-format.js';
 
+const ALL_STORES = [...STORES, ACTIVE_STORE];
 const DATABASE_NAME = 'workout-site-data';
 
 // One step per schema version: UPGRADES[0] makes version 1, and so on. Never
@@ -15,6 +16,15 @@ const UPGRADES = [
   },
   (database) => {
     database.createObjectStore('workouts', { keyPath: 'id' });
+  },
+  (database, transaction) => {
+    database.createObjectStore('sessions', { keyPath: 'id' });
+    database.createObjectStore('active', { keyPath: 'id' });
+    const settings = transaction.objectStore('settings');
+    const reading = settings.get(SETTINGS_ID);
+    reading.onsuccess = () => {
+      if (reading.result) settings.put({ sound: START_SOUND, ...reading.result });
+    };
   },
 ];
 export const DATABASE_VERSION = UPGRADES.length;
@@ -49,11 +59,11 @@ export function createDatabase(indexedDB = globalThis.indexedDB) {
 
   async function beginTransaction(mode, options) {
     try {
-      return (await open()).transaction(STORES, mode, options);
+      return (await open()).transaction(ALL_STORES, mode, options);
     } catch (error) {
       if (error.name !== 'InvalidStateError') throw error;
       opening = null; // the connection was lost, so open a new one
-      return (await open()).transaction(STORES, mode, options);
+      return (await open()).transaction(ALL_STORES, mode, options);
     }
   }
 
@@ -76,15 +86,19 @@ export function createDatabase(indexedDB = globalThis.indexedDB) {
   return {
     async readAll() {
       const requests = await run('readonly', (transaction) =>
-        STORES.map((store) => transaction.objectStore(store).getAll()));
-      return Object.fromEntries(STORES.map((store, index) => [store, requests[index].result]));
+        ALL_STORES.map((store) => transaction.objectStore(store).getAll()));
+      return Object.fromEntries(ALL_STORES.map((store, index) => [store, requests[index].result]));
     },
 
     // records is { storeName: [record, …] }. With replace, whatever was saved
-    // before is removed in the same step.
-    async save(records, { replace = false } = {}) {
+    // before is removed in the same step, except an unfinished workout. remove
+    // is { storeName: [id, …] }.
+    async save(records, { replace = false, remove = {} } = {}) {
       await run('readwrite', (transaction) => {
         if (replace) STORES.forEach((store) => transaction.objectStore(store).clear());
+        for (const [store, ids] of Object.entries(remove)) {
+          ids.forEach((id) => transaction.objectStore(store).delete(id));
+        }
         for (const [store, list] of Object.entries(records)) {
           list.forEach((record) => transaction.objectStore(store).put(record));
         }

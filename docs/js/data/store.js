@@ -3,7 +3,7 @@ import { makeBackup, mergeBackup } from '../core/backup.js';
 import {
   changeExercise, createExercise, deleteExercise, planStarterUpdate, restoreExercise,
 } from '../core/library.js';
-import { SETTINGS_ID } from '../core/data-format.js';
+import { ACTIVE_ID, ACTIVE_STORE, SETTINGS_ID, START_SOUND } from '../core/data-format.js';
 import {
   changeWorkout, copyName, createWorkout, deleteWorkout, restoreWorkout,
 } from '../core/workout.js';
@@ -11,6 +11,7 @@ import { STARTER_DATE, STARTER_LIBRARY } from './starter-library.js';
 
 const newSettings = (now) => ({
   id: SETTINGS_ID, createdAt: now, updatedAt: now, firstChangeAt: null, lastChangeAt: null, lastBackupAt: null,
+  sound: START_SOUND,
 });
 
 export function createStore({
@@ -23,13 +24,13 @@ export function createStore({
 
   // Saves records together with the time of the change, which decides when a
   // backup is due.
-  async function saveChange(data, records) {
+  async function saveChange(data, records, options) {
     const settings = settingsIn(data);
     const time = now();
     await database.save({
       ...records,
       settings: [{ ...settings, firstChangeAt: settings.firstChangeAt ?? time, lastChangeAt: time, updatedAt: time }],
-    });
+    }, options);
   }
 
   // change gets the saved record, if any, and every record of its store.
@@ -65,6 +66,26 @@ export function createStore({
       createWorkout({ ...saved, name: copyName(saved.name, all) }, newId(), now())),
     deleteWorkout: (id) => saveWorkout(id, (saved) => deleteWorkout(saved, now())),
     restoreWorkout: (id) => saveWorkout(id, (saved) => restoreWorkout(saved, now())),
+
+    readSessions: async () => (await database.readAll()).sessions,
+
+    // The unfinished workout. It isn't part of backups, so saving it doesn't
+    // count as a change.
+    readActive: async () => (await database.readAll())[ACTIVE_STORE][0] ?? null,
+    saveActive: (active) => database.save({ [ACTIVE_STORE]: [active] }),
+    dropActive: () => database.save({}, { remove: { [ACTIVE_STORE]: [ACTIVE_ID] } }),
+    // Adds the session and clears the unfinished workout in one step, so
+    // neither can be lost or doubled. makeSession gets an id and the time.
+    async finishActive(makeSession) {
+      const session = makeSession(newId(), now());
+      await saveChange(await database.readAll(), { sessions: [session] }, { remove: { [ACTIVE_STORE]: [ACTIVE_ID] } });
+      return session;
+    },
+
+    async changeSound(sound) {
+      const settings = settingsIn(await database.readAll());
+      await database.save({ settings: [{ ...settings, sound: { ...settings.sound, ...sound }, updatedAt: now() }] });
+    },
 
     makeBackup: async () => makeBackup(await database.readAll(), now()),
 

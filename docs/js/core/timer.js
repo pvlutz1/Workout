@@ -1,8 +1,8 @@
 // A timer is a plan plus the time it started. Everything else is worked out
 // from the current time, so it is right after the phone has been locked.
-const COUNT_IN_SEC = 3;
-const TOO_LATE_SEC = 1;
-const PLAN_AHEAD_SEC = 0.4;
+export const COUNT_IN_SEC = 3;
+export const TOO_LATE_SEC = 1;
+export const PLAN_AHEAD_SEC = 0.4;
 
 export function timerState({ totalSec }, startedAtMs, nowMs) {
   const elapsedSec = Math.min(totalSec, Math.max(0, (nowMs - startedAtMs) / 1000));
