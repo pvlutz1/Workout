@@ -344,8 +344,8 @@ Each one is published and checked on the owner's iPhone before the next starts. 
 
 ### 1. Blank site online and on the Home Screen
 
-- [ ] The `https://` address opens on the iPhone and shows the site name and version.
-- [ ] The Home Screen icon has its own picture and opens without Safari's address bar.
+- [x] The `https://` address opens on the iPhone and shows the site name and version.
+- [x] The Home Screen icon has its own picture and opens without Safari's address bar.
 - [ ] After a small text change is published, the icon shows it when reopened, within 15 minutes.
 
 ### 2. Two risky things proved on the real phone
