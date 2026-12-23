@@ -1,5 +1,6 @@
 // Pieces that several screens use.
 import { button, make } from '../dom.js';
+import { icon } from '../icons.js';
 import { goBack } from '../router.js';
 import { exportBackup } from './export-backup.js';
 
@@ -7,7 +8,7 @@ import { exportBackup } from './export-backup.js';
 export const title = (text) => make('h1', { tabindex: '-1' }, text);
 
 export const backButton = (text, fallback) =>
-  button(`‹ ${text}`, () => goBack(fallback), 'back');
+  button([icon('back'), text], () => goBack(fallback), 'back');
 
 // Tries to save. If that fails, shows why in `place` and offers to try again.
 // Returns true when it was saved.

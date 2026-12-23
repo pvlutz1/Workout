@@ -58,7 +58,7 @@ const openSettings = async () => {
 
 async function addExercise(name, level = 'Expert') {
   await openLibrary();
-  await tap('+ Add', 'link');
+  await tap('Add', 'link');
   await heading('Add an exercise');
   await page.getByLabel('Name').fill(name);
   await page.getByLabel(level).check();
@@ -165,7 +165,7 @@ test('undo and the deleted list both restore an exercise', options, async () => 
 
 test('the form asks for what is missing and warns about a name already used', options, async () => {
   await openLibrary();
-  await tap('+ Add', 'link');
+  await tap('Add', 'link');
   await heading('Add an exercise');
   await tap('Save');
   await page.getByText('Enter a name.').waitFor();
@@ -186,7 +186,7 @@ test('typed names and backup text are shown as text, not run as HTML', options, 
 
 test('a failed save keeps the form and works on the second try', options, async () => {
   await openLibrary();
-  await tap('+ Add', 'link');
+  await tap('Add', 'link');
   await heading('Add an exercise');
   await page.getByLabel('Name').fill('Towel Row');
   await page.getByLabel('Expert').check();
@@ -224,7 +224,7 @@ test('leaving the tests stops the timer', options, async () => {
   await tap('Open the tests', 'link');
   await tap('Start timer');
   await page.getByText(/^Part 1 of 6/).waitFor();
-  await tap('‹ Settings');
+  await tap('Settings');
   await heading('Settings');
   await tap('Open the tests', 'link');
   await page.getByText('Stopped', { exact: true }).waitFor();
@@ -244,7 +244,7 @@ const length = () => page.locator('#estimate').textContent();
 const workoutNames = () => page.locator('.workout .row-name').allTextContents();
 
 async function pickMovements(block, ...names) {
-  await blockAt(block).getByRole('button', { name: /^\+ Add movement/ }).tap();
+  await blockAt(block).getByRole('button', { name: /^Add movement$/ }).tap();
   await page.getByRole('heading', { level: 1, name: /^(Add movements|Choose a movement)$/ }).waitFor();
   for (const name of names) {
     await page.getByRole('searchbox').fill(name);
@@ -255,7 +255,7 @@ async function pickMovements(block, ...names) {
 }
 
 async function addBlock(type) {
-  await tap('+ Add block');
+  await tap('Add block');
   await page.getByRole('button', { name: new RegExp(`^${type}`) }).tap();
 }
 

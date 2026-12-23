@@ -84,5 +84,8 @@ startRouter({
   ],
 });
 
+// iPhones show the pressed look of a button only when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 // Asks the browser not to clear the data by itself. Settings shows the answer.
 navigator.storage?.persist?.().catch(() => {});

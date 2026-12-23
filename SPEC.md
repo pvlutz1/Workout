@@ -151,6 +151,30 @@ Chosen by the owner on 23 December 2026: free, by copy and paste, with no accoun
 - An exercise that isn't in the library is named, and the owner picks another or adds it.
 - If the answer can't be read, the site says so, changes nothing and keeps the pasted text.
 
+### 3.10 Look
+
+Chosen by the owner on 23 December 2026 from three drawings: charcoal with amber. It covers every screen, including the ones not built yet. The details below are **[my call]**. The values are variables at the top of `docs/css/app.css`.
+
+- **Color.** Charcoal background, slightly lighter cards. Amber marks the main action, links and the current tab. A chosen option is white, so it doesn't compete with the main action. Red text means delete or a problem. Color never carries meaning without a word beside it.
+- **Buttons.** One filled amber button per screen or card. Others are gray. Small actions in a list are plain words.
+- **Lettering.** Titles, times and results use Avenir Next Condensed, and everything else the iPhone's own font. Both are on the phone, so no font file is needed. Digits have equal widths, so a running clock doesn't jump.
+- **Shape.** Corners of 6 px, no outlines around cards, and thin lines between rows.
+- **Icons** are the site's own line drawings in `docs/js/icons.js`. An icon without a word has a label for screen readers.
+- **Movement** is short and only shows what changed. It is off when the iPhone's Reduce Motion is on.
+
+**Player and rowing timer (milestones 5 and 6).** The whole screen takes the color of the phase, and the phase is also named in words. The clock fills the width, with the movement, target and what comes next below it. Pause is the large middle button, with Back and Skip beside it.
+
+| Phase | Background | Text |
+|---|---|---|
+| Work, rowing | Amber `#ffb020` | `#141517` |
+| Rest inside a set | Green `#0f6150` | White |
+| Break between sets | Blue `#12507f` | White |
+| Countdown, paused | Charcoal `#141517` | `#f6f5f2` |
+
+**Runs, history and charts (milestones 7 and 8).** Results use the condensed lettering, large, with a small gray label. Charts sit on a card with thin gray lines. Workouts are amber, rowing blue `#5fb0ea` and running green `#5cc8a0`, each named in words as well. Check these three for color blindness when the charts are built.
+
+The light option from the start of this section still has to be designed. It keeps the same shapes and lettering.
+
 ## 4. Starting library
 
 Source: `github.com/yuhonas/free-exercise-db`, whose exercise data is public domain (The Unlicense). Its images are not covered by that and are not used. Checked on 23 December 2026: it has 56 kettlebell exercises, 41 of them rated intermediate, and 112 bodyweight exercises other than stretches, 89 of them rated beginner. Its ratings therefore need correcting.

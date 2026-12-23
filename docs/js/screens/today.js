@@ -3,6 +3,7 @@ import { findExercises } from '../core/library.js';
 import { sortWorkouts } from '../core/workout.js';
 import { openModeMessage } from '../core/open-mode.js';
 import { make } from '../dom.js';
+import { icon } from '../icons.js';
 import { title } from './parts.js';
 import { newWorkoutText } from './workouts.js';
 
@@ -18,7 +19,7 @@ export const todayScreen = (store, drafts) => async () => {
     content: make('div', {},
       make('header', { class: 'title-row' },
         title('Today'),
-        make('a', { class: 'gear', href: '#settings', 'aria-label': 'Settings' }, '⚙\uFE0E')),
+        make('a', { class: 'gear', href: '#settings', 'aria-label': 'Settings' }, icon('gear'))),
       openMode ? make('p', { class: 'banner' }, openMode) : null,
       backupDue ? make('p', { class: 'banner' },
         'Your latest changes aren\'t in a backup. ',

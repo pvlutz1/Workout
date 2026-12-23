@@ -1,4 +1,5 @@
 import { make } from '../dom.js';
+import { icon } from '../icons.js';
 import { emptyFilters, exerciseFinder, exerciseLines } from './exercise-finder.js';
 import { title, undoNotice } from './parts.js';
 
@@ -29,7 +30,7 @@ export const libraryScreen = (store) => async () => {
     content: make('div', {},
       make('header', { class: 'title-row' },
         title('Library'),
-        make('a', { class: 'small-button', href: '#library/new' }, '+ Add')),
+        make('a', { class: 'small-button main', href: '#library/new' }, icon('plus'), 'Add')),
       notice,
       finder.parts),
   };
