@@ -32,7 +32,7 @@ export function steady(fromSec, toSec, metersAtStart = 0) {
   return points;
 }
 
-const emptyStores = () => ({ exercises: [], workouts: [], sessions: [], rows: [], settings: [], active: [] });
+const emptyStores = () => ({ exercises: [], workouts: [], sessions: [], rows: [], runs: [], routes: [], settings: [], active: [] });
 
 // Stands in for docs/js/data/database.js, which needs a browser.
 export function memoryDatabase() {
@@ -40,8 +40,12 @@ export function memoryDatabase() {
   return {
     failNext: false,
     saves: 0,
-    async readAll() {
-      return structuredClone(data);
+    async readAll({ withRoutes = false } = {}) {
+      const { routes, ...others } = structuredClone(data);
+      return withRoutes ? { ...others, routes } : others;
+    },
+    async readRoute(id) {
+      return structuredClone(data.routes.find((route) => route.id === id) ?? null);
     },
     async save(records, { replace = false, remove = {} } = {}) {
       if (this.failNext) {
@@ -58,4 +62,16 @@ export function memoryDatabase() {
       }));
     },
   };
+}
+
+// 1,600 m at 2.5 m/s, exactly a mile in 7:00, then 1,000 m at 2.5 m/s, with a
+// point every 5 seconds.
+export function fastMileRun() {
+  const MILE = 1609.344;
+  const metersAt = (sec) => {
+    if (sec <= 640) return sec * 2.5;
+    if (sec <= 1060) return 1600 + ((sec - 640) * MILE) / 420;
+    return 1600 + MILE + (sec - 1060) * 2.5;
+  };
+  return gpx(Array.from({ length: 293 }, (_, index) => point(index * 5, metersAt(index * 5))));
 }

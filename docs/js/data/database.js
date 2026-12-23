@@ -1,6 +1,6 @@
 // Saved data in the browser's IndexedDB. Sites under the same github.io
 // address share storage, so the name starts with workout-site-.
-import { ACTIVE_STORE, SETTINGS_ID, START_SOUND, STORES } from '../core/data-format.js';
+import { ACTIVE_STORE, ROUTE_STORE, SETTINGS_ID, START_SOUND, STORES } from '../core/data-format.js';
 
 const ALL_STORES = [...STORES, ACTIVE_STORE];
 const DATABASE_NAME = 'workout-site-data';
@@ -35,6 +35,10 @@ const UPGRADES = [
       // it must add the sound as well.
       if (reading.result) settings.put({ sound: START_SOUND, rowUnit: null, ...reading.result });
     };
+  },
+  (database) => {
+    database.createObjectStore('runs', { keyPath: 'id' });
+    database.createObjectStore('routes', { keyPath: 'id' });
   },
 ];
 export const DATABASE_VERSION = UPGRADES.length;
@@ -94,10 +98,17 @@ export function createDatabase(indexedDB = globalThis.indexedDB) {
   }
 
   return {
-    async readAll() {
+    // Every store by name. Routes are left out unless they are asked for.
+    async readAll({ withRoutes = false } = {}) {
+      const stores = ALL_STORES.filter((store) => withRoutes || store !== ROUTE_STORE);
       const requests = await run('readonly', (transaction) =>
-        ALL_STORES.map((store) => transaction.objectStore(store).getAll()));
-      return Object.fromEntries(ALL_STORES.map((store, index) => [store, requests[index].result]));
+        stores.map((store) => transaction.objectStore(store).getAll()));
+      return Object.fromEntries(stores.map((store, index) => [store, requests[index].result]));
+    },
+
+    async readRoute(id) {
+      const request = await run('readonly', (transaction) => transaction.objectStore(ROUTE_STORE).get(id));
+      return request.result ?? null;
     },
 
     // records is { storeName: [record, …] }. With replace, whatever was saved

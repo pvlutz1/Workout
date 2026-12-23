@@ -7,14 +7,17 @@ import { BLOCK_TYPES, describeBlock, describeDose, describeLoad } from '../core/
 import { make } from '../dom.js';
 import { backButton, title } from './parts.js';
 
-export const showDay = (iso, timeZone) => {
-  const options = { weekday: 'short', month: 'short', day: 'numeric' };
+// The year is left out when it is this year.
+export const showDay = (iso, timeZone, changes = {}) => {
+  const isThisYear = new Date(iso).getFullYear() === new Date().getFullYear();
+  const options = { weekday: 'short', month: 'short', day: 'numeric', year: isThisYear ? undefined : 'numeric', ...changes };
   try {
     return new Date(iso).toLocaleDateString('en-US', { ...options, timeZone });
   } catch {
     return new Date(iso).toLocaleDateString('en-US', options); // a time zone this browser doesn't know
   }
 };
+export const showDate = (iso, timeZone) => showDay(iso, timeZone, { weekday: 'long', month: 'long', year: 'numeric' });
 export const showTime = (iso, timeZone) => {
   const options = { dateStyle: 'full', timeStyle: 'short' };
   try {

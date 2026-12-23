@@ -1,11 +1,14 @@
 import { isBackupDue } from '../core/backup.js';
 import { findExercises } from '../core/library.js';
+import { formatMiles } from '../core/format.js';
 import { lastDone, sortSessions, thisWeek } from '../core/results.js';
 import { estimateSec, formatEstimate, isReady, sortWorkouts } from '../core/workout.js';
 import { openModeMessage } from '../core/open-mode.js';
 import { make } from '../dom.js';
 import { icon } from '../icons.js';
 import { title } from './parts.js';
+import { importButton } from './run-import.js';
+import { countRuns, thisWeekOf } from './runs.js';
 import { sessionRows } from './sessions.js';
 import { startWorkout, unfinishedBanner } from './start-workout.js';
 import { newWorkoutText } from './workouts.js';
@@ -25,6 +28,8 @@ export const todayScreen = (store, drafts, live) => async () => {
     .sort((a, b) => (done.get(b.id) ?? '').localeCompare(done.get(a.id) ?? '')).slice(0, SHOWN);
   const week = thisWeek(sessions, new Date());
   const rowWeek = thisWeek(await store.readRows(), new Date());
+  const runs = await store.readRuns();
+  const runWeek = thisWeekOf(runs);
   const unfinished = make('div');
   const problem = make('div');
   if (await live.open()) {
@@ -79,9 +84,16 @@ export const todayScreen = (store, drafts, live) => async () => {
           : `This week: ${rowWeek.count} row${rowWeek.count === 1 ? '' : 's'}, ${Math.round(rowWeek.seconds / 60)} min.`),
         make('a', { class: 'button secondary', href: '#row' }, 'Row')),
       make('section', {},
+        make('h2', {}, 'Running'),
+        make('p', {}, runWeek.runs.length === 0
+          ? 'Bring in runs from your watch and track your bests.'
+          : `This week: ${countRuns(runWeek.runs.length)}, ${formatMiles(runWeek.meters)}.`),
+        importButton('button secondary'),
+        make('a', { class: 'button secondary', href: '#runs/new' }, 'Add a run by hand'),
+        runs.length > 0 ? make('a', { class: 'button secondary', href: '#runs' }, 'See runs and bests') : null),
+      make('section', {},
         make('h2', {}, 'Exercise library'),
         make('p', {}, `${exercises.length} movements to browse, change and add to.`),
-        make('a', { class: 'button secondary', href: '#library' }, 'Open the library')),
-      make('p', { class: 'muted' }, 'Runs come in a later version.')),
+        make('a', { class: 'button secondary', href: '#library' }, 'Open the library'))),
   };
 };

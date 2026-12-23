@@ -137,6 +137,8 @@ CIRCUIT                           4:00 on, 1:00 break
 - Run page: date, distance, time, pace per mile, best 1 mile, 5K and 10K inside the run, and the route as a line on a plain background with start and end marks. There is no street map, so it works offline and tells no map company where you run.
 - **Correct** lets you change distance or time to match the watch. The original numbers are kept.
 - **By hand**: date, distance in miles (with 1 mile, 5K and 10K buttons), time, note.
+- **Import runs** on Today and on the Runs screen opens the file picker at once. **[my call]**
+- The Runs screen lists the bests and the runs week by week, with each week's miles, until the History tab comes in milestone 8. A run can already be deleted, after a question. **[my call]**
 
 ### 3.7 History
 
@@ -285,15 +287,17 @@ A website can't appear as a target in the iPhone's share sheet, so the Files ste
 ### Duplicates
 
 - Skip a file if a run already exists that starts within 5 seconds and whose distance is within 5%. This also applies within one batch.
-- If a hand-entered run has the same date and a distance within 5%, ask whether to replace it or keep both.
+- If a hand-entered run has the same date and a distance within 5%, ask whether to replace it or keep both. Until that is answered both are kept, so nothing is lost. Replacing moves the note to the imported run. **[my call]**
 
 ### Records
 
 - An imported run gives the fastest continuous 1 mile (1,609.344 m), 5K (5,000 m) and 10K (10,000 m) found anywhere inside it. Interpolate between points so the length is exact. Use elapsed time for this, so a pause can't create a false record.
 - If the run's distance comes from Apple's total, scale the GPS distances to match it before looking for these.
 - If distance or time has been corrected, scale these results to match and mark them "corrected".
+- Apple's total has two decimals, so 10K reads 6.21 mi, which is 6 m short. A total that is short by no more than that rounding (0.005 mi) counts as the whole distance. For the same reason, 3.11 and 6.21 typed as miles are taken as 5K and 10K. **[my call]**
+- A typed run faster than 10 m/s is refused as a mistake. **[my call]**
 - A hand-entered run counts only if its distance is from 0.5% under to 2% over the record distance. Its total time is used unchanged.
-- Weekly mileage runs Monday to Sunday, by local date at the time of the run.
+- Weekly mileage runs Monday to Sunday, by local date at the time of the run. A GPX file doesn't name its time zone, so an imported run gets the phone's time zone at import. **[my call]**
 - Records are always recalculated from the runs, so deleting or correcting a run fixes them.
 
 ## 9. Charts
@@ -320,8 +324,8 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 | `workouts` | `name`, `note`, `blocks[]`, `deletedAt` |
 | `sessions` | `workoutId`, `workoutName`, `startedAt`, `timeZone`, `durationSec` (without pauses and the opening countdown), `status` (`complete` or `partial`), `plan` (full copy), `events[]`, `results[]`, `effort`, `note` |
 | `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec` (without pauses and the countdown), `pausedSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
-| `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction), `droppedPoints`, `note` |
-| `routes` | `runId`, `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
+| `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction, or null), `bests` (fastest seconds for `mile`, `5k` and `10k` inside the run, or null; worked out again from the route when the run is corrected), `droppedPoints`, `note`. A hand-entered run has no `gps` or `elapsedSec`, and starts at noon because only its day is known |
+| `routes` | `runId` (also its `id`), `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
 | `settings` | One record: `sound` (`mode` and `volume`), theme, `rowUnit` (`m`, `km`, `mi`, or null until it is chosen), and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
 | `active` | The unfinished session or row, if any. Not exported |
 
@@ -453,10 +457,12 @@ Nothing is saved in this milestone.
 
 ### 6. Rowing
 
+After being sent these checks, the owner said that it looks good, without naming each one. The first stays open until the monitor's unit is known.
+
 - [ ] A real piece can be timed and saved, and the monitor's distance unit is confirmed.
-- [ ] 2,000 m in 8:00 shows 2:00.0 per 500 m. 240 strokes in 8:00 shows 30 per minute.
-- [ ] A faster 500 m replaces the best. A slower one doesn't. A 480 m piece doesn't count.
-- [ ] A row without a distance is saved, and no split or best is shown.
+- [x] 2,000 m in 8:00 shows 2:00.0 per 500 m. 240 strokes in 8:00 shows 30 per minute.
+- [x] A faster 500 m replaces the best. A slower one doesn't. A 480 m piece doesn't count.
+- [x] A row without a distance is saved, and no split or best is shown.
 
 ### 7. Runs
 

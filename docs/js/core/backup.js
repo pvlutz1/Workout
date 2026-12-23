@@ -2,7 +2,9 @@
 import { EQUIPMENT, isUntouched, LEVELS, SIDES } from './library.js';
 import { SCHEMA_VERSION, SETTINGS_ID, SOUND_MODES, START_SOUND, STORES, VOLUMES } from './data-format.js';
 import { areEvents, areResults, isDuration, isEffort, isPlan } from './results.js';
+import { isRoute } from './route.js';
 import { isRowUnit, ROW_FIELDS } from './rowing.js';
+import { RUN_FIELDS } from './runs.js';
 import { areBlocks } from './workout.js';
 
 const FORMAT = 'workout-site-backup';
@@ -70,6 +72,8 @@ const STORE_FIELDS = {
     note: (value) => typeof value === 'string',
   },
   rows: { startedAt: isTime, timeZone: isText, ...ROW_FIELDS },
+  runs: { startedAt: isTime, timeZone: isText, ...RUN_FIELDS },
+  routes: { runId: (value, { id }) => value === id, segments: isRoute },
   settings: {
     id: (value) => value === SETTINGS_ID,
     firstChangeAt: isTimeOrNull,
@@ -89,6 +93,7 @@ const UPGRADES = [
   (stores) => ({ ...stores, workouts: [] }),
   (stores) => ({ ...stores, sessions: [], settings: withSetting(stores.settings, { sound: START_SOUND }) }),
   (stores) => ({ ...stores, rows: [], settings: withSetting(stores.settings, { rowUnit: null }) }),
+  (stores) => ({ ...stores, runs: [], routes: [] }),
 ];
 
 function isGoodStore(store, records) {
@@ -140,7 +145,7 @@ export function mergeBackup(data, backupData) {
   return changes;
 }
 
-export function describeBackup({ exercises, workouts, sessions, rows }) {
+export function describeBackup({ exercises, workouts, sessions, rows, runs }) {
   const kept = exercises.filter((exercise) => exercise.deletedAt === null);
   const mine = kept.filter((exercise) => exercise.source === 'mine').length;
   return {
@@ -151,6 +156,7 @@ export function describeBackup({ exercises, workouts, sessions, rows }) {
     workouts: workouts.filter((workout) => workout.deletedAt === null).length,
     sessions: sessions.length,
     rows: rows.length,
+    runs: runs.length,
   };
 }
 
