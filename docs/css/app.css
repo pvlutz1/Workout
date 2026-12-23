@@ -1,0 +1,55 @@
+:root {
+  --background: #0f1720;
+  --text: #f4f7fa;
+  --muted: #a9b7c6;
+  --accent: #ffb020;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1.125rem/1.5 -apple-system, system-ui, sans-serif;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    calc(env(safe-area-inset-top) + 1.5rem)
+    calc(env(safe-area-inset-right) + 1.5rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem)
+    calc(env(safe-area-inset-left) + 1.5rem);
+  text-align: center;
+}
+
+.logo {
+  border-radius: 22%;
+}
+
+h1 {
+  margin: 1rem 0 0;
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+p {
+  max-width: 22rem;
+  margin: 0.75rem 0 0;
+}
+
+.note {
+  color: var(--accent);
+}
+
+.version {
+  color: var(--muted);
+}
