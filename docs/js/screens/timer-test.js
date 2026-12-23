@@ -1,5 +1,5 @@
 import { formatClock } from '../core/format.js';
-import { cuesBetween, timerState } from '../core/timer.js';
+import { nextCues, timerState } from '../core/timer.js';
 import { createSound } from '../sound.js';
 import { createScreenLock } from '../wake-lock.js';
 
@@ -19,7 +19,7 @@ export function setUpTimerTest() {
   const sound = createSound();
 
   let startedAt = null; // null when no timer is running
-  let heardUpTo = 0;
+  let plannedUpTo = 0;
   let hiddenAt = null;
   let redraw = null;
   let screenStaysOn = false;
@@ -52,11 +52,12 @@ export function setUpTimerTest() {
   function draw() {
     if (startedAt === null) return;
     const { elapsedSec, done } = timerState(PLAN, startedAt, Date.now());
-    for (const { kind } of cuesBetween(PLAN, heardUpTo, elapsedSec)) {
-      sound.play(kind);
-      flash();
+    const next = nextCues(PLAN, plannedUpTo, elapsedSec);
+    plannedUpTo = next.plannedUpTo;
+    for (const { kind, delaySec } of next.cues) {
+      sound.play(kind, delaySec);
+      setTimeout(flash, delaySec * 1000);
     }
-    heardUpTo = elapsedSec;
     // Whole seconds that have passed, as a stopwatch shows them.
     clock.textContent = formatClock(Math.floor(elapsedSec));
     if (done) {
@@ -70,7 +71,8 @@ export function setUpTimerTest() {
 
   function start() {
     startedAt = Date.now();
-    heardUpTo = 0;
+    sound.silence();
+    plannedUpTo = 0;
     hiddenAt = null;
     screenStaysOn = false;
     hiddenNote.textContent = '';
@@ -94,7 +96,10 @@ export function setUpTimerTest() {
 
   button.addEventListener('click', () => {
     if (startedAt === null) start();
-    else stop('Stopped');
+    else {
+      sound.silence();
+      stop('Stopped');
+    }
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -117,6 +122,7 @@ export function setUpTimerTest() {
 
   element('beep-button').addEventListener('click', async () => {
     await sound.unlock(soundMode());
+    sound.silence(); // a second tap starts again instead of overlapping
     showSoundStatus();
     [0, 1, 2].forEach((second) => sound.play('count', second));
     sound.play('change', 3);

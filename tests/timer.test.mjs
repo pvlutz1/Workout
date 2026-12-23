@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cuesBetween, timerState } from '../docs/js/core/timer.js';
+import { cuesBetween, nextCues, timerState } from '../docs/js/core/timer.js';
 
 const PLAN = { totalSec: 180, phaseSec: 30 };
 
@@ -37,4 +37,26 @@ test('back-to-back checks play each cue exactly once', () => {
 
 test('cues missed while the phone was locked stay silent', () => {
   assert.deepEqual(cuesBetween(PLAN, 10, 60.2), [{ atSec: 60, kind: 'change' }]);
+});
+
+test('cues are handed over early with an exact delay, so uneven checks still give even beeps', () => {
+  const heard = [];
+  let plannedUpTo = 0;
+  // Checks arrive late and unevenly, as they do on a busy phone.
+  for (const elapsed of [26.03, 26.71, 26.94, 27.31, 27.72, 27.99, 28.4, 28.78, 29.05, 29.77, 30.2]) {
+    const next = nextCues(PLAN, plannedUpTo, elapsed);
+    plannedUpTo = next.plannedUpTo;
+    for (const { kind, delaySec } of next.cues) heard.push([Number((elapsed + delaySec).toFixed(6)), kind]);
+  }
+  assert.deepEqual(heard, [[27, 'count'], [28, 'count'], [29, 'count'], [30, 'change']]);
+});
+
+test('a cue that is slightly overdue plays at once', () => {
+  assert.deepEqual(nextCues(PLAN, 20, 27.2).cues, [{ kind: 'count', delaySec: 0 }]);
+});
+
+test('the finish is handed over once and nothing follows it', () => {
+  const next = nextCues(PLAN, 179.5, 179.9);
+  assert.deepEqual(next.cues.map(({ kind }) => kind), ['finish']);
+  assert.deepEqual(nextCues(PLAN, next.plannedUpTo, 180).cues, []);
 });

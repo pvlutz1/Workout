@@ -7,6 +7,7 @@ const TONES = {
 
 export function createSound() {
   let context = null;
+  const playing = new Set();
 
   return {
     // Must be called from a tap, or the iPhone keeps the sound off.
@@ -28,6 +29,12 @@ export function createSound() {
 
     isReady: () => context?.state === 'running',
 
+    // Stops everything playing or waiting to play.
+    silence() {
+      for (const tone of playing) tone.stop();
+      playing.clear();
+    },
+
     play(kind, delaySec = 0) {
       if (context?.state !== 'running') return;
       const { hertz, seconds } = TONES[kind];
@@ -39,6 +46,8 @@ export function createSound() {
       volume.gain.setValueAtTime(0.8, start + seconds - 0.03);
       volume.gain.linearRampToValueAtTime(0, start + seconds);
       tone.connect(volume).connect(context.destination);
+      playing.add(tone);
+      tone.addEventListener('ended', () => playing.delete(tone));
       tone.start(start);
       tone.stop(start + seconds);
     },
