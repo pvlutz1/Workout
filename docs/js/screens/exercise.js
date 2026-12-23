@@ -1,8 +1,12 @@
 import { EQUIPMENT, labelOf, LEVELS, SIDES } from '../core/library.js';
+import { formatClock } from '../core/format.js';
+import { exerciseHistory } from '../core/progress.js';
+import { sessionName } from '../core/results.js';
 import { button, make } from '../dom.js';
 import { goBack } from '../router.js';
 import { offerUndo } from './library.js';
 import { backButton, title, trySave } from './parts.js';
+import { showDay } from './sessions.js';
 
 const fact = (name, value) => make('div', {}, make('dt', {}, name), make('dd', {}, value));
 
@@ -20,9 +24,27 @@ export function missingExercise() {
   };
 }
 
+const LATEST = 3;
+
+// What was done of it lately, from the finished workouts.
+function ownHistory(done, id) {
+  if (done.length === 0) return null;
+  const detail = ({ startedAt, timeZone, reps, sec, pounds }) => [
+    showDay(startedAt, timeZone), reps > 0 ? `${reps} rep${reps === 1 ? '' : 's'}` : formatClock(sec), pounds === null ? '' : `${pounds} lb`,
+  ].filter(Boolean).join(' · ');
+  return make('section', {},
+    make('h2', {}, 'Your history with it'),
+    make('ul', { class: 'rows' }, done.slice(0, LATEST).map((entry) => make('li', {},
+      make('a', { href: `#history/${encodeURIComponent(entry.session.id)}` },
+        make('span', { class: 'row-name' }, sessionName(entry.session)),
+        make('span', { class: 'row-detail' }, detail(entry)))))),
+    make('a', { class: 'button secondary', href: `#history/charts?show=exercise&exercise=${encodeURIComponent(id)}` }, 'See its charts'));
+}
+
 export const exerciseScreen = (store) => async ({ id }) => {
   let exercise = (await store.readExercises()).find((candidate) => candidate.id === id);
   if (!exercise) return missingExercise();
+  const history = ownHistory(exerciseHistory(await store.readSessions(), id), id);
 
   const problem = make('div');
   const details = make('div');
@@ -87,6 +109,7 @@ export const exerciseScreen = (store) => async ({ id }) => {
         make('legend', {}, 'Level'),
         levelButtons.map(({ choice }) => choice)),
       problem,
+      history,
       details),
   };
 };

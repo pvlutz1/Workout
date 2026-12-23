@@ -4,9 +4,9 @@ import { drawRoute } from '../core/route.js';
 import { bestRun, RUN_RECORDS, sortRuns, weeksOf, weekWith } from '../core/runs.js';
 import { button, make } from '../dom.js';
 import { goBack } from '../router.js';
-import { backButton, title, trySave } from './parts.js';
+import { backButton, deletePart, recordRow, title } from './parts.js';
 import { importButton } from './run-import.js';
-import { showDate, showDay, showTime } from './sessions.js';
+import { showDate, showDay, showTime, showWeek } from './sessions.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ROUTE_SIZE = 320;
@@ -24,18 +24,12 @@ export const thisWeekOf = (runs) =>
 
 export const countRuns = (count) => `${count} run${count === 1 ? '' : 's'}`;
 
-function recordLine(runs, { key, label, toSet }) {
+export function recordLine(runs, { key, label, toSet }) {
   const best = bestRun(runs, key);
   const detail = best
     ? [showDay(best.startedAt, best.timeZone), best.original ? 'corrected' : ''].filter(Boolean).join(' · ')
     : toSet;
-  const parts = [
-    make('span', {}, make('span', { class: 'row-name' }, label), make('span', { class: 'row-detail' }, detail)),
-    make('span', { class: 'best-value' }, best ? formatClock(best.bests[key]) : '–'),
-  ];
-  return best
-    ? make('li', {}, make('a', { class: 'best', href: `#runs/${encodeURIComponent(best.id)}` }, parts))
-    : make('li', { class: 'best' }, parts);
+  return recordRow({ label, detail, value: best && formatClock(best.bests[key]), href: best && `#runs/${encodeURIComponent(best.id)}` });
 }
 
 const runLine = (run) => make('li', {},
@@ -52,7 +46,7 @@ export const runsScreen = (store) => async () => {
   const weeks = weeksOf(runs);
   const weekCard = ({ monday, meters, runs: ofWeek }) => make('section', {},
     make('div', { class: 'week-head' },
-      make('h2', {}, monday === current.monday ? 'This week' : `Week of ${showDay(`${monday}T12:00:00Z`, 'UTC', { weekday: undefined })}`),
+      make('h2', {}, monday === current.monday ? 'This week' : `Week of ${showWeek(monday)}`),
       make('span', { class: 'length' }, formatMiles(meters))),
     ofWeek.length > 0
       ? make('ul', { class: 'rows' }, ofWeek.map(runLine))
@@ -110,20 +104,14 @@ export const runScreen = (store) => async ({ id }) => {
   ].filter(([, value]) => value !== null);
   const reached = RUN_RECORDS.filter(({ key }) => bests[key] !== null);
 
-  const problem = make('div');
-  const deleteArea = make('div');
-  function offerDelete() {
-    deleteArea.replaceChildren(button('Delete run', () => {
-      deleteArea.replaceChildren(make('div', { class: 'problem', role: 'group', 'aria-label': 'Delete run' },
-        make('p', {}, "Delete this run and its route? Your bests and weekly miles are worked out without it, and you can't undo this."),
-        button('Yes, delete it', () => trySave(store, problem, async () => {
-          await store.deleteRun(run.id);
-          goBack('runs');
-        }), 'button danger'),
-        button('No, keep it', offerDelete, 'button secondary')));
-    }, 'button danger'));
-  }
-  offerDelete();
+  const deleting = deletePart(store, {
+    noun: 'run',
+    question: 'Delete this run and its route? Your bests and weekly miles are worked out without it.',
+    remove: async () => {
+      await store.deleteRun(run.id);
+      goBack('runs');
+    },
+  });
 
   const fact = (name, value, className) => make('div', { class: className }, make('dt', {}, name), make('dd', {}, value));
   return {
@@ -148,7 +136,6 @@ export const runScreen = (store) => async ({ id }) => {
           make('span', { class: 'best-value' }, formatClock(bests[key])))))) : null,
       note ? make('section', {}, make('p', { class: 'session-note' }, note)) : null,
       make('a', { class: 'button secondary', href: `#runs/${encodeURIComponent(run.id)}/correct` }, 'Correct distance or time'),
-      deleteArea,
-      problem),
+      deleting),
   };
 };

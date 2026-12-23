@@ -74,7 +74,7 @@ General rules: dark by default with a light option; text readable at arm's lengt
 ### 3.1 Today
 
 - **Start a workout** (last used first), **New workout**, **Row**, **Import runs**, **Add a run by hand**.
-- This week: workouts, rowing time, miles run.
+- This week: workouts, rowing time, miles run, by the same weeks as the charts.
 - Banners when needed: resume an unfinished session, backup due, site opened outside the Home Screen icon.
 
 ### 3.2 Library
@@ -119,7 +119,7 @@ CIRCUIT                           4:00 on, 1:00 break
 - A hold that is shorter than its slot turns into rest for what is left. In a circuit with reps the site can't know when you finish, so the whole slot counts as work. **[my call]**
 - Ending early asks for confirmation, then offers **Save what I did** or **Discard**.
 - Finish screen: every target is filled in as done. Correct any reps or weight, add a note, and rate the effort from 1 to 10 if wanted. Saving without changes takes one tap. An amount of 0 means not done. If the site closes before you save, Today offers it again.
-- A saved workout opens as an entry that shows the plan and what was done. Today lists the latest three, with **See all**, until the History tab comes in milestone 8. **[my call]**
+- A saved workout opens as an entry that shows the plan and what was done. Today lists the latest three, with **See all**. It can be corrected or deleted, and shows how it compares with the last time (section 5). **[my call]**
 
 ### 3.5 Row
 
@@ -129,7 +129,7 @@ CIRCUIT                           4:00 on, 1:00 break
 - The site shows the split per 500 m, the average stroke rate, and any new best.
 - A 5-second countdown comes first, as for a workout. A custom piece of a standard length counts as that standard piece. **[my call]**
 - **Pause** stops the clock, but a row paused on the way can't be a best, because the time would be too good. This also applies when iOS closes the site and the row is resumed. Pause also shows **End row**. **[my call]**
-- The Row screen also lists the bests and the finished rows, until the History tab comes in milestone 8. A saved row can already be deleted, after a question, because a mistyped distance would otherwise stay a best. Correcting one comes in milestone 8. **[my call]**
+- The Row screen also lists the bests and the finished rows, as the History tab does. A saved row can be corrected, or deleted after a question. The time can be corrected for a distance piece, in case **Stop** was tapped late, but not for a timed piece. **[my call]**
 
 ### 3.6 Runs
 
@@ -138,17 +138,20 @@ CIRCUIT                           4:00 on, 1:00 break
 - **Correct** lets you change distance or time to match the watch. The original numbers are kept.
 - **By hand**: date, distance in miles (with 1 mile, 5K and 10K buttons), time, note.
 - **Import runs** on Today and on the Runs screen opens the file picker at once. **[my call]**
-- The Runs screen lists the bests and the runs week by week, with each week's miles, until the History tab comes in milestone 8. A run can already be deleted, after a question. **[my call]**
+- The Runs screen lists the bests and the runs week by week, with each week's miles. A run can be deleted, after a question. **[my call]**
 
 ### 3.7 History
 
 - One list of workouts, rows and runs, newest first, with a type filter. Entries can be opened, corrected and deleted. Deleting asks first.
 - **Records**: rowing 500 m, 2k, 5k and 30 min; running 1 mile, 5K and 10K; each saved workout's best result.
 - **Charts**: see section 9.
+- **List**, **Records** and **Charts** are three views of the tab. The filter and the choices of the charts are kept when you go back. **[my call]**
+- Correcting a workout changes its reps, weights, rounds, finish time, effort and note, never its plan. **[my call]**
+- A saved workout's best counts from the last change to its timing or movements, by the rule in section 5. **[my call]**
 
 ### 3.8 Settings
 
-Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, theme, restore deleted exercises and workouts, app version.
+Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, theme, restore deleted exercises and workouts, app version, whether the site is stored for offline use, and **Check for an update**. A light theme is not designed or built yet, so there is no setting for it.
 
 ### 3.9 Ask Claude for a workout
 
@@ -183,7 +186,7 @@ Chosen by the owner on 23 December 2026 from three drawings: charcoal with amber
 | Break between sets | Blue `#12507f` | White |
 | Countdown, paused | Charcoal `#141517` | `#f6f5f2` |
 
-**Runs, history and charts (milestones 7 and 8).** Results use the condensed lettering, large, with a small gray label. Charts sit on a card with thin gray lines. Workouts are amber, rowing blue `#5fb0ea` and running green `#5cc8a0`, each named in words as well. Check these three for color blindness when the charts are built.
+**Runs, history and charts (milestones 7 and 8).** Results use the condensed lettering, large, with a small gray label. Charts sit on a card with thin gray lines. Workouts are amber, rowing blue `#4c8dea` and running green `#5cc8a0`, each named in words as well. The blue was made darker in milestone 8, because the first one was too close to the green, also for people who see all colors.
 
 The light option from the start of this section still has to be designed. It keeps the same shapes and lettering.
 
@@ -231,7 +234,9 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 
 **Side** is one of: both together, each side (12 means 12 left and 12 right), or alternating (12 means 12 in total). In a timed block, "each side" beeps at half time to switch.
 
-**Comparing** uses the last time you did the same saved workout. If its timing or movements have changed since, the site says so and does not claim a record.
+**Comparing** uses the last time you did the same saved workout. If its timing or movements have changed since, the site says so and does not claim a record. A different weight doesn't count as a change, and neither do other target reps where the reps are the result. **[my call]**
+
+**The result of a workout [my call]** is one number, by its blocks: the finish time if every block is for time, the full rounds if every block is an open circuit or timed, otherwise the total reps, or the seconds held if nothing has reps. Reps for each side count twice. A workout for time that wasn't finished has no result.
 
 ## 6. Timers, sound and screen
 
@@ -302,7 +307,7 @@ A website can't appear as a target in the iPhone's share sheet, so the Files ste
 
 ## 9. Charts
 
-Drawn as SVG by the site itself. Each has a range control: 3 months, 1 year, all.
+Drawn as SVG by the site itself. One range control stays in reach above all of them: 3 months, 1 year, all. **[my call]**
 
 | Chart | Shows |
 |---|---|
@@ -313,6 +318,21 @@ Drawn as SVG by the site itself. Each has a range control: 3 months, 1 year, all
 | Running | Miles per week, and pace per run |
 
 Faster is always drawn higher for splits, paces and finish times, and the axis says so. With one result, show the number instead of a chart. Tapping a point shows its date and value.
+
+Details, all **[my call]**:
+
+- Weeks run from Monday to Sunday, by the date where the entry was done. A range starts with a whole week, and weeks without training are shown empty.
+- Every chart has **Show the numbers**, a table of what is drawn.
+- Two bells are added up for the heaviest weight, so 2 x 25 lb is 50 lb. An exercise with a time target gets a chart of its time per week.
+- The rowing chart leaves out rows that can't be a best, such as a paused one, and says how many. The chart of a saved workout does the same with results from before a change.
+
+## 9b. Offline use and updates
+
+- `docs/sw.js` keeps every file of one version on the phone. After one load online, the site opens and does everything without a connection.
+- It holds a checksum of every file. If the server still sends an old copy of one, just after a release, nothing is installed and the site tries again later, so two versions never mix.
+- The site looks for a new version each time it is opened or shown again. The new one waits, stored, until **Update now** is tapped or the site is closed and opened.
+- The part that updates the site (`js/offline.js`) loads apart from the rest, so a version that doesn't start can still be replaced.
+- Saved data is not part of this. An update never touches it, except for a tested upgrade step.
 
 ## 10. Data model
 
@@ -402,7 +422,7 @@ Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`.
 | Backup can't be read | "This isn't a workout backup, or it is damaged. Nothing was changed." |
 | Storage full or failed | "This wasn't saved." The entry stays on screen, with **Try again** and **Export backup** |
 | Screen may turn off | The banner in section 6 |
-| New version ready | "Update ready" with **Update now**. Never shown or applied during a session |
+| New version ready | "Update ready" with **Update now**. Never shown or applied during a session. Closing and opening the site also brings the new version |
 
 ## 12. Milestones
 
@@ -466,12 +486,14 @@ After being sent these checks, the owner said that it looks good, without naming
 
 ### 7. Runs
 
-- [ ] Choosing three files at once (one new, one already imported, one damaged) gives three correct result lines and adds one run.
-- [ ] The route has the same shape as in the Fitness app.
-- [ ] A hand-entered 5K in 25:00 shows 8:03 per mile and appears in the 5K record if it is the fastest.
-- [ ] A made-up test file with a known fastest mile in the middle gives that mile to within 1 second.
-- [ ] Weekly mileage equals the sum of that week's runs.
-- [ ] Backup and restore include routes.
+After being sent these checks, the owner said that it looks good, without naming each one.
+
+- [x] Choosing three files at once (one new, one already imported, one damaged) gives three correct result lines and adds one run.
+- [x] The route has the same shape as in the Fitness app.
+- [x] A hand-entered 5K in 25:00 shows 8:03 per mile and appears in the 5K record if it is the fastest.
+- [x] A made-up test file with a known fastest mile in the middle gives that mile to within 1 second.
+- [x] Weekly mileage equals the sum of that week's runs.
+- [x] Backup and restore include routes.
 
 ### 8. History, charts and offline use
 
@@ -515,5 +537,5 @@ Claude does everything else. Button names can change, and Claude will correct th
 
 | Question | Settled in | Until then |
 |---|---|---|
-| What does the GPX exporter do with pauses? Its files read correctly, but neither test run had one | Milestone 7 | Rules in section 8 |
-| What unit does the rower use for distance? | Milestone 6 | Ask on first entry |
+| What does the GPX exporter do with pauses? Its files read correctly, but neither test run had one | The first run with a pause | Rules in section 8 |
+| What unit does the rower use for distance? | The next real row | Ask on first entry |

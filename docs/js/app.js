@@ -8,7 +8,10 @@ import { askClaudeScreen } from './screens/ask-claude.js';
 import { builderScreen } from './screens/builder.js';
 import { exerciseFormScreen } from './screens/exercise-form.js';
 import { exerciseScreen } from './screens/exercise.js';
+import { chartsScreen } from './screens/charts.js';
+import { correctRowScreen, correctSessionScreen } from './screens/correct.js';
 import { finishScreen } from './screens/finish.js';
+import { historyScreen, recordsScreen } from './screens/history.js';
 import { libraryScreen } from './screens/library.js';
 import { movementPickerScreen } from './screens/movement-picker.js';
 import { title } from './screens/parts.js';
@@ -19,7 +22,7 @@ import { rowScreen, rowStartScreen } from './screens/rows.js';
 import { correctRunScreen, newRunScreen } from './screens/run-form.js';
 import { runImportScreen } from './screens/run-import.js';
 import { runScreen, runsScreen } from './screens/runs.js';
-import { sessionScreen, sessionsScreen } from './screens/sessions.js';
+import { sessionScreen } from './screens/sessions.js';
 import { settingsScreen } from './screens/settings.js';
 import { setUpTimerTest } from './screens/timer-test.js';
 import { todayScreen } from './screens/today.js';
@@ -75,6 +78,7 @@ const afterStart = (screen) => async (address) => {
   });
   await started;
   live.useSettings(await store.readSettings());
+  await live.open();
   return screen(address);
 };
 
@@ -82,6 +86,8 @@ startRouter({
   page,
   tabBar: document.getElementById('tabs'),
   onError: problemScreen,
+  // An update is never offered during a workout or a row, or while typing one in.
+  onShow: ({ tabs }) => document.body.classList.toggle('busy', !tabs || live.current() !== null),
   routes: [
     [/^today$/, afterStart(todayScreen(store, drafts, live))],
     [/^workouts$/, afterStart(workoutsScreen(store, drafts, live))],
@@ -92,13 +98,17 @@ startRouter({
     [/^finish$/, afterStart(finishScreen(store, drafts, live))],
     [/^row$/, afterStart(rowStartScreen(store, live))],
     [/^row\/done$/, afterStart(rowDoneScreen(store, live))],
+    [/^row\/([^/]+)\/correct$/, afterStart(correctRowScreen(store))],
     [/^row\/([^/]+)$/, afterStart(rowScreen(store))],
     [/^runs$/, afterStart(runsScreen(store))],
     [/^runs\/import$/, afterStart(runImportScreen(store))],
     [/^runs\/new$/, afterStart(newRunScreen(store))],
     [/^runs\/([^/]+)\/correct$/, afterStart(correctRunScreen(store))],
     [/^runs\/([^/]+)$/, afterStart(runScreen(store))],
-    [/^history$/, afterStart(sessionsScreen(store))],
+    [/^history$/, afterStart(historyScreen(store))],
+    [/^history\/records$/, afterStart(recordsScreen(store))],
+    [/^history\/charts$/, afterStart(chartsScreen(store))],
+    [/^history\/([^/]+)\/correct$/, afterStart(correctSessionScreen(store))],
     [/^history\/([^/]+)$/, afterStart(sessionScreen(store))],
     [/^library$/, afterStart(libraryScreen(store))],
     [/^library\/new$/, afterStart(exerciseFormScreen(store))],

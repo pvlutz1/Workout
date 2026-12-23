@@ -7,7 +7,7 @@ import { formatMeters, formatTenths } from '../core/format.js';
 import { button, make } from '../dom.js';
 import { goBack } from '../router.js';
 import { choiceField, durationField, optionalField } from './fields.js';
-import { backButton, title, trySave } from './parts.js';
+import { backButton, deletePart, recordRow, title } from './parts.js';
 import { showDay, showTime } from './sessions.js';
 import { startRow } from './start-workout.js';
 
@@ -18,14 +18,12 @@ const FIRST_SECONDS = 1200;
 
 const levelText = ({ resistance }) => (resistance === null ? '' : `Level ${resistance}`);
 
-function bestLine(rows, { pieceType, label, toSet }) {
+export function bestLine(rows, { pieceType, label, toSet }) {
   const best = bestRow(rows, pieceType);
   const detail = best
     ? [pieceType === '500m' ? '' : formatSplit(best), levelText(best), showDay(best.startedAt, best.timeZone)].filter(Boolean).join(' · ')
     : toSet;
-  return make('li', { class: 'best' },
-    make('span', {}, make('span', { class: 'row-name' }, label), make('span', { class: 'row-detail' }, detail)),
-    make('span', { class: 'best-value' }, best ? bestResult(best) : '–'));
+  return recordRow({ label, detail, value: best && bestResult(best), href: best && `#row/${encodeURIComponent(best.id)}` });
 }
 
 export const rowStartScreen = (store, live) => async () => {
@@ -135,20 +133,14 @@ export const rowScreen = (store) => async ({ id }) => {
     ['Paused', pausedSec > 0 ? formatTenths(pausedSec) : null],
   ].filter(([, value]) => value !== null);
 
-  const problem = make('div');
-  const deleteArea = make('div');
-  function offerDelete() {
-    deleteArea.replaceChildren(button('Delete row', () => {
-      deleteArea.replaceChildren(make('div', { class: 'problem', role: 'group', 'aria-label': 'Delete row' },
-        make('p', {}, "Delete this row? Your bests are worked out without it, and you can't undo this."),
-        button('Yes, delete it', () => trySave(store, problem, async () => {
-          await store.deleteRow(row.id);
-          goBack('row');
-        }), 'button danger'),
-        button('No, keep it', offerDelete, 'button secondary')));
-    }, 'button danger'));
-  }
-  offerDelete();
+  const deleting = deletePart(store, {
+    noun: 'row',
+    question: 'Delete this row? Your bests are worked out without it.',
+    remove: async () => {
+      await store.deleteRow(row.id);
+      goBack('row');
+    },
+  });
 
   return {
     content: make('div', {},
@@ -160,7 +152,7 @@ export const rowScreen = (store) => async ({ id }) => {
       facts.length > 0 ? make('section', {},
         make('dl', {}, facts.map(([name, value]) => make('div', {}, make('dt', {}, name), make('dd', {}, value))))) : null,
       note ? make('section', {}, make('p', { class: 'session-note' }, note)) : null,
-      deleteArea,
-      problem),
+      make('a', { class: 'button secondary', href: `#row/${encodeURIComponent(row.id)}/correct` }, 'Correct this row'),
+      deleting),
   };
 };

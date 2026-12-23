@@ -4,6 +4,8 @@ import {
   changeExercise, createExercise, deleteExercise, planStarterUpdate, restoreExercise,
 } from '../core/library.js';
 import { ACTIVE_ID, ACTIVE_STORE, ROUTE_STORE, SETTINGS_ID, START_SOUND } from '../core/data-format.js';
+import { correctSession } from '../core/results.js';
+import { correctRow } from '../core/rowing.js';
 import {
   correctRun, createImportedRun, createManualRun, findDuplicate, findSameByHand,
 } from '../core/runs.js';
@@ -72,7 +74,11 @@ export function createStore({
 
     readSessions: async () => (await database.readAll()).sessions,
 
+    correctSession: (id, review) => saveIn('sessions')(id, (session) => correctSession(session, review, now())),
+    deleteSession: async (id) => saveChange(await database.readAll(), {}, { remove: { sessions: [id] } }),
+
     readRows: async () => (await database.readAll()).rows,
+    correctRow: (id, review) => saveIn('rows')(id, (row) => correctRow(row, review, now())),
     deleteRow: async (id) => saveChange(await database.readAll(), {}, { remove: { rows: [id] } }),
 
     readRuns: async () => (await database.readAll()).runs,

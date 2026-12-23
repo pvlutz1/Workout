@@ -5,7 +5,7 @@ import { newWorkout } from '../docs/js/core/workout.js';
 import { createStore } from '../docs/js/data/store.js';
 import { parseGpx } from '../docs/js/core/gpx.js';
 import { measureRun, withSummary } from '../docs/js/core/run.js';
-import { gpx, memoryDatabase, steady } from './helpers.mjs';
+import { finishedRow, gpx, memoryDatabase, slotsWorkout, steady } from './helpers.mjs';
 
 const FIELDS = { name: 'Towel Row', level: 'beginner', equipment: ['bodyweight'], muscles: [], instructions: [], side: 'both' };
 const day = (number) => `2027-01-${String(number).padStart(2, '0')}T10:00:00.000Z`;
@@ -234,4 +234,22 @@ test('merging a backup brings runs back with their routes, counted once', async 
   assert.equal(await store.mergeWith(backup), 1);
   assert.deepEqual(await store.readRuns(), [run]);
   assert.deepEqual(await store.readRoute(run.id), route);
+});
+
+test('finished workouts and rows can be corrected and deleted, and the backup follows', async () => {
+  const session = slotsWorkout({ id: 's', startedAt: day(1), reps: [[10, 5]] });
+  const row = finishedRow('r', day(1), 120);
+  await database.save({ sessions: [session], rows: [row] });
+  now = day(2);
+  const results = structuredClone(session.results);
+  results[0].entries[0].reps = 12;
+  await store.correctSession('s', { results, effort: 7, note: 'Hard' });
+  await store.correctRow('r', { unit: 'm', distance: 505, durationSec: 118, strokeRate: 30, strokes: null, resistance: 4, note: '' });
+  const { stores } = readBackup(JSON.stringify(await store.makeBackup()));
+  assert.deepEqual([stores.sessions[0].results[0].entries[0].reps, stores.sessions[0].updatedAt], [12, day(2)]);
+  assert.deepEqual([stores.rows[0].distanceMeters, stores.rows[0].durationSec, stores.rows[0].resistance], [505, 118, 4]);
+  await store.deleteSession('s');
+  await store.deleteRow('r');
+  assert.deepEqual([await store.readSessions(), await store.readRows()], [[], []]);
+  assert.equal((await store.readSettings()).lastChangeAt, day(2));
 });

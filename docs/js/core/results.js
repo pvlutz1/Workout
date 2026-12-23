@@ -4,6 +4,7 @@
 //   open         { blockId, sets: [{ rounds, extraReps }], loads }
 //   timed        { blockId, intervals, reps, loads }  reps is null when not given
 //   for time     { blockId, finished, totalSec, roundSecs, loads }
+import { dayOf, mondayOf } from './days.js';
 import { formatClock } from './format.js';
 import { EVENT_TYPES, sessionState } from './session.js';
 import { areBlocks, describeLoad, isLoad, LIMITS, usesSlots } from './workout.js';
@@ -121,11 +122,26 @@ export function lastDone(sessions) {
 
 export const sortSessions = (sessions) => [...sessions].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 
-// Weeks run from Monday to Sunday, by the phone's own date.
-export function thisWeek(sessions, now) {
-  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-  const done = sessions.filter(({ startedAt }) => new Date(startedAt) >= monday);
+// now is { startedAt, timeZone }: the current time and the phone's time zone.
+export function thisWeek(entries, now) {
+  const monday = mondayOf(dayOf(now));
+  const done = entries.filter((entry) => mondayOf(dayOf(entry)) === monday);
   return { count: done.length, seconds: done.reduce((total, { durationSec }) => total + durationSec, 0) };
+}
+
+// Correcting a saved entry. The total time follows when the time of a block done
+// for time is corrected. The plan and the events stay as they were.
+export function correctSession(session, { results, effort, note }, now) {
+  const timed = (list) => list.reduce((total, { totalSec = 0 }) => total + totalSec, 0);
+  const change = timed(results) - timed(session.results);
+  return {
+    ...session,
+    results,
+    effort,
+    note: note.trim(),
+    durationSec: change === 0 ? session.durationSec : Math.max(0, Math.round((session.durationSec + change) * 10) / 10),
+    updatedAt: now,
+  };
 }
 
 // Checking what comes from a file

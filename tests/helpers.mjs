@@ -75,3 +75,41 @@ export function fastMileRun() {
   };
   return gpx(Array.from({ length: 293 }, (_, index) => point(index * 5, metersAt(index * 5))));
 }
+
+// Finished workouts, for the tests of the history and the charts.
+export const NO_WEIGHT = { kind: 'none' };
+export const bell = (value, count = 1) => ({ kind: 'kettlebell', count, value, unit: 'lb' });
+export const planItem = (exerciseName, changes = {}) => ({
+  exerciseId: `starter-${exerciseName}`, exerciseName, target: { kind: 'reps', reps: 10 }, load: NO_WEIGHT, side: 'both',
+  level: 'beginner', equipment: [], ...changes,
+});
+export function finishedWorkout({ id, startedAt, blocks, results, workoutId = 'w1', name = 'Test circuit', durationSec = 600, ...changes }) {
+  return {
+    id, workoutId, workoutName: name, startedAt, timeZone: 'UTC', durationSec, status: 'complete',
+    plan: { name, note: '', blocks }, events: [{ type: 'start', at: startedAt }], results, effort: null, note: '',
+    createdAt: startedAt, updatedAt: startedAt, ...changes,
+  };
+}
+// Slots of two movements. reps is a list for each set: [swings, pull-ups].
+export function slotsWorkout({ reps, load = bell(50), slotSec = 60, ...rest }) {
+  return finishedWorkout({
+    blocks: [{
+      id: 'b1', type: 'circuit', pace: 'slots', sets: reps.length, breakSec: 60, roundsPerSet: 1,
+      items: [planItem('Swing', { load, slotSec }), planItem('Pull-Up', { slotSec })],
+    }],
+    results: [{
+      blockId: 'b1',
+      entries: reps.flatMap((set, at) => set.map((count, itemIndex) =>
+        ({ itemIndex, set: at, round: 0, reps: count, load: itemIndex === 0 ? load : NO_WEIGHT }))),
+    }],
+    ...rest,
+  });
+}
+export const finishedRow = (id, startedAt, durationSec, changes = {}) => ({
+  id, startedAt, timeZone: 'UTC', pieceType: '500m', targetMeters: 500, targetSec: null, durationSec, pausedSec: 0,
+  distanceMeters: 500, strokes: null, strokeRate: null, resistance: null, note: '', createdAt: startedAt, updatedAt: startedAt, ...changes,
+});
+export const finishedRun = (id, startedAt, miles, runSec, changes = {}) => ({
+  id, startedAt, timeZone: 'UTC', source: 'manual', distanceMeters: miles * 1609.344, runSec, elapsedSec: null, gps: null, original: null,
+  bests: { mile: null, '5k': null, '10k': null }, droppedPoints: 0, note: '', createdAt: startedAt, updatedAt: startedAt, ...changes,
+});

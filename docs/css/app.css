@@ -26,7 +26,9 @@
   --break: #12507f;
   --break-button: #0c3c61;
   --on-break: #ffffff;
-  /* Running, in drawings. */
+  /* In drawings. Checked for color blindness next to each other. */
+  --workouts: #ffb020;
+  --rowing: #4c8dea;
   --running: #5cc8a0;
   --corner: 6px;
   /* The first of each is on every iPhone. The others are for computers. */
@@ -77,6 +79,7 @@ h2,
 .player-dose,
 .result-time,
 .best-value,
+.chart-value,
 .main-number dd,
 .length,
 #estimate {
@@ -322,11 +325,11 @@ section > :last-child {
   margin-top: 0.75rem;
 }
 
-:is(.button, .small-button, .chip, .step, .icon-button, .gear, .back, .link, .pick, .block-choice, .item-toggle, .rows a, .tabs a) {
+:is(.button, .small-button, .chip, .step, .icon-button, .gear, .back, .link, .pick, .block-choice, .item-toggle, .rows a, .tabs a, .views a) {
   transition: opacity 120ms;
 }
 
-:is(.button, .small-button, .chip, .step, .icon-button, .gear, .back, .link, .pick, .block-choice, .item-toggle, .rows a, .tabs a):active {
+:is(.button, .small-button, .chip, .step, .icon-button, .gear, .back, .link, .pick, .block-choice, .item-toggle, .rows a, .tabs a, .views a):active {
   opacity: 0.6;
 }
 
@@ -1378,6 +1381,263 @@ section > .field:first-child {
 .route-key {
   width: 1.25rem;
   height: 1.25rem;
+}
+
+/* A new version. Offered above the page, but never during a workout. */
+
+.update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top) + 0.75rem)
+    calc(env(safe-area-inset-right) + 1.25rem)
+    0
+    calc(env(safe-area-inset-left) + 1.25rem);
+  font-weight: 600;
+}
+
+.busy .update {
+  display: none;
+}
+
+body:not(.busy) .update:not([hidden]) ~ main {
+  padding-top: 1rem;
+}
+
+/* History */
+
+.history-head {
+  margin-bottom: 0.75rem;
+}
+
+/* One control: the view that is open is white, like any other choice. */
+.views {
+  display: flex;
+  margin-top: 0.75rem;
+  border-radius: var(--corner);
+  background: var(--fill);
+}
+
+.views a {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: var(--corner);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.views a[aria-current] {
+  background: var(--text);
+  color: var(--background);
+}
+
+section > .rows:only-child {
+  margin-top: 0;
+}
+
+section > .rows:only-child > li:first-child {
+  border-top: 0;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.kind::before,
+.swatch {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  background: var(--mark);
+}
+
+.kind.is-workout,
+.swatch.is-workout,
+.plot .is-workout {
+  --mark: var(--workouts);
+}
+
+.kind.is-row,
+.swatch.is-row,
+.plot .is-row {
+  --mark: var(--rowing);
+}
+
+.kind.is-run,
+.swatch.is-run,
+.plot .is-run {
+  --mark: var(--running);
+}
+
+/* Charts */
+
+/* Stays in reach below the notch while the charts scroll. */
+.range {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -1.25rem;
+  padding: calc(env(safe-area-inset-top) + 0.5rem) 1.25rem 0.5rem;
+  background: var(--background);
+}
+
+.range .chips {
+  margin: 0;
+}
+
+.range .chip {
+  flex: 1;
+}
+
+.range legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.chart-card {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 4.5rem);
+}
+
+.chart-card h3 {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.chart {
+  margin-top: 0.5rem;
+}
+
+.chart p {
+  margin: 0;
+}
+
+.chart-value {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+/* Room for two lines, so the chart doesn't jump when another week is chosen. */
+.legend ~ .plot {
+  margin-top: 0.25rem;
+}
+
+.chart:has(.legend) .chart-when {
+  min-height: 2.9em;
+}
+
+.chart-note {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.plot {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.plot text {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plot:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart-cursor {
+  stroke: var(--edge);
+  stroke-width: 1;
+}
+
+.mark {
+  fill: var(--mark);
+}
+
+.dot {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.dot.chosen {
+  stroke: var(--text);
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.numbers table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers :is(th, td) {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: right;
+}
+
+.numbers :is(th:first-child) {
+  color: var(--muted);
+  text-align: left;
+}
+
+.numbers thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

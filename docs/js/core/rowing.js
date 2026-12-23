@@ -104,6 +104,32 @@ export function toMeters(distance, unit, { targetMeters }) {
 export const isGoodDistance = (distance, unit) =>
   distance > 0 && toTenth(distance * METERS_IN[unit]) > 0 && distance * METERS_IN[unit] <= ROW_LIMITS.distanceMeters.max;
 
+// A saved row as it was typed. The distance is in `unit`, with its decimals.
+export const reviewOfRow = ({ distanceMeters, strokeRate, strokes, resistance, note }, unit) => ({
+  unit,
+  distance: distanceMeters === null ? null : readingOf(distanceMeters, unit),
+  strokeRate,
+  strokes,
+  resistance,
+  note,
+});
+const readingOf = (meters, unit) => (unit === 'm' ? meters : Number((meters / METERS_IN[unit]).toFixed(2)));
+
+// A distance that wasn't touched keeps all its decimals.
+export function correctRow(row, { unit, distance, strokeRate, strokes, resistance, note, durationSec }, now) {
+  const isSame = distance !== null && row.distanceMeters !== null && distance === readingOf(row.distanceMeters, unit);
+  return {
+    ...row,
+    durationSec,
+    distanceMeters: isSame ? row.distanceMeters : distance === null ? null : toMeters(distance, unit, row),
+    strokes,
+    strokeRate,
+    resistance,
+    note: note.trim(),
+    updatedAt: now,
+  };
+}
+
 // Pauses inside the row, not those before it began or after its last stroke.
 function pausedMs(steps, events) {
   return events.reduce((total, { type, at }, index) => {
