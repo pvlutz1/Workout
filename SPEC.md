@@ -144,12 +144,14 @@ Export backup, import backup, last backup date, sound mode and volume, sound tes
 
 Chosen by the owner on 23 December 2026: free, by copy and paste, with no account, key or request from the site. It is built after the workout builder. The details below are **[my call]**.
 
-- **Copy request for Claude** copies a text with the owner's equipment, the exercises in the library with their levels, and the form the answer must have. The screen says what is copied.
+- **Ask Claude for a workout**, on the Workouts tab, opens a screen with three steps: copy, ask, paste.
+- **Copy request** copies a text with the owner's equipment, usual kind of workout, the exercises in the library with their levels, and the form the answer must have. The screen says what is copied and can show the whole text.
 - The owner pastes it into the Claude app, adds what they want, such as "25 minutes, mostly pulling", and copies the answer.
-- **Paste workout** reads the answer, also when other words surround the workout. It opens in the builder, unsaved, to check, edit and save.
+- **Paste workout** reads the answer, also when other words surround the workout. It opens in the builder, unsaved, to check, edit and save. If another new workout isn't saved yet, the site asks before replacing it.
+- If the iPhone refuses the paste, the owner can paste into the box by hand and tap **Use this text**.
 - The answer uses the block format in section 10, with exercise names in place of ids. It gets the same checks as a backup, and its text is shown as text.
-- An exercise that isn't in the library is named, and the owner picks another or adds it.
-- If the answer can't be read, the site says so, changes nothing and keeps the pasted text.
+- An exercise that isn't in the library is named, and the owner picks another, with similar names first, or adds it.
+- If the answer can't be read, the site says so, changes nothing and keeps the pasted text while the site is open. If only one part is wrong, it names the block and movement.
 
 ### 3.10 Look
 
@@ -366,6 +368,8 @@ Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`.
 | No record yet | A dash, and what would set it: "Row 2,000 m to set this." |
 | Empty block | Start is disabled, with "Add at least one movement". It can still be saved |
 | Copied answer can't be read | "There is no workout in this text. Copy Claude's whole answer and paste it again." |
+| Copied answer has a wrong part | "The site can't use one part of this workout: block 2, Pull-Up. Tell Claude about it, then copy the new answer and paste it here." |
+| The request is pasted back | "This is the request, not Claude's answer. Copy the answer in the Claude app and paste it here." |
 | Not a GPX file | "*name* isn't a GPX file. Export the run as GPX and try again." |
 | Damaged GPX | "*name* is damaged and can't be read. Export it again." |
 | GPX with no times | "*name* has a route but no times, so it may be a planned route, not a run." |

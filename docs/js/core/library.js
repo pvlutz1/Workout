@@ -21,13 +21,13 @@ const STARTER_FIELDS = ['starterId', 'name', 'level', 'equipment', 'muscles', 'i
 export const labelOf = (options, value) => options.find((option) => option.value === value)?.label ?? value;
 
 // "Pull-Up", "pull up" and "farmer’s" match however they are typed.
-const simplify = (text) => text
+export const simplify = (text) => text
   .toLowerCase()
   .normalize('NFD')
   .replace(/[\u0300-\u036f'’]/g, '')
   .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim();
-const squeeze = (text) => simplify(text).replaceAll(' ', '');
+export const squeeze = (text) => simplify(text).replaceAll(' ', '');
 
 function matchesSearch(name, search) {
   const simple = simplify(name);

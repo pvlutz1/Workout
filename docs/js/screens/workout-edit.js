@@ -7,6 +7,9 @@ import { backButton, title } from './parts.js';
 // back, and must not lose what was chosen.
 export const picking = { address: null, ids: [], returned: false };
 
+// Set by the screen that opens a workout from Claude, for the next builder.
+export const arrival = { fromClaude: false };
+
 // The workout in the address, with any changes that weren't saved. Null when
 // there is no such workout.
 export async function openWorkout(store, drafts, id) {
