@@ -15,16 +15,16 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
-async function findFile(url) {
+async function findFile(root, url) {
   const { pathname } = new URL(url, 'http://localhost');
-  const path = resolve(join(ROOT, decodeURIComponent(pathname)));
-  if (path !== ROOT && !path.startsWith(ROOT + sep)) return null;
+  const path = resolve(join(root, decodeURIComponent(pathname)));
+  if (path !== root && !path.startsWith(root + sep)) return null;
   const file = pathname.endsWith('/') ? join(path, 'index.html') : path;
   return (await stat(file)).isFile() ? file : null;
 }
 
-export const server = createServer(async (request, response) => {
-  const file = await findFile(request.url).catch(() => null);
+export const createSiteServer = (root = ROOT) => createServer(async (request, response) => {
+  const file = await findFile(root, request.url).catch(() => null);
   if (!file) {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     response.end('Not found');
@@ -36,6 +36,8 @@ export const server = createServer(async (request, response) => {
   });
   createReadStream(file).pipe(response);
 });
+
+export const server = createSiteServer();
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 8080);

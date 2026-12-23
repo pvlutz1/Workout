@@ -26,8 +26,9 @@ export const todayScreen = (store, drafts, live) => async () => {
   // Last used first, then the ones never used, newest first.
   const toStart = workouts.filter(isReady)
     .sort((a, b) => (done.get(b.id) ?? '').localeCompare(done.get(a.id) ?? '')).slice(0, SHOWN);
-  const week = thisWeek(sessions, new Date());
-  const rowWeek = thisWeek(await store.readRows(), new Date());
+  const now = { startedAt: new Date().toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  const week = thisWeek(sessions, now);
+  const rowWeek = thisWeek(await store.readRows(), now);
   const runs = await store.readRuns();
   const runWeek = thisWeekOf(runs);
   const unfinished = make('div');
@@ -76,7 +77,7 @@ export const todayScreen = (store, drafts, live) => async () => {
           ? 'None yet this week.'
           : `This week: ${week.count} workout${week.count === 1 ? '' : 's'}, ${Math.round(week.seconds / 60)} min.`),
         sessionRows(sessions.slice(0, SHOWN)),
-        sessions.length > SHOWN ? make('a', { class: 'button secondary', href: '#history' }, 'See all') : null) : null,
+        sessions.length > SHOWN ? make('a', { class: 'button secondary', href: '#history?type=workout' }, 'See all') : null) : null,
       make('section', {},
         make('h2', {}, 'Rowing'),
         make('p', {}, rowWeek.count === 0

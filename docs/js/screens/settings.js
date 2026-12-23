@@ -3,6 +3,7 @@ import { findExercises } from '../core/library.js';
 import { UNIT_CHOICES } from '../core/rowing.js';
 import { sortWorkouts } from '../core/workout.js';
 import { button, make } from '../dom.js';
+import { checkForUpdate, isReadyOffline } from '../offline.js';
 import { createSound } from '../sound.js';
 import { VERSION } from '../version.js';
 import { choiceField } from './fields.js';
@@ -195,6 +196,31 @@ function rowingSection(store, live, { rowUnit }) {
     make('p', { class: 'muted' }, 'Rows you already saved keep their distance.'));
 }
 
+const UPDATE_WORDS = {
+  current: 'You have the newest version.',
+  ready: 'An update is ready. Tap Update now at the top of the screen.',
+  failed: "The update couldn't be downloaded. Check your connection and try again in a few minutes.",
+  unavailable: "This browser can't keep the site for offline use.",
+};
+
+async function versionSection() {
+  const message = make('p', { role: 'status' });
+  const check = button('Check for an update', async () => {
+    check.disabled = true;
+    message.textContent = 'Checking…';
+    message.textContent = UPDATE_WORDS[await checkForUpdate()];
+    check.disabled = false;
+  }, 'button secondary');
+  return make('section', {},
+    make('h2', {}, 'This version'),
+    make('p', {}, `Version ${VERSION}`),
+    make('p', { class: 'muted' }, await isReadyOffline()
+      ? 'It is stored on this device and works without a connection.'
+      : "It isn't stored on this device yet. Keep the site open for a moment while you are online."),
+    check,
+    message);
+}
+
 async function storageNote() {
   const isKept = await navigator.storage?.persisted?.().catch(() => false);
   return isKept
@@ -246,6 +272,6 @@ export const settingsScreen = (store, live) => async () => {
         make('h2', {}, 'Tests'),
         make('p', {}, 'Check the screen, the beeps and reading a run file. These save nothing.'),
         make('a', { class: 'button secondary', href: '#settings/tests' }, 'Open the tests')),
-      make('p', { class: 'muted' }, `Version ${VERSION}`)),
+      await versionSection()),
   };
 };

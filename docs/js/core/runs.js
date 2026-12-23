@@ -1,4 +1,5 @@
 // Saved runs: records, duplicates, corrections and weekly miles (SPEC.md section 8).
+import { dayOf, mondayOf } from './days.js';
 import { METERS_PER_MILE } from './format.js';
 import { fastestSecs, makeRoute } from './route.js';
 import { MAX_SPEED } from './run.js';
@@ -72,28 +73,7 @@ export function milesToMeters(miles) {
   return record?.meters ?? miles * METERS_PER_MILE;
 }
 
-// Days and weeks
-
-// The date where the run was, such as '2026-12-20'.
-export function dayOf({ startedAt, timeZone }) {
-  const write = (options) => {
-    const parts = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', ...options })
-      .formatToParts(new Date(startedAt));
-    const [year, month, day] = ['year', 'month', 'day'].map((type) => parts.find((part) => part.type === type).value);
-    return `${year}-${month}-${day}`;
-  };
-  try {
-    return write({ timeZone });
-  } catch {
-    return write({}); // a time zone this browser doesn't know
-  }
-}
-
-export function mondayOf(day) {
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-  return date.toISOString().slice(0, 10);
-}
+// Weeks
 
 export const sortRuns = (runs) => [...runs].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 

@@ -2,7 +2,7 @@
 
 A personal, offline-capable workout website for one iPhone user. Static files, no server. Read `SPEC.md` before changing behavior: it holds the screens, data model, rules and milestone checks.
 
-**Status:** milestones 1 (blank site online), 2 (run file, screen and sound tests), 3 (exercise library and backup), 4 (workout builder) and 4b (ask Claude for a workout) and 5 (player and logging) passed, and so did the look (`SPEC.md` 3.10). Milestone 6 (rowing) is live and looked good to the owner; only the unit on the rower's monitor is still to be confirmed. Milestone 7 (runs) is built and waits for its iPhone check. Next is 8 (history, charts and offline use). Update this line as milestones pass.
+**Status:** milestones 1 to 7 passed, and so did 4b (ask Claude for a workout) and the look (`SPEC.md` 3.10). Still open from 6: the unit on the rower's monitor. Milestone 8 (history, charts and offline use), the last one, is built and waits for its iPhone check. Update this line as milestones pass.
 
 ## Commands
 
@@ -13,6 +13,7 @@ Needs Node 22 or later. There is nothing to install.
 - The `browser` test files in `tests/` run the site in a real browser when Playwright is available, and are skipped otherwise.
 - Test one file: `node --test tests/NAME.test.mjs`
 - Rebuild the starting library: `node tools/build-library.mjs` after editing `tools/library-list.mjs`. Raise `LIBRARY_DATE` in that file too, or phones that already have the library won't get the change
+- Rebuild the list of files for offline use: `node tools/build-offline.mjs` after any change in `docs/`. When checking on a computer, tap **Update now** to see the change
 - Deploy: merge to `main`. GitHub Pages publishes `docs/` within a few minutes.
 
 ## Working with the owner
@@ -35,5 +36,5 @@ Needs Node 22 or later. There is nothing to install.
 - **Look:** follow `SPEC.md` section 3.10. Take colors, lettering and corners from the variables in `docs/css/app.css`, and icons from `docs/js/icons.js`. Use the `ui-ux-pro-max` skill for new screens when it is available.
 - **Text from files or typing** goes on screen with `textContent`, never as HTML.
 - **Version:** raise `docs/js/version.js` with every release, so the owner can see which one the phone has.
-- **From milestone 8:** raise the version in `docs/sw.js` with every release, or phones keep the old site.
+- **After any change in `docs/`:** run `node tools/build-offline.mjs`, as the last step before committing. It writes the checksums into `docs/sw.js`. Phones refuse a release whose checksums are wrong and stay on the old version, and a test checks this. Don't change that list by hand, and run it again after merging `main` into a branch.
 - Desktop tests can't prove wake lock, sound, the file picker or Home Screen behavior. Say so, and ask for an iPhone check.

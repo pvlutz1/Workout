@@ -250,11 +250,13 @@ test('describes sets in few words', () => {
 });
 
 test('knows when each workout was last done, and counts weeks from Monday', () => {
-  const session = (workoutId, date, durationSec = 60) => ({ workoutId, startedAt: date.toISOString(), durationSec });
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  const session = (workoutId, date, durationSec = 60) => ({ workoutId, startedAt: date.toISOString(), timeZone, durationSec });
+  const at = (...parts) => ({ startedAt: new Date(...parts).toISOString(), timeZone });
   const monday = new Date(2027, 0, 4, 0, 30);
   const sunday = new Date(2027, 0, 3, 23, 30);
   const list = [session('a', monday), session('a', sunday), session(null, sunday)];
   assert.deepEqual([...lastDone(list)], [['a', monday.toISOString()]]);
-  assert.deepEqual(thisWeek(list, new Date(2027, 0, 10, 23, 0)), { count: 1, seconds: 60 });
-  assert.equal(thisWeek(list, new Date(2027, 0, 11, 1, 0)).count, 0);
+  assert.deepEqual(thisWeek(list, at(2027, 0, 10, 23, 0)), { count: 1, seconds: 60 });
+  assert.equal(thisWeek(list, at(2027, 0, 11, 1, 0)).count, 0);
 });

@@ -9,12 +9,15 @@ export function goBack(fallback) {
   else location.replace(`#${fallback}`);
 }
 
+// Keeps the choices made on a screen in its address, so that Back finds them.
+export const noteInAddress = (route) => history.replaceState(null, '', `#${route}`);
+
 // Goes on to a screen so that Back skips the one being left.
 export const goInstead = (route) => location.replace(`#${route}`);
 
 // routes is a list of [pattern, screen]. Each screen is a function that gets
 // the parts of the address and returns { content, onLeave, keepScroll, tabs }.
-export function startRouter({ routes, page, tabBar, onError }) {
+export function startRouter({ routes, page, tabBar, onError, onShow = () => {} }) {
   const scrolls = new Map();
   let leave = () => {};
   let latest = 0;
@@ -40,6 +43,7 @@ export function startRouter({ routes, page, tabBar, onError }) {
     const { content, onLeave = () => {}, keepScroll = false, tabs = true } = shown;
     page.replaceChildren(content);
     tabBar.hidden = !tabs;
+    onShow({ tabs });
     for (const link of tabBar.querySelectorAll('a')) {
       if (path.split('/')[0] === link.hash.slice(1)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');

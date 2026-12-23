@@ -4,8 +4,9 @@ import { formatPace } from '../docs/js/core/format.js';
 import { parseGpx, readSummary } from '../docs/js/core/gpx.js';
 import { drawRoute, fastestSecs, makeRoute } from '../docs/js/core/route.js';
 import { measureRun, withSummary } from '../docs/js/core/run.js';
+import { dayOf, mondayOf } from '../docs/js/core/days.js';
 import {
-  bestRun, correctRun, createImportedRun, createManualRun, dayOf, findDuplicate, findSameByHand, milesToMeters, mondayOf,
+  bestRun, correctRun, createImportedRun, createManualRun, findDuplicate, findSameByHand, milesToMeters,
   runProblem, weeksOf, weekWith,
 } from '../docs/js/core/runs.js';
 import { fastMileRun, gpx, point, steady } from './helpers.mjs';

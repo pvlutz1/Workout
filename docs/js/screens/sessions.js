@@ -1,11 +1,13 @@
-// Finished workouts: the list and one entry. Everything shown comes from the
+// Finished workouts: lines for a list, and one entry. Everything shown comes from the
 // entry's own copy, never from the library.
 import { formatClock } from '../core/format.js';
 import { labelOf } from '../core/library.js';
-import { describeEntries, describeOutcome, hasEntries, sessionName, sortSessions } from '../core/results.js';
+import { compareWithLast, outcomeText } from '../core/progress.js';
+import { describeEntries, describeOutcome, hasEntries, sessionName } from '../core/results.js';
 import { BLOCK_TYPES, describeBlock, describeDose, describeLoad } from '../core/workout.js';
 import { make } from '../dom.js';
-import { backButton, title } from './parts.js';
+import { goBack } from '../router.js';
+import { backButton, deletePart, title } from './parts.js';
 
 // The year is left out when it is this year.
 export const showDay = (iso, timeZone, changes = {}) => {
@@ -17,6 +19,8 @@ export const showDay = (iso, timeZone, changes = {}) => {
     return new Date(iso).toLocaleDateString('en-US', options); // a time zone this browser doesn't know
   }
 };
+// The Monday of a week, such as 2026-12-21.
+export const showWeek = (monday) => showDay(`${monday}T12:00:00Z`, 'UTC', { weekday: undefined });
 export const showDate = (iso, timeZone) => showDay(iso, timeZone, { weekday: 'long', month: 'long', year: 'numeric' });
 export const showTime = (iso, timeZone) => {
   const options = { dateStyle: 'full', timeStyle: 'short' };
@@ -27,23 +31,29 @@ export const showTime = (iso, timeZone) => {
   }
 };
 
+export const sessionDetail = (session) => [
+  showDay(session.startedAt, session.timeZone), formatClock(Math.floor(session.durationSec)), session.status === 'partial' ? 'ended early' : '',
+].filter(Boolean).join(' · ');
+
 export const sessionRows = (sessions) => make('ul', { class: 'rows' }, sessions.map((session) => make('li', {},
   make('a', { href: `#history/${encodeURIComponent(session.id)}` },
     make('span', { class: 'row-name' }, sessionName(session)),
-    make('span', { class: 'row-detail' }, [
-      showDay(session.startedAt, session.timeZone), formatClock(Math.floor(session.durationSec)), session.status === 'partial' ? 'ended early' : '',
-    ].filter(Boolean).join(' · '))))));
+    make('span', { class: 'row-detail' }, sessionDetail(session))))));
 
-export const sessionsScreen = (store) => async () => {
-  const sessions = sortSessions(await store.readSessions());
-  return {
-    keepScroll: true,
-    content: make('div', {},
-      backButton('Today', 'today'),
-      title('Finished workouts'),
-      sessions.length > 0 ? sessionRows(sessions) : make('p', { class: 'empty' }, 'Finish a workout and it will show up here.')),
-  };
-};
+function comparison(session, sessions) {
+  const compared = compareWithLast(session, sessions);
+  if (!compared) return null;
+  const { last, isSame, outcome, lastOutcome, isBest } = compared;
+  const day = showDay(last.startedAt, last.timeZone);
+  return make('section', {},
+    make('h2', {}, 'Compared with last time'),
+    ...(isSame
+      ? [make('dl', {},
+        make('div', {}, make('dt', {}, day), make('dd', {}, outcomeText(lastOutcome))),
+        make('div', {}, make('dt', {}, 'This time'), make('dd', {}, outcomeText(outcome)))),
+      isBest ? make('p', { class: 'note' }, 'Your best result up to that day.') : null]
+      : [make('p', {}, `Its timing or movements have changed since ${day}, so the two aren't compared.`)]));
+}
 
 function blockCard(block, result) {
   const itemText = (item, index) => {
@@ -65,17 +75,26 @@ function blockCard(block, result) {
 }
 
 export const sessionScreen = (store) => async ({ id }) => {
-  const session = (await store.readSessions()).find((candidate) => candidate.id === decodeURIComponent(id));
+  const sessions = await store.readSessions();
+  const session = sessions.find((candidate) => candidate.id === decodeURIComponent(id));
   if (!session) {
     return {
-      content: make('div', {}, backButton('Back', 'today'), title('Not saved here'),
+      content: make('div', {}, backButton('Back', 'history'), title('Not saved here'),
         make('p', {}, "This workout isn't in the history on this device.")),
     };
   }
-  const { startedAt, timeZone, durationSec, status, plan, results, effort, note } = session;
+  const { workoutId, startedAt, timeZone, durationSec, status, plan, results, effort, note } = session;
+  const deleting = deletePart(store, {
+    noun: 'workout',
+    question: 'Delete this finished workout? Your records and charts are worked out without it. The saved workout itself stays.',
+    remove: async () => {
+      await store.deleteSession(session.id);
+      goBack('history');
+    },
+  });
   return {
     content: make('div', {},
-      backButton('Back', 'today'),
+      backButton('Back', 'history'),
       title(sessionName(session)),
       make('p', { class: 'muted' }, showTime(startedAt, timeZone)),
       make('p', { class: 'result-time' }, formatClock(Math.floor(durationSec))),
@@ -83,6 +102,12 @@ export const sessionScreen = (store) => async ({ id }) => {
       plan.blocks.map((block, index) => blockCard(block, results[index])),
       effort !== null || note ? make('section', {},
         effort !== null ? make('p', {}, `Effort: ${effort} of 10`) : null,
-        note ? make('p', { class: 'session-note' }, note) : null) : null),
+        note ? make('p', { class: 'session-note' }, note) : null) : null,
+      comparison(session, sessions),
+      workoutId === null ? null : make('a', {
+        class: 'button secondary', href: `#history/charts?show=workout&workout=${encodeURIComponent(workoutId)}`,
+      }, 'See its chart'),
+      make('a', { class: 'button secondary', href: `#history/${encodeURIComponent(session.id)}/correct` }, 'Correct this workout'),
+      deleting),
   };
 };
