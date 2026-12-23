@@ -2,7 +2,7 @@
 
 A personal, offline-capable workout website for one iPhone user. Static files, no server. Read `SPEC.md` before changing behavior: it holds the screens, data model, rules and milestone checks.
 
-**Status:** milestone 1 (blank site online) is built and waiting for its iPhone check. Update this line as milestones pass.
+**Status:** milestone 1 (blank site online) is live and on the Home Screen. Its last check, an update reaching the icon within 15 minutes, is under way. Update this line as milestones pass.
 
 ## Commands
 
