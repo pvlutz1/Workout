@@ -40,6 +40,17 @@ const UPGRADES = [
     database.createObjectStore('runs', { keyPath: 'id' });
     database.createObjectStore('routes', { keyPath: 'id' });
   },
+  // 'always' was the start setting before it turned out to stop music. Reads
+  // before the steps above have written, so it adds what they add.
+  (database, transaction) => {
+    const settings = transaction.objectStore('settings');
+    const reading = settings.get(SETTINGS_ID);
+    reading.onsuccess = () => {
+      if (!reading.result) return;
+      const { sound, ...others } = reading.result;
+      settings.put({ rowUnit: null, ...others, sound: { ...START_SOUND, ...sound, mode: START_SOUND.mode } });
+    };
+  },
 ];
 export const DATABASE_VERSION = UPGRADES.length;
 

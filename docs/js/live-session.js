@@ -124,6 +124,7 @@ export function createLiveSession({
     tick() {
       const current = state();
       if (!current.paused && !(current.isOver && !current.isComplete)) {
+        if (page.visibilityState !== 'hidden') sound.check();
         const next = nextSounds(steps, current, planned);
         planned = next.planned;
         for (const { kind, delaySec } of next.cues) sound.play(kind, delaySec);

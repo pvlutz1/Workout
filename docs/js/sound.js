@@ -8,28 +8,26 @@ const TONES = {
 const LOUDNESS = { low: 0.2, medium: 0.45, high: 0.8 };
 
 const RESUME_WAIT_MS = 1000;
+const CHECK_EVERY_MS = 1000;
 
 export function createSound({
   AudioContext = globalThis.AudioContext,
   audioSession = globalThis.navigator?.audioSession,
   onChange = () => {},
   resumeWaitMs = RESUME_WAIT_MS,
+  now = Date.now,
 } = {}) {
   let context = null;
   let currentMode = null;
   let loudness = LOUDNESS.high;
+  let last = null; // the latest check: when, and where the sound clock was
+  let isStuck = false; // says it runs, but its clock stands still
   const playing = new Set();
 
-  // Safari stops other apps' music when the sound switches on under 'playback'.
-  // So the sound always switches on as 'ambient', which mixes with music, and
-  // takes its real type once it runs. Only 'playback' ignores silent mode.
-  function setType() {
-    if (audioSession) audioSession.type = context?.state === 'running' ? currentMode : 'ambient';
-  }
+  const isReady = () => context?.state === 'running' && !isStuck;
 
   // After another app takes over the sound, resume() may never answer.
   async function resume() {
-    setType();
     try {
       await Promise.race([
         context.resume(),
@@ -38,20 +36,23 @@ export function createSound({
     } catch {
       // isReady() tells the screen.
     }
-    setType();
   }
 
   return {
     // Must be called from a tap, or the iPhone keeps the sound off.
+    // 'ambient' plays along with music, but silent mode mutes it.
+    // 'playback' ignores silent mode, but stops the music.
     async unlock(mode) {
-      if (context && (mode !== currentMode || context.state !== 'running')) {
+      if (audioSession) audioSession.type = mode;
+      if (context && (mode !== currentMode || !isReady())) {
         context.close().catch(() => {});
         context = null;
         playing.clear();
       }
       currentMode = mode;
       if (!context) {
-        setType();
+        last = null;
+        isStuck = false;
         try {
           context = new AudioContext();
         } catch {
@@ -59,9 +60,7 @@ export function createSound({
         }
         const made = context;
         made.addEventListener('statechange', () => {
-          if (made !== context) return; // closed and replaced
-          setType();
-          onChange();
+          if (made === context) onChange(); // else it was closed and replaced
         });
       }
       await resume();
@@ -69,7 +68,22 @@ export function createSound({
 
     // iOS interrupts sound when the phone locks or takes a call.
     async wake() {
+      last = null;
       if (context && context.state !== 'running') await resume();
+    },
+
+    // Called often while the timer runs. After a visit to another app the sound
+    // can stay off, or stand still, so this keeps trying to start it again. Not
+    // under 'playback', where each try would stop the music.
+    async check() {
+      if (!context || currentMode !== 'ambient') return;
+      const at = now();
+      if (last && at - last.at < CHECK_EVERY_MS) return;
+      const { state, currentTime } = context;
+      isStuck = state === 'running' && last?.state === 'running' && currentTime === last.currentTime;
+      last = { at, state, currentTime };
+      if (isStuck) context.suspend().catch(() => {});
+      if (!isReady()) await resume();
     },
 
     // What the browser reports, for finding out why nothing is heard.
@@ -80,7 +94,7 @@ export function createSound({
 
     setVolume(volume) { loudness = LOUDNESS[volume]; },
 
-    isReady: () => context?.state === 'running',
+    isReady,
 
     // Stops everything playing or waiting to play.
     silence() {

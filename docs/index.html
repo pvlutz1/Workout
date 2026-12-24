@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#e1ebfb">
@@ -29,16 +29,10 @@
     <h1 tabindex="-1">Tests</h1>
     <p>These check the phone. They save nothing.</p>
 
-    <section aria-labelledby="ways-heading">
-      <h2 id="ways-heading">Beeps over music</h2>
-      <p>Three ways to beep, 1 minute each, with a beep or a word every 5 seconds. For each one:</p>
-      <ol>
-        <li>Turn silent mode on and play music in Spotify, then come back here.</li>
-        <li>Tap Start and stay here for 15 seconds.</li>
-        <li>Switch to Spotify and wait 15 seconds. Then change the song and wait 15 more.</li>
-        <li>Come back here and wait for the end.</li>
-      </ol>
-      <div id="sound-ways"></div>
+    <section aria-labelledby="voice-heading">
+      <h2 id="voice-heading">Voice over music</h2>
+      <p>Turn silent mode on and play music, then start this. It speaks every 5 seconds for 30 seconds. Can you hear the voice, and does the music keep playing?</p>
+      <div id="voice-test"></div>
     </section>
 
     <section aria-labelledby="run-heading">
@@ -77,8 +71,8 @@
 
       <fieldset>
         <legend>Sound for this test only. The timer's own sound is in Settings.</legend>
-        <label><input type="radio" name="sound" value="playback" autocomplete="off" checked> Always beep, even in silent mode</label>
-        <label><input type="radio" name="sound" value="ambient" autocomplete="off"> No beeps in silent mode</label>
+        <label><input type="radio" name="sound" value="ambient" autocomplete="off" checked> Beep along with music, not in silent mode</label>
+        <label><input type="radio" name="sound" value="playback" autocomplete="off"> Beep even in silent mode, which stops music</label>
       </fieldset>
       <button id="beep-button" class="button secondary" type="button">Play test beeps</button>
       <p id="sound-status" role="status"></p>

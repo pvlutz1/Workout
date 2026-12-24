@@ -122,12 +122,13 @@ function backupSection(store, settings, refresh) {
     panel);
 }
 
-// The quiet choice has been picked by accident before, so it asks first, says
-// what will be missing, and stays marked for as long as it is on.
+// Beeping in silent mode stops music on the iPhone, so that choice asks first,
+// says so, and stays marked for as long as it is on.
 function soundSection(store, live, settings) {
   let { sound } = settings;
   const tester = createSound();
   const area = make('div');
+  const report = make('p', { class: 'muted', role: 'status' });
   const problem = make('div');
   const AUDIO_TYPES = { always: 'playback', unlessSilent: 'ambient' };
 
@@ -144,30 +145,33 @@ function soundSection(store, live, settings) {
     tester.silence();
     [0, 1, 2].forEach((second) => tester.play('count', second));
     tester.play('change', 3);
+    report.textContent = tester.report();
   }
 
-  function askForQuiet() {
-    area.replaceChildren(make('div', { class: 'problem', role: 'group', 'aria-label': 'No beeps in silent mode' },
-      make('p', {}, "With the iPhone in silent mode you won't hear when to work or rest. Is that what you want?"),
-      button('Keep beeping', show),
-      button('No beeps in silent mode', () => save({ mode: 'unlessSilent' }), 'button secondary')));
+  function askForAlways() {
+    area.replaceChildren(make('div', { class: 'problem', role: 'group', 'aria-label': 'Beep in silent mode' },
+      make('p', {}, 'The iPhone turns off Spotify and other music when the timer beeps in silent mode. Is that what you want?'),
+      button('Keep my music playing', show),
+      button('Beep in silent mode', () => save({ mode: 'always' }), 'button secondary')));
   }
 
   function show() {
     const isAlways = sound.mode === 'always';
+    report.textContent = '';
     area.replaceChildren(
-      make('p', { class: isAlways ? '' : 'note' }, isAlways
-        ? 'The timer always beeps, even when the iPhone is in silent mode.'
-        : 'The timer does not beep when the iPhone is in silent mode.'),
+      make('p', { class: isAlways ? 'note' : '' }, isAlways
+        ? 'The timer beeps even in silent mode, and turns off your music.'
+        : 'The timer beeps along with your music. Keep the iPhone out of silent mode to hear it.'),
       isAlways
-        ? button('Change to no beeps in silent mode', askForQuiet, 'link quiet')
-        : button('Always beep', () => save({ mode: 'always' })),
+        ? button('Beep along with music', () => save({ mode: 'unlessSilent' }))
+        : button('Change to beeps in silent mode', askForAlways, 'link quiet'),
       choiceField({
         label: 'Beep volume', key: 'volume', value: sound.volume,
         options: [{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }],
         onchange: (volume) => save({ volume }),
       }),
-      button('Play test beeps', play, 'button secondary'));
+      button('Play test beeps', play, 'button secondary'),
+      report);
   }
   show();
   return {
