@@ -4,7 +4,7 @@
 
 // Written by tools/build-offline.mjs. Don't change these by hand.
 // <files>
-const BUILD = '1.0.0-4a5ea3f7';
+const BUILD = '1.0.1-1a7483f9';
 const FILES = {
   'app.webmanifest': 'sha256-29v8pVmw1OJdfKX75twuQ8s7iHM5c2S3u0VoZdimBOo=',
   'css/app.css': 'sha256-RNJPiN0Hlt7kD4hD4pzmqLk5svmk82VQLq3K+Tz9yIc=',
@@ -76,8 +76,8 @@ const FILES = {
   'js/screens/workout-edit.js': 'sha256-vtE98EzwdVcXkbiKEFeQjLBuS9b+p04t0d3JOd9v70c=',
   'js/screens/workout-item.js': 'sha256-Yp5rn99FVBYLnj7A368GJ1kJWV2Z4kOun6ZJ5Bd4eQg=',
   'js/screens/workouts.js': 'sha256-fCE/MiPtoQuLK0iLlOl4RxRuOJq2QrXsubnSf5g5xEs=',
-  'js/sound.js': 'sha256-WGYwij/ozN6j933t2JrY7u8mGw4czOxrn5Y1rUhHmEY=',
-  'js/version.js': 'sha256-+ESKJGvG72cX1xTgVyfDUZeEWhhpySw5jflyJzoG86E=',
+  'js/sound.js': 'sha256-oXi7HzbCdqwQzzhsqxOutMktgdWI16RYQ8ubvk2ZwrM=',
+  'js/version.js': 'sha256-Ul7Y2sJJDKd91ahJbK9xH6k52xaMPLA5Mtbo0bPdAt4=',
   'js/wake-lock.js': 'sha256-EBkpKQgCps3kROmj1ST23n6r/jCtugF1tH7HThVR5h4=',
 };
 // </files>

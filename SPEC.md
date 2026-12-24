@@ -254,7 +254,8 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 
 - **Always beep, even in silent mode** (default) uses the browser's `playback` audio type.
 - **No beeps in silent mode** is in Settings, away from the player, and asks before it changes. While it is on, Settings and the opening countdown say so, because it was picked by accident twice during the tests. It uses the `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
-- **Tested in milestone 2** on the owner's iPhone, with music playing through its speaker and silent mode on. The first setting was heard and the music kept playing. The second was silent. Browsers are allowed to pause music for `playback`, so check this again if music starts stopping.
+- **Tested in milestone 2** on the owner's iPhone, with music playing through its speaker and silent mode on. The first setting was heard and the music kept playing. The second was silent. The first setting's music result was only reported for version 0.2.0. See the next point.
+- **Music must keep playing.** From 0.2.2 to 1.0.0 the sound was switched on as `playback`, and the owner reported that music couldn't be listened to after starting a workout. Safari's code stops other apps' music when the sound switches on under `playback`, but only changes the type when the sound is already on. In 0.2.0 the sound had been switched on as `ambient` first. So the site always switches the sound on as `ambient`, and changes it to `playback` once it runs. This also applies after an interruption. Safari doesn't promise this, so check it on the iPhone after any change to the sound. If it stops working, the way to keep both is **No beeps in silent mode** with silent mode off.
 - Hand each beep to the sound clock a little early with its exact delay. After an interruption, such as a call, the next tap starts the sound again.
 - iPhones don't play website sounds reliably once the screen is off, so the site makes no promise of that.
 
@@ -497,11 +498,13 @@ After being sent these checks, the owner said that it looks good, without naming
 
 ### 8. History, charts and offline use
 
-- [ ] Workouts, rows and runs appear in one list. The filter, correction and deletion work, and records follow.
-- [ ] Each chart in section 9 matches its entries when checked by hand on three points.
-- [ ] After one online load, in airplane mode with the site force-closed, it opens, plays and logs a workout, and imports a GPX file from the iPhone.
+After being sent these checks, the owner said that it looks good, without naming each one. "Update ready" stays open until the first update after 1.0.0 has been installed with it.
+
+- [x] Workouts, rows and runs appear in one list. The filter, correction and deletion work, and records follow.
+- [x] Each chart in section 9 matches its entries when checked by hand on three points.
+- [x] After one online load, in airplane mode with the site force-closed, it opens, plays and logs a workout, and imports a GPX file from the iPhone.
 - [ ] A new version installs through "Update ready" and keeps all data.
-- [ ] A backup restores fully on the laptop's browser.
+- [x] A backup restores fully on the laptop's browser.
 
 ## 13. Owner's steps for milestone 1
 

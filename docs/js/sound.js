@@ -20,8 +20,16 @@ export function createSound({
   let loudness = LOUDNESS.high;
   const playing = new Set();
 
+  // Safari stops other apps' music when the sound switches on under 'playback'.
+  // So the sound always switches on as 'ambient', which mixes with music, and
+  // takes its real type once it runs. Only 'playback' ignores silent mode.
+  function setType() {
+    if (audioSession) audioSession.type = context?.state === 'running' ? currentMode : 'ambient';
+  }
+
   // After another app takes over the sound, resume() may never answer.
   async function resume() {
+    setType();
     try {
       await Promise.race([
         context.resume(),
@@ -30,13 +38,12 @@ export function createSound({
     } catch {
       // isReady() tells the screen.
     }
+    setType();
   }
 
   return {
     // Must be called from a tap, or the iPhone keeps the sound off.
-    // 'ambient' mixes with music. 'playback' ignores silent mode.
     async unlock(mode) {
-      if (audioSession) audioSession.type = mode;
       if (context && (mode !== currentMode || context.state !== 'running')) {
         context.close().catch(() => {});
         context = null;
@@ -44,12 +51,18 @@ export function createSound({
       }
       currentMode = mode;
       if (!context) {
+        setType();
         try {
           context = new AudioContext();
         } catch {
           return;
         }
-        context.addEventListener('statechange', onChange);
+        const made = context;
+        made.addEventListener('statechange', () => {
+          if (made !== context) return; // closed and replaced
+          setType();
+          onChange();
+        });
       }
       await resume();
     },
