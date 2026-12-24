@@ -4,17 +4,18 @@
 
 // Written by tools/build-offline.mjs. Don't change these by hand.
 // <files>
-const BUILD = '1.0.1-1a7483f9';
+const BUILD = '1.0.2-9e602f41';
 const FILES = {
   'app.webmanifest': 'sha256-29v8pVmw1OJdfKX75twuQ8s7iHM5c2S3u0VoZdimBOo=',
   'css/app.css': 'sha256-RNJPiN0Hlt7kD4hD4pzmqLk5svmk82VQLq3K+Tz9yIc=',
   'icons/apple-touch-icon.png': 'sha256-lCbQfqYuuqE8sBFB0u8guESTYyUIsEZBbBngisqDItE=',
   'icons/icon-192.png': 'sha256-r8cEpks1Chopl/tC4/s5jv5dkmSwAFNNvim3ZDLXn0I=',
   'icons/icon-512.png': 'sha256-P1hBAgfYC3jnd16vetqEgJRhXiIPqdZ9A/KZ8mQuNaY=',
-  'index.html': 'sha256-BcSNBHodte/+y6Vep3zjmyhq0w/ZuqPA48ZhmdIn+vY=',
-  'js/app.js': 'sha256-wSQNDH0pQfmenHt4BwwkNcE1HBsv8hjrPhr+Oqj7eWE=',
+  'index.html': 'sha256-ldVeZvQqEvupP9GS7ItoXRK2i9mP0o2RvdDSBOXgA0c=',
+  'js/app.js': 'sha256-8Y+NR2QOWw0qncSkoi8hK0+75+xJ7TuUHCC3Zazdszg=',
   'js/core/ask-claude.js': 'sha256-P12vPBiIb/1IR2/ICz6I/wAKZoOV5P/QYmfBNsfDHBo=',
   'js/core/backup.js': 'sha256-K88k+LvhahThw9yNW5B5VMcVYQ60WZSdS5IwK9Ld998=',
+  'js/core/beep-track.js': 'sha256-vEagtja+7IK7wWALkKn+34/v6hAZfkEkeXKhjxmDXLY=',
   'js/core/charts.js': 'sha256-SZp18s4dvwOhAFGIkScNJjk/nx2R9lodPxgHoePdHqI=',
   'js/core/data-format.js': 'sha256-S82Qk29bntY4GzSgLBceG/jiUKfD3XGQXXweL82Hp38=',
   'js/core/days.js': 'sha256-ZvZ5xAVzlYow7C+VuOsCqpguYcuMooSa1iY6t9/Fre4=',
@@ -70,6 +71,7 @@ const FILES = {
   'js/screens/runs.js': 'sha256-R2oafIzKuVh871R+AU185Hi+PIEUkisieQ3Cft1vIdc=',
   'js/screens/sessions.js': 'sha256-wF6hJa4VT2vNxEOn8PDv5u90sYgUeKz4Dbw55xCi1XQ=',
   'js/screens/settings.js': 'sha256-HR7SDTbZN8lGSwTdat6XS+dgKc29nPMVFJYur4TSlDg=',
+  'js/screens/sound-ways.js': 'sha256-/KnCiSQutwjgwUruiixboydZOzQHxWmc0dHR6f16Yp8=',
   'js/screens/start-workout.js': 'sha256-IAmR4rAKiypX3cI7k6ml6gVGca6l8inBJabtlPh1J/M=',
   'js/screens/timer-test.js': 'sha256-4kH7wQmdLtj3iIl+/OqCG7YASpx6ss0OjjyPIpk/sC0=',
   'js/screens/today.js': 'sha256-3JZpBz27PkSUvdMPEhjUKaoj/hU3XOcM27BB4qQkSPI=',
@@ -77,7 +79,7 @@ const FILES = {
   'js/screens/workout-item.js': 'sha256-Yp5rn99FVBYLnj7A368GJ1kJWV2Z4kOun6ZJ5Bd4eQg=',
   'js/screens/workouts.js': 'sha256-fCE/MiPtoQuLK0iLlOl4RxRuOJq2QrXsubnSf5g5xEs=',
   'js/sound.js': 'sha256-oXi7HzbCdqwQzzhsqxOutMktgdWI16RYQ8ubvk2ZwrM=',
-  'js/version.js': 'sha256-Ul7Y2sJJDKd91ahJbK9xH6k52xaMPLA5Mtbo0bPdAt4=',
+  'js/version.js': 'sha256-9XFgywAzKHP7BWIMaVfMrGZGsmMbrCxMMp06Dr9TpG0=',
   'js/wake-lock.js': 'sha256-EBkpKQgCps3kROmj1ST23n6r/jCtugF1tH7HThVR5h4=',
 };
 // </files>
