@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#141517">
@@ -28,6 +28,18 @@
     <button id="tests-back" class="back" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Settings</button>
     <h1 tabindex="-1">Tests</h1>
     <p>These check the phone. They save nothing.</p>
+
+    <section aria-labelledby="ways-heading">
+      <h2 id="ways-heading">Beeps over music</h2>
+      <p>Three ways to beep, 1 minute each, with a beep or a word every 5 seconds. For each one:</p>
+      <ol>
+        <li>Turn silent mode on and play music in Spotify, then come back here.</li>
+        <li>Tap Start and stay here for 15 seconds.</li>
+        <li>Switch to Spotify and wait 15 seconds. Then change the song and wait 15 more.</li>
+        <li>Come back here and wait for the end.</li>
+      </ol>
+      <div id="sound-ways"></div>
+    </section>
 
     <section aria-labelledby="run-heading">
       <h2 id="run-heading">Run file test</h2>
