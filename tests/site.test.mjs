@@ -33,7 +33,7 @@ test('the manifest opens as its own app from the subfolder, with real icons', as
 });
 
 test('the iPhone icon is 180 pixels square', async () => {
-  assert.equal(await pngSize('icons/apple-touch-icon.png'), '180x180');
+  assert.equal(await pngSize('icons/kettlebell-180.png'), '180x180');
 });
 
 test('text and its background differ enough to read, and colors live in one place', async () => {
@@ -52,15 +52,18 @@ test('text and its background differ enough to read, and colors live in one plac
     return (bright + 0.05) / (dark + 0.05);
   };
   const pairs = [
-    ...['text', 'muted', 'accent', 'notice', 'danger', 'running', 'beginner', 'intermediate', 'expert']
-      .flatMap((text) => ['background', 'surface'].map((behind) => [text, behind])),
-    ['muted', 'bar'], ['accent', 'bar'], ['text', 'fill'], ['accent', 'fill'], ['danger', 'fill'], ['on-accent', 'accent'],
+    ...['text', 'muted', 'link', 'notice', 'danger', 'beginner', 'intermediate', 'expert']
+      .flatMap((text) => ['background', 'background-low', 'surface'].map((behind) => [text, behind])),
+    ['text', 'fill'], ['link', 'fill'], ['danger', 'fill'], ['on-accent', 'accent'],
+    ['on-navy', 'navy'], ['on-navy', 'navy-button'], ['on-blue', 'navy'], ['on-blue', 'blue'], ['number', 'surface'],
     ...['work', 'rest', 'break'].flatMap((phase) => [[`on-${phase}`, phase], [`on-${phase}`, `${phase}-button`]]),
   ];
   for (const [text, behind] of pairs) {
     assert.ok(contrast(text, behind) >= 4.5, `${text} on ${behind}: ${contrast(text, behind).toFixed(1)}`);
   }
-  assert.ok(contrast('edge', 'surface') >= 3, 'the edge of a field must be visible');
+  for (const drawn of ['edge', 'workouts', 'rowing', 'running']) {
+    assert.ok(contrast(drawn, 'surface') >= 3, `${drawn} must be visible on a card`);
+  }
 });
 
 test('the version has three numbers', () => {

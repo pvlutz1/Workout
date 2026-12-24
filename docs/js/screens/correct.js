@@ -1,5 +1,5 @@
 // Correcting a finished workout or row. Runs have their own form.
-import { reviewOfRow, correctRow, formatRowTime, pieceName } from '../core/rowing.js';
+import { reviewOfRow, correctRow, formatRowTime, pieceName, START_ROW_UNIT } from '../core/rowing.js';
 import { sessionName } from '../core/results.js';
 import { button, make } from '../dom.js';
 import { goBack } from '../router.js';
@@ -68,7 +68,7 @@ export const correctRowScreen = (store) => async ({ id }) => {
   const { rowUnit } = await store.readSettings();
   const others = rows.filter((other) => other !== row);
   let { durationSec } = row;
-  let review = reviewOfRow(row, rowUnit ?? 'm');
+  let review = reviewOfRow(row, rowUnit ?? START_ROW_UNIT);
   const outcome = make('div', { class: 'outcome', role: 'status' });
   const show = () => {
     if (durationSec > 0) showRowOutcome(outcome, correctRow(row, { ...review, durationSec }, row.updatedAt), others);

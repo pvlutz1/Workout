@@ -1,48 +1,67 @@
 /* The look is described in SPEC.md, section 3.10. Colors, lettering and corners
    come from the variables below, so a screen never brings its own. */
 :root {
-  --background: #141517;
-  --surface: #212327;
-  --fill: #33363b;
-  --bar: #1b1d20;
-  --line: #383b41;
-  --edge: #858a92;
-  --text: #f6f5f2;
-  --muted: #b1b4ba;
-  --accent: #ffb020;
-  --on-accent: #141517;
-  --notice: #ffd98a;
-  --danger: #ff9187;
-  --beginner: #86d9a4;
-  --intermediate: #f2d16b;
-  --expert: #ff9d94;
+  /* Light blue at the top of the screen, fading to the paler one. */
+  --background: #e1ebfb;
+  --background-low: #f7faff;
+  --glass: rgb(227 236 251 / 92%);
+  --surface: #ffffff;
+  --fill: #e6eefa;
+  --line: #d3deec;
+  --edge: #6b7f9c;
+  --text: #14294d;
+  --muted: #4d607c;
+  /* The current tab, a chosen option and the resting player. */
+  --navy: #16315f;
+  --navy-button: #28487d;
+  --on-navy: #ffffff;
+  /* The lower end of the color on the featured workout. */
+  --blue: #2264c4;
+  --on-blue: #ffffff;
+  --accent: #ff9326;
+  --on-accent: #14294d;
+  --link: #1a5bb8;
+  --notice: #8f4300;
+  --danger: #b92720;
+  --beginner: #0f7048;
+  --intermediate: #8a5200;
+  --expert: #b92720;
   /* The phases of the player. The -button shade is for its smaller buttons. */
-  --work: #ffb020;
-  --work-button: #e09600;
-  --on-work: #141517;
-  --rest: #0f6150;
-  --rest-button: #0a4a3d;
+  --work: #ff9326;
+  --work-button: #ffb566;
+  --on-work: #14294d;
+  --rest: #0c7560;
+  --rest-button: #095a4a;
   --on-rest: #ffffff;
-  --break: #12507f;
-  --break-button: #0c3c61;
+  --break: #1f68c1;
+  --break-button: #174f96;
   --on-break: #ffffff;
   /* In drawings. Checked for color blindness next to each other. */
-  --workouts: #ffb020;
-  --rowing: #4c8dea;
-  --running: #5cc8a0;
-  --corner: 6px;
-  /* The first of each is on every iPhone. The others are for computers. */
-  --headline: 'Avenir Next Condensed', 'Bahnschrift', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --body: -apple-system, system-ui, sans-serif;
+  --workouts: #d96a00;
+  --rowing: #2566c8;
+  --running: #14936c;
+  --number: #b04c00;
+  --corner: 24px;
+  --corner-small: 16px;
+  --pill: 999px;
+  --shadow: 0 6px 20px rgb(20 41 77 / 7%);
+  --side: 1.25rem;
+  /* The iPhone's own rounded lettering. Other devices use their usual one. */
+  --headline: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  --body: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  background: var(--background);
+}
+
 body {
   margin: 0;
-  background: var(--background);
+  background: none;
   color: var(--text);
   font: 1.0625rem/1.45 var(--body);
   -webkit-tap-highlight-color: transparent;
@@ -52,14 +71,33 @@ body {
   display: none !important;
 }
 
+/* A fixed layer, because iPhones scroll a fixed background image. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--background), var(--background-low));
+}
+
 main {
   max-width: 34rem;
   margin: 0 auto;
   padding:
-    calc(env(safe-area-inset-top) + 1.25rem)
-    calc(env(safe-area-inset-right) + 1.25rem)
+    0
+    calc(env(safe-area-inset-right) + var(--side))
     calc(env(safe-area-inset-bottom) + 1.5rem)
-    calc(env(safe-area-inset-left) + 1.25rem);
+    calc(env(safe-area-inset-left) + var(--side));
+}
+
+main > h1,
+main > div > h1 {
+  margin-bottom: 0.75rem;
+}
+
+main > :first-child:is(.back, h1),
+main > div > :first-child:is(.title-row, .history-head, .back, h1) {
+  padding-top: calc(env(safe-area-inset-top) + 1.25rem);
 }
 
 /* Lettering */
@@ -84,14 +122,28 @@ h2,
 .length,
 #estimate {
   font-family: var(--headline);
-  font-stretch: condensed;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
+/* Large results are lighter than the headings. */
+.result-time,
+.week-number,
+.best-value,
+.chart-value,
+.main-number dd,
+.length {
+  font-weight: 500;
+}
+
+.player-clock {
+  font-weight: 700;
+}
+
 h1 {
-  font-size: 2.5rem;
-  line-height: 1.1;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
@@ -100,7 +152,7 @@ h1:focus {
 }
 
 h2 {
-  font-size: 1.625rem;
+  font-size: 1.375rem;
   line-height: 1.2;
 }
 
@@ -121,7 +173,7 @@ p:empty {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .muted,
@@ -163,6 +215,7 @@ section {
   padding: 1rem;
   border-radius: var(--corner);
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 section > :last-child {
@@ -171,7 +224,7 @@ section > :last-child {
 
 .warning {
   padding: 0.75rem 1rem;
-  border-radius: var(--corner);
+  border-radius: var(--corner-small);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -180,8 +233,9 @@ section > :last-child {
 .banner {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
-  border-radius: var(--corner);
-  background: var(--fill);
+  border-radius: var(--corner-small);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .banner .link {
@@ -192,10 +246,10 @@ section > :last-child {
 /* Just above the tab bar, so it shows wherever the list is scrolled to. */
 .floating {
   position: fixed;
-  inset: auto 1rem calc(env(safe-area-inset-bottom) + 4.75rem);
+  inset: auto 1rem calc(env(safe-area-inset-bottom) + 5.75rem);
   max-width: 32rem;
   margin: 0 auto;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+  box-shadow: 0 4px 16px rgb(20 41 77 / 35%);
 }
 
 .panel,
@@ -219,7 +273,7 @@ section > :last-child {
   padding: 1rem 0;
 }
 
-/* Buttons. The filled amber one is the main action, one to a screen or card. */
+/* Buttons. The filled orange one is the main action, one to a screen or card. */
 
 .button,
 .small-button {
@@ -228,8 +282,8 @@ section > :last-child {
   justify-content: center;
   gap: 0.5rem;
   border: 0;
-  border-radius: var(--corner);
-  background: var(--fill);
+  border-radius: var(--pill);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-weight: 600;
@@ -245,8 +299,12 @@ section > :last-child {
   padding: 0.75rem 1rem;
 }
 
-.button:not(.secondary, .danger),
-.small-button.main {
+/* White on the page, light blue on a white card. */
+:is(section, .workout, .panel, .problem, .player-ask, .action-bar) :is(.button, .small-button, .chip) {
+  background: var(--fill);
+}
+
+:is(main, .update) :is(.button:not(.secondary, .danger), .small-button.main) {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 700;
@@ -277,7 +335,7 @@ section > :last-child {
   padding: 0.5rem 0.75rem 0.5rem 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -285,7 +343,7 @@ section > :last-child {
 }
 
 .back {
-  margin-top: -0.5rem;
+  color: var(--text);
 }
 
 .back .icon {
@@ -307,15 +365,17 @@ section > :last-child {
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: var(--corner);
+  border-radius: var(--pill);
   background: none;
   color: var(--muted);
   touch-action: manipulation;
 }
 
 .gear {
-  margin-right: -0.625rem;
+  border-radius: var(--pill);
+  background: var(--surface);
   color: var(--text);
+  box-shadow: var(--shadow);
 }
 
 .button-row {
@@ -339,8 +399,12 @@ section > :last-child {
 
 :is(a, button, input, textarea, select):focus-visible,
 .button:has(+ input:focus-visible) {
-  outline: 3px solid var(--text);
+  outline: 3px solid var(--link);
   outline-offset: 2px;
+}
+
+:is(.player, .feature) :focus-visible {
+  outline-color: var(--on-navy);
 }
 
 /* Lists of facts */
@@ -373,7 +437,7 @@ dd {
 }
 
 .main-number dd {
-  font-size: 2.5rem;
+  font-size: 2rem;
   line-height: 1.1;
 }
 
@@ -392,13 +456,13 @@ dd {
 
 .clock {
   margin-top: 0.75rem;
-  font-size: clamp(7rem, 40vw, 13rem);
+  font-size: clamp(6rem, 32vw, 11rem);
   line-height: 1;
   text-align: center;
 }
 
 .clock.cue {
-  color: var(--accent);
+  color: var(--notice);
 }
 
 #timer-status,
@@ -410,36 +474,72 @@ dd {
 /* The tab bar */
 
 body:has(.tabs:not([hidden])) main {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 7rem);
 }
 
+/* It floats over the page. The current tab is a navy pill with its picture. */
 .tabs {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto
+    calc(env(safe-area-inset-right) + 0.75rem)
+    max(0.75rem, calc(env(safe-area-inset-bottom) - 0.25rem))
+    calc(env(safe-area-inset-left) + 0.75rem);
+  z-index: 2;
   display: flex;
-  justify-content: center;
-  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  border-top: 1px solid var(--line);
-  background: var(--bar);
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 0.375rem;
+  border-radius: var(--pill);
+  background: var(--surface);
+  box-shadow: 0 8px 28px rgb(20 41 77 / 18%);
 }
 
 .tabs a {
   display: flex;
-  flex: 1;
-  flex-direction: column;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 0.125rem;
-  max-width: 11rem;
-  padding: 0.5rem 0.25rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.375rem;
+  border-radius: var(--pill);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
   text-decoration: none;
   touch-action: manipulation;
 }
 
+.tabs .icon {
+  display: none;
+}
+
 .tabs a[aria-current] {
-  color: var(--accent);
+  flex: none;
+  padding: 0 1rem 0 0.25rem;
+  background: var(--navy);
+  color: var(--on-navy);
+  font-weight: 600;
+}
+
+.tabs a[aria-current] .icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  padding: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (max-width: 359px) {
+  .tabs a[aria-current] {
+    padding: 0 0.75rem;
+  }
+
+  .tabs a[aria-current] .icon {
+    display: none;
+  }
 }
 
 .title-row {
@@ -463,8 +563,8 @@ select {
   min-height: 48px;
   padding: 0.625rem 0.875rem;
   border: 1px solid var(--edge);
-  border-radius: var(--corner);
-  background: var(--background);
+  border-radius: var(--corner-small);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
 }
@@ -541,18 +641,18 @@ fieldset:disabled {
   min-height: 44px;
   padding: 0.25rem 0.875rem;
   border: 0;
-  border-radius: var(--corner);
-  background: var(--fill);
+  border-radius: var(--pill);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
   font-size: 1rem;
   touch-action: manipulation;
 }
 
-/* White, so that amber stays with the main action. */
-.chip[aria-pressed='true'] {
-  background: var(--text);
-  color: var(--background);
+/* Navy, so that orange stays with the main action. */
+main .chip[aria-pressed='true'] {
+  background: var(--navy);
+  color: var(--on-navy);
   font-weight: 700;
 }
 
@@ -584,6 +684,7 @@ fieldset:disabled {
 }
 
 .row-detail {
+  text-wrap: pretty;
   color: var(--muted);
   font-size: 1rem;
 }
@@ -627,6 +728,69 @@ fieldset:disabled {
   font-weight: 600;
 }
 
+/* Today */
+
+.week-line {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0 0 1.25rem;
+}
+
+.week-number {
+  font-family: var(--headline);
+  font-size: 4.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* The workout to start next. The kettlebell is only decoration. */
+.feature {
+  position: relative;
+  overflow: hidden;
+  min-height: 17rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.375rem;
+  background: linear-gradient(160deg, var(--navy) 20%, var(--blue));
+  color: var(--on-blue);
+}
+
+.feature-art {
+  position: absolute;
+  right: -1.25rem;
+  bottom: -1.5rem;
+  width: 9rem;
+  transform: rotate(-12deg);
+}
+
+.feature > :not(.feature-art) {
+  position: relative;
+}
+
+.feature h2 {
+  margin-top: 0.25rem;
+  font-size: 1.75rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.feature .length {
+  margin-top: 0.5rem;
+  color: inherit;
+}
+
+.feature-moves {
+  max-width: 68%;
+}
+
+.feature .small-button {
+  align-self: flex-start;
+  min-height: 52px;
+  margin-top: auto;
+  padding: 0.25rem 1.5rem 0.25rem 1.25rem;
+}
+
 /* Workouts */
 
 .workout {
@@ -634,6 +798,7 @@ fieldset:disabled {
   padding: 0.875rem 1rem 0.25rem;
   border-radius: var(--corner);
   background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .workout-head {
@@ -647,9 +812,13 @@ fieldset:disabled {
   font-size: 1.125rem;
 }
 
+.length {
+  color: var(--number);
+}
+
 .length,
 #estimate {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -680,7 +849,7 @@ summary {
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: var(--accent);
+  color: var(--link);
   font-weight: 600;
   touch-action: manipulation;
 }
@@ -708,7 +877,7 @@ details[open] .icon {
 }
 
 .missing .link {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .missing select {
@@ -719,10 +888,6 @@ details[open] .icon {
 
 .with-action-bar {
   padding-bottom: 6rem;
-}
-
-.with-action-bar > h1 {
-  margin-bottom: 1rem;
 }
 
 .with-action-bar .floating {
@@ -743,8 +908,8 @@ details[open] .icon {
     calc(env(safe-area-inset-right) + 1.25rem)
     calc(env(safe-area-inset-bottom) + 0.75rem)
     calc(env(safe-area-inset-left) + 1.25rem);
-  border-top: 1px solid var(--line);
-  background: var(--bar);
+  background: var(--surface);
+  box-shadow: 0 -6px 24px rgb(20 41 77 / 10%);
 }
 
 .action-bar .button {
@@ -855,7 +1020,7 @@ details[open] .icon {
 
 .sorting > .dragged {
   z-index: 1;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+  box-shadow: 0 4px 16px rgb(20 41 77 / 35%);
   transition: none;
 }
 
@@ -896,7 +1061,7 @@ details[open] .icon {
 /* One control: minus, the number, plus. */
 .stepper {
   display: flex;
-  border-radius: var(--corner);
+  border-radius: var(--pill);
   background: var(--fill);
 }
 
@@ -912,7 +1077,7 @@ details[open] .icon {
   width: 48px;
   height: 48px;
   border: 0;
-  border-radius: var(--corner);
+  border-radius: var(--pill);
   background: none;
   color: var(--text);
   font: inherit;
@@ -937,9 +1102,9 @@ details[open] .icon {
 }
 
 .pick[aria-pressed='true'] .pick-mark {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--background);
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--on-navy);
 }
 
 .block-choice {
@@ -952,9 +1117,9 @@ details[open] .icon {
 
 .player,
 [data-phase] body {
-  --phase: var(--background);
-  --phase-button: var(--fill);
-  --on-phase: var(--text);
+  --phase: var(--navy);
+  --phase-button: var(--navy-button);
+  --on-phase: var(--on-navy);
   background: var(--phase);
   color: var(--on-phase);
 }
@@ -1019,16 +1184,10 @@ details[open] .icon {
 
 .player-note {
   padding: 0.625rem 0.75rem;
-  border-radius: var(--corner);
-  background: var(--background);
+  border-radius: var(--corner-small);
+  background: var(--surface);
   color: var(--notice);
   font-size: 1rem;
-}
-
-[data-phase='paused'] .player-note,
-[data-phase='countdown'] .player-note,
-[data-phase='ready'] .player-note {
-  background: var(--fill);
 }
 
 /* Scrolls only when a long circuit doesn't fit. */
@@ -1087,11 +1246,11 @@ details[open] .icon {
 }
 
 .player-name {
-  font-size: 2.5rem;
+  font-size: 2.125rem;
 }
 
 .player-dose {
-  font-size: 2rem;
+  font-size: 1.75rem;
 }
 
 .many li + li {
@@ -1099,7 +1258,7 @@ details[open] .icon {
 }
 
 .many .player-name {
-  font-size: 1.5rem;
+  font-size: 1.375rem;
 }
 
 .many .player-dose {
@@ -1133,7 +1292,7 @@ details[open] .icon {
   min-height: 72px;
   padding: 0.25rem 0.5rem;
   border: 0;
-  border-radius: var(--corner);
+  border-radius: var(--pill);
   background: var(--phase-button);
   color: var(--on-phase);
   font: inherit;
@@ -1170,6 +1329,7 @@ details[open] .icon {
   padding: 1rem;
   border-radius: var(--corner);
   background: var(--surface);
+  color: var(--text);
 }
 
 .player-ask p:focus {
@@ -1211,7 +1371,7 @@ details[open] .icon {
 
 .result-time {
   margin: 0.25rem 0;
-  font-size: 4.5rem;
+  font-size: 3.75rem;
   line-height: 1;
 }
 
@@ -1260,7 +1420,7 @@ section > dl:first-child {
 }
 
 .best-value {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -1268,7 +1428,7 @@ section > dl:first-child {
 .outcome:not(:empty) {
   margin-top: 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: var(--corner);
+  border-radius: var(--corner-small);
   background: var(--fill);
 }
 
@@ -1404,8 +1564,9 @@ section > .field:first-child {
   display: none;
 }
 
-body:not(.busy) .update:not([hidden]) ~ main {
-  padding-top: 1rem;
+body:not(.busy) .update:not([hidden]) ~ main > :first-child:is(.back, h1),
+body:not(.busy) .update:not([hidden]) ~ main > div > :first-child:is(.title-row, .history-head, .back, h1) {
+  padding-top: 0.75rem;
 }
 
 /* History */
@@ -1414,12 +1575,13 @@ body:not(.busy) .update:not([hidden]) ~ main {
   margin-bottom: 0.75rem;
 }
 
-/* One control: the view that is open is white, like any other choice. */
+/* One control: the view that is open is navy, like any other choice. */
 .views {
   display: flex;
   margin-top: 0.75rem;
-  border-radius: var(--corner);
-  background: var(--fill);
+  border-radius: var(--pill);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .views a {
@@ -1427,7 +1589,7 @@ body:not(.busy) .update:not([hidden]) ~ main {
   display: grid;
   place-items: center;
   min-height: 44px;
-  border-radius: var(--corner);
+  border-radius: var(--pill);
   color: var(--text);
   font-weight: 600;
   text-decoration: none;
@@ -1435,8 +1597,8 @@ body:not(.busy) .update:not([hidden]) ~ main {
 }
 
 .views a[aria-current] {
-  background: var(--text);
-  color: var(--background);
+  background: var(--navy);
+  color: var(--on-navy);
 }
 
 section > .rows:only-child {
@@ -1493,7 +1655,7 @@ section > .rows:only-child > li:first-child {
   z-index: 1;
   margin: 0 -1.25rem;
   padding: calc(env(safe-area-inset-top) + 0.5rem) 1.25rem 0.5rem;
-  background: var(--background);
+  background: var(--glass);
 }
 
 .range .chips {
@@ -1530,7 +1692,7 @@ section > .rows:only-child > li:first-child {
 }
 
 .chart-value {
-  font-size: 2rem;
+  font-size: 1.75rem;
   line-height: 1.1;
 }
 

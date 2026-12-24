@@ -2,7 +2,7 @@
 
 A personal, offline-capable workout website for one iPhone user. Static files, no server. Read `SPEC.md` before changing behavior: it holds the screens, data model, rules and milestone checks.
 
-**Status:** milestones 1 to 7 passed, and so did 4b (ask Claude for a workout) and the look (`SPEC.md` 3.10). Milestone 8 (history, charts and offline use), the last one, passed too, except for the first real use of **Update now**. Still open from 6: the unit on the rower's monitor. Version 1.0.1 (music keeps playing during workouts) waits for its iPhone check. Update this line as milestones pass.
+**Status:** milestones 1 to 7 passed, and so did 4b (ask Claude for a workout) and the look (`SPEC.md` 3.10). Milestone 8 (history, charts and offline use), the last one, passed too, except for the first real use of **Update now**. Still open from 6: the unit on the rower's monitor, which the owner thinks is meters. Waiting for an iPhone check: music during workouts (1.0.1), and the light look, new icon and meters as the starting unit (1.1.0). Update this line as milestones pass.
 
 ## Commands
 

@@ -1,6 +1,6 @@
 import { BackupError, describeBackup, readBackup } from '../core/backup.js';
 import { findExercises } from '../core/library.js';
-import { UNIT_CHOICES } from '../core/rowing.js';
+import { START_ROW_UNIT, UNIT_CHOICES } from '../core/rowing.js';
 import { sortWorkouts } from '../core/workout.js';
 import { button, make } from '../dom.js';
 import { checkForUpdate, isReadyOffline } from '../offline.js';
@@ -190,7 +190,7 @@ function rowingSection(store, live, { rowUnit }) {
       }),
     }));
   }
-  show(rowUnit);
+  show(rowUnit ?? START_ROW_UNIT);
   return make('section', { 'aria-labelledby': 'rowing-heading' },
     make('h2', { id: 'rowing-heading' }, 'Rowing'), area, problem,
     make('p', { class: 'muted' }, 'Rows you already saved keep their distance.'));
