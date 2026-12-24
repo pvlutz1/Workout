@@ -94,6 +94,13 @@ const UPGRADES = [
   (stores) => ({ ...stores, sessions: [], settings: withSetting(stores.settings, { sound: START_SOUND }) }),
   (stores) => ({ ...stores, rows: [], settings: withSetting(stores.settings, { rowUnit: null }) }),
   (stores) => ({ ...stores, runs: [], routes: [] }),
+  // 'always' was the start setting before it turned out to stop music.
+  (stores) => ({
+    ...stores,
+    settings: Array.isArray(stores.settings)
+      ? stores.settings.map((record) => (isObject(record?.sound) ? { ...record, sound: { ...record.sound, mode: START_SOUND.mode } } : record))
+      : stores.settings,
+  }),
 ];
 
 function isGoodStore(store, records) {

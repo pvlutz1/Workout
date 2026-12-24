@@ -170,7 +170,7 @@ test('replacing with a backup keeps the unfinished workout', async () => {
 test('the sound setting is remembered and is not a change to back up', async () => {
   await store.changeSound({ volume: 'low' });
   const { sound, lastChangeAt } = await store.readSettings();
-  assert.deepEqual([sound, lastChangeAt], [{ mode: 'always', volume: 'low' }, null]);
+  assert.deepEqual([sound, lastChangeAt], [{ mode: 'unlessSilent', volume: 'low' }, null]);
 });
 
 test('a finished row is added, counts as a change and can be deleted', async () => {

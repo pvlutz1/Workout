@@ -161,7 +161,7 @@ export const playerScreen = (store, live) => async () => {
     saveWarning.hidden = isSaving;
     const soundText = !hasSound
       ? 'Sound is off. Tap the screen to turn it on.'
-      : 'Beeps are off while the iPhone is in silent mode. You can change this in Settings.';
+      : 'Keep the iPhone out of silent mode to hear the beeps.';
     soundNote.hidden = paused || (hasSound && (live.soundMode() === 'always' || state.step.phase !== 'countdown'));
     setText(soundNote, soundText);
   }

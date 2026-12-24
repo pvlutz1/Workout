@@ -270,19 +270,50 @@ test('a second workout can not start over an unfinished one', options, async () 
   assert.deepEqual(errors, []);
 });
 
-test('turning the beeps off in silent mode asks first, and shows for as long as it is on', options, async () => {
+test('beeping in silent mode asks first, and shows for as long as it is on', options, async () => {
   await page.goto(`${address}#settings`);
-  await tap('Change to no beeps in silent mode');
-  await tap('Keep beeping');
-  await page.getByText('The timer always beeps').waitFor();
-  await tap('Change to no beeps in silent mode');
-  await tap('No beeps in silent mode');
-  await page.getByText('The timer does not beep when').waitFor();
+  await page.getByText('The timer beeps along with your music.').waitFor();
+  await tap('Change to beeps in silent mode');
+  await tap('Keep my music playing');
+  await page.getByText('The timer beeps along with your music.').waitFor();
+  await tap('Change to beeps in silent mode');
+  await tap('Beep in silent mode');
+  await page.getByText('and turns off your music').waitFor();
   await page.reload();
-  await page.getByText('The timer does not beep when').waitFor();
+  await page.getByText('and turns off your music').waitFor();
+  await tap('Beep along with music');
+  await page.getByText('The timer beeps along with your music.').waitFor();
+  await tap('Play test beeps');
+  await page.getByText('Sound engine: running').waitFor();
   await page.goto(address);
   await start(CIRCUIT);
-  await page.getByText(/Beeps are off while the iPhone is in silent mode/).waitFor();
+  await page.getByText('Keep the iPhone out of silent mode to hear the beeps.').waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('the sound comes back by itself after another app took it', options, async () => {
+  await page.addInitScript(() => {
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor() {
+        super();
+        window.soundOfTest = this;
+      }
+    };
+  });
+  await page.goto(address);
+  await page.reload();
+  await start(CIRCUIT);
+  const isOn = async () => {
+    for (let tries = 0; tries < 40; tries += 1) {
+      if (await page.evaluate(() => window.soundOfTest?.state) === 'running') return true;
+      await run(0.5);
+    }
+    return false;
+  };
+  assert.equal(await isOn(), true);
+  await page.evaluate(() => window.soundOfTest.suspend());
+  assert.equal(await isOn(), true);
   assert.deepEqual(errors, []);
 });
 
@@ -311,7 +342,7 @@ test('data saved by version 0.6.0 is kept when the site updates', options, async
   }));
   await phone.goto(`${address}#settings`);
   await phone.getByText(/^Last backup: Dec 23, 2026/).waitFor();
-  await phone.getByText('The timer always beeps').waitFor();
+  await phone.getByText('The timer beeps along with your music.').waitFor();
   const download = phone.waitForEvent('download');
   await phone.getByRole('button', { name: 'Export backup' }).click();
   await phone.locator('#backup-file').setInputFiles(await (await download).path());

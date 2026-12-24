@@ -236,6 +236,7 @@ test('data saved by version 0.8.0 is kept when the site updates', options, async
   await phone.goto(`${address}#settings`);
   await phone.getByText(/^Last backup: Dec 23, 2026/).waitFor();
   await phone.getByRole('button', { name: 'Low', pressed: true }).waitFor();
+  await phone.getByText('The timer beeps along with your music.').waitFor(); // was 'always'
   await phone.getByRole('button', { name: 'Kilometers', pressed: true }).waitFor();
   const download = phone.waitForEvent('download');
   await phone.getByRole('button', { name: 'Export backup' }).click();

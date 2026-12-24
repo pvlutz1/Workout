@@ -22,7 +22,7 @@ const DAY_3 = '2026-12-26T10:00:00.000Z';
 const FIELDS = { name: 'Towel Row', level: 'beginner', equipment: [], muscles: [], instructions: [], side: 'both' };
 const starters = planStarterUpdate([], STARTER_LIBRARY, STARTER_DATE);
 const mine = createExercise(FIELDS, 'id-1', DAY_1);
-const settings = { id: 'settings', createdAt: DAY_1, updatedAt: DAY_1, firstChangeAt: DAY_1, lastChangeAt: DAY_1, lastBackupAt: null, sound: { mode: 'always', volume: 'high' }, rowUnit: null };
+const settings = { id: 'settings', createdAt: DAY_1, updatedAt: DAY_1, firstChangeAt: DAY_1, lastChangeAt: DAY_1, lastBackupAt: null, sound: { mode: 'unlessSilent', volume: 'high' }, rowUnit: null };
 const circuit = newBlock('circuit', []);
 const workout = createWorkout({ name: 'Swings', note: '', blocks: [{ ...circuit, items: [newItem(starters[0], circuit)] }] }, 'w-1', DAY_1);
 const plan = makePlan(workout, starters);
@@ -102,6 +102,13 @@ test('reads a backup from version 4, which had no runs', () => {
   delete old.stores.runs;
   delete old.stores.routes;
   assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, runs: [], routes: [] });
+});
+
+test('a backup from version 5 gets the sound that leaves music on, and keeps its volume', () => {
+  const old = JSON.parse(text());
+  old.schemaVersion = 5;
+  old.stores.settings[0].sound = { mode: 'always', volume: 'low' };
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, settings: [{ ...settings, sound: { mode: 'unlessSilent', volume: 'low' } }] });
 });
 
 test('an unfinished workout stays out of backups', () => {

@@ -254,13 +254,14 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 
 **Sound.** Beeps for the last 3 seconds of each phase, and a different tone when work, rest or the workout begins or ends. The Start tap unlocks sound. The volume is low, medium or high. Every cue also has a visible change.
 
-- **Always beep, even in silent mode** (default) uses the browser's `playback` audio type.
-- **No beeps in silent mode** is in Settings, away from the player, and asks before it changes. While it is on, Settings and the opening countdown say so, because it was picked by accident twice during the tests. It uses the `ambient` audio type. On the iPhone, `transient` is the same thing, so it isn't offered.
-- **Tested in milestone 2** on the owner's iPhone, with music playing through its speaker and silent mode on. The first setting was heard and the music kept playing. The second was silent. The first setting's music result was only reported for version 0.2.0. See the next point.
-- **Music must keep playing.** From 0.2.2 to 1.0.0 the sound was switched on as `playback`, and the owner reported that music couldn't be listened to after starting a workout. Safari's code stops other apps' music when the sound switches on under `playback`, but only changes the type when the sound is already on. In 0.2.0 the sound had been switched on as `ambient` first. So the site always switches the sound on as `ambient`, and changes it to `playback` once it runs. This also applies after an interruption. Safari doesn't promise this, so check it on the iPhone after any change to the sound. On 1.0.1 the owner still reported that music and beeps don't work together as wanted, without saying which part failed. If it stops working, the way to keep both is **No beeps in silent mode** with silent mode off.
-- Hand each beep to the sound clock a little early with its exact delay. After an interruption, such as a call, the next tap starts the sound again.
+- **Beep along with music** (default) uses the browser's `ambient` audio type. Music from other apps keeps playing, but silent mode mutes the beeps, so the opening countdown says to keep the iPhone out of silent mode.
+- **Beep in silent mode** uses `playback`, which turns off the music of other apps. It is in Settings, away from the player, asks before it changes, and Settings says what it does while it is on. A site can't choose both: Safari has no type that ignores silent mode and mixes with music.
+- **Findings on the owner's iPhone.** With `playback`, starting a workout stopped Spotify. Version 1.0.1 switched the sound on as `ambient` and changed it to `playback` once it ran, and the music still stopped. An early test in milestone 2 had suggested that `playback` leaves music on; that was wrong. With `ambient` and the ringer on, the owner confirmed that beeps and music work together, also after switching apps. Version 1.1.1 therefore made `ambient` the default, also for data saved before.
+- **While another app is on the screen** the site can't beep: `ambient` sound stops there, and only `playback` may go on. The timer stays right.
+- **Back from another app**, the sound can stay off, or say that it runs while its clock stands still. The player checks every second and starts it again by itself. If that fails, it asks for a tap.
+- **Open question:** the phone's voice may be heard over music in silent mode, because Safari plays it apart from other sound. **Voice over music** on the tests page finds out.
+- Hand each beep to the sound clock a little early with its exact delay.
 - iPhones don't play website sounds reliably once the screen is off, so the site makes no promise of that.
-- **Wanted: beeps over music while the music app is on the screen.** An iPhone normally puts a website to sleep then. Safari's code makes an exception for `playback` sound, but the music app may still take the sound over. **Beeps over music**, on the tests page, compares three ways on the owner's iPhone: beeps handed to the sound clock in advance, one long sound file, and the phone's voice. The player changes only after that result.
 
 ## 7. Rowing rules
 
