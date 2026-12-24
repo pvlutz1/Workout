@@ -69,11 +69,12 @@ SPEC.md  CLAUDE.md
 
 A bottom bar has four tabs: **Today, Workouts, Library, History**. Each tab, store and setting appears with the milestone that builds it. Settings opens from a gear on Today. The bar is hidden while a timer runs.
 
-General rules: dark by default with a light option; text readable at arm's length and timer digits readable from about 3 m; tap targets at least 44 px, and player buttons at least 64 px; respects the notch and home bar.
+General rules: light, with navy and orange (section 3.10); text readable at arm's length and timer digits readable from about 3 m; tap targets at least 44 px, and player buttons at least 64 px; respects the notch and home bar.
 
 ### 3.1 Today
 
-- **Start a workout** (last used first), **New workout**, **Row**, **Import runs**, **Add a run by hand**.
+- Minutes of training this week, with workouts, rows and runs together.
+- The workout to start next (last used first) on a large card, two more below it, **New workout**, **Row**, **Import runs**, **Add a run by hand**.
 - This week: workouts, rowing time, miles run, by the same weeks as the charts.
 - Banners when needed: resume an unfinished session, backup due, site opened outside the Home Screen icon.
 
@@ -151,7 +152,7 @@ CIRCUIT                           4:00 on, 1:00 break
 
 ### 3.8 Settings
 
-Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, theme, restore deleted exercises and workouts, app version, whether the site is stored for offline use, and **Check for an update**. A light theme is not designed or built yet, so there is no setting for it.
+Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, restore deleted exercises and workouts, app version, whether the site is stored for offline use, and **Check for an update**. There is one look, so there is no theme setting.
 
 ### 3.9 Ask Claude for a workout
 
@@ -168,27 +169,28 @@ Chosen by the owner on 23 December 2026: free, by copy and paste, with no accoun
 
 ### 3.10 Look
 
-Chosen by the owner on 23 December 2026 from three drawings: charcoal with amber. It covers every screen, including the ones not built yet. The details below are **[my call]**. The values are variables at the top of `docs/css/app.css`.
+Version 1.1.0 replaced the first look (charcoal with amber, 23 December 2026). On 24 December 2026 the owner found that too dark, asked for navy and orange with some white and more casual lettering, and sent a picture of a fitness app whose style they like. From it come the light background, large round cards, large light numbers, white pills and the floating tab bar, but not its colors, photos or drawings. The look covers every screen. The details below are **[my call]**. The values are variables at the top of `docs/css/app.css`.
 
-- **Color.** Charcoal background, slightly lighter cards. Amber marks the main action, links and the current tab. A chosen option is white, so it doesn't compete with the main action. Red text means delete or a problem. Color never carries meaning without a word beside it.
-- **Buttons.** One filled amber button per screen or card. Others are gray. Small actions in a list are plain words.
-- **Lettering.** Titles, times and results use Avenir Next Condensed, and everything else the iPhone's own font. Both are on the phone, so no font file is needed. Digits have equal widths, so a running clock doesn't jump.
-- **Shape.** Corners of 6 px, no outlines around cards, and thin lines between rows.
+- **Color.** Light blue background that fades toward white, with white cards. Orange marks the main action and the picture of the current tab. Links are blue, because orange words are hard to read on white. A chosen option and the current tab are navy. Red text means delete or a problem. Color never carries meaning without a word beside it.
+- **Buttons** are pills. One filled orange button per card. Others are white on the page and light blue on a card. Small actions in a list are plain words.
+- **Lettering.** Everything uses the iPhone's own rounded lettering (`ui-rounded`). Titles and results are large and light. It is on the phone, so no font file is needed. Computers without it show their usual lettering. Digits have equal widths, so a running clock doesn't jump.
+- **Shape.** Corners of 24 px on cards, a faint shadow under them, and thin lines between rows.
+- **Tab bar.** It floats above the page. The current tab shows its picture and word on navy, the others only their word.
+- **Today** opens with this week's minutes of training in large digits, then the workout to start next on a navy and blue card with a kettlebell.
 - **Icons** are the site's own line drawings in `docs/js/icons.js`. An icon without a word has a label for screen readers.
+- **Home Screen icon.** An orange cartoon kettlebell with a thick navy outline, on one flat blue. No shading, at the owner's request.
 - **Movement** is short and only shows what changed. It is off when the iPhone's Reduce Motion is on.
 
-**Player and rowing timer (milestones 5 and 6).** The whole screen takes the color of the phase, and the phase is also named in words. The clock fills the width, with the movement, target and what comes next below it. Pause is the large middle button, with Back and Skip beside it.
+**Player and rowing timer.** The whole screen takes the color of the phase, and the phase is also named in words. The clock fills the width, with the movement, target and what comes next below it. Pause is the large middle button, with Back and Skip beside it.
 
 | Phase | Background | Text |
 |---|---|---|
-| Work, rowing | Amber `#ffb020` | `#141517` |
-| Rest inside a set | Green `#0f6150` | White |
-| Break between sets | Blue `#12507f` | White |
-| Countdown, paused | Charcoal `#141517` | `#f6f5f2` |
+| Work, rowing | Orange `#ff9326` | Navy `#14294d` |
+| Rest inside a set | Green `#0c7560` | White |
+| Break between sets | Blue `#1f68c1` | White |
+| Countdown, paused | Navy `#16315f` | White |
 
-**Runs, history and charts (milestones 7 and 8).** Results use the condensed lettering, large, with a small gray label. Charts sit on a card with thin gray lines. Workouts are amber, rowing blue `#4c8dea` and running green `#5cc8a0`, each named in words as well. The blue was made darker in milestone 8, because the first one was too close to the green, also for people who see all colors.
-
-The light option from the start of this section still has to be designed. It keeps the same shapes and lettering.
+**Runs, history and charts.** Results are large and light, with a small gray label. Charts sit on a card with thin gray lines. Workouts are orange `#d96a00`, rowing blue `#2566c8` and running green `#14936c`, each named in words as well.
 
 ## 4. Starting library
 
@@ -268,7 +270,7 @@ Main rating changes from the source: pull-up, chin-up and plyo push-up go from b
 - 500 m, 2k and 5k bests: the fastest piece of that type with a distance from the target up to 2% over. The recorded time is used unchanged.
 - 30 min best: the longest distance in a completed 30-minute piece.
 - Bests show the resistance level used. Distances from a magnetic home rower can't be compared with other machines, only with this one.
-- **To check in milestone 6:** which unit the monitor uses for distance. The entry form can take m, km or miles and remembers the choice. Settings can change it.
+- **Unit.** The monitor names no unit, and the owner thinks it is meters, so the form starts with meters. It also takes km or miles and remembers the choice. Settings can change it.
 - A monitor in km or miles shows two decimals, so it can't show every target exactly. The target rounded that way, such as 0.31 mi for 500 m, counts as the target. **[my call]**
 
 ## 8. Run rules
@@ -348,7 +350,7 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 | `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec` (without pauses and the countdown), `pausedSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
 | `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction, or null), `bests` (fastest seconds for `mile`, `5k` and `10k` inside the run, or null; worked out again from the route when the run is corrected), `droppedPoints`, `note`. A hand-entered run has no `gps` or `elapsedSec`, and starts at noon because only its day is known |
 | `routes` | `runId` (also its `id`), `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
-| `settings` | One record: `sound` (`mode` and `volume`), theme, `rowUnit` (`m`, `km`, `mi`, or null until it is chosen), and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
+| `settings` | One record: `sound` (`mode` and `volume`), `rowUnit` (`m`, `km`, `mi`, or null until it is chosen), and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
 | `active` | The unfinished session or row, if any. Not exported |
 
 A block:
@@ -401,6 +403,8 @@ Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`.
 - Ask the browser for persistent storage, and show in Settings whether it was granted.
 
 **Safari and the Home Screen icon keep separate data.** When the site is opened in Safari on the iPhone, it says so and explains how to add or open the icon. Removing the icon can delete the data.
+
+**A new icon picture** doesn't reach an icon that is already on the Home Screen. Each added icon has its own data. So: export a backup in the old one, add the site again, import the backup there, check it, and only then remove the old one. Raise the name of the file in `docs/icons/` when the picture changes, because Safari can keep an old one. The drawing is `tools/icon.svg`.
 
 ## 11. Empty and error states
 
@@ -481,7 +485,7 @@ Nothing is saved in this milestone.
 
 After being sent these checks, the owner said that it looks good, without naming each one. The first stays open until the monitor's unit is known.
 
-- [ ] A real piece can be timed and saved, and the monitor's distance unit is confirmed.
+- [ ] A real piece can be timed and saved, and the monitor's distance unit is confirmed. (24 December 2026: the monitor names no unit, and the owner thinks it is meters.)
 - [x] 2,000 m in 8:00 shows 2:00.0 per 500 m. 240 strokes in 8:00 shows 30 per minute.
 - [x] A faster 500 m replaces the best. A slower one doesn't. A 480 m piece doesn't count.
 - [x] A row without a distance is saved, and no split or best is shown.
@@ -542,4 +546,4 @@ Claude does everything else. Button names can change, and Claude will correct th
 | Question | Settled in | Until then |
 |---|---|---|
 | What does the GPX exporter do with pauses? Its files read correctly, but neither test run had one | The first run with a pause | Rules in section 8 |
-| What unit does the rower use for distance? | The next real row | Ask on first entry |
+| What unit does the rower use for distance? The monitor names none. The owner thinks it is meters | The next real row: about 200 after one minute means meters | Meters, unless another is chosen |

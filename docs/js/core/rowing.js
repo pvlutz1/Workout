@@ -17,6 +17,9 @@ export const ROW_LIMITS = {
   strokes: { min: 1, max: 9999 },
 };
 export const RESISTANCES = [1, 2, 3, 4, 5, 6, 7, 8];
+// Used until another is chosen. The monitor names no unit, and the owner takes
+// its numbers for meters.
+export const START_ROW_UNIT = 'm';
 export const UNIT_CHOICES = [
   { value: 'm', label: 'Meters' },
   { value: 'km', label: 'Kilometers' },

@@ -1,7 +1,7 @@
 // The workout or row that is running now: its events, sounds, screen lock and saving.
 // The screens show what this reports.
 import { START_SOUND } from './core/data-format.js';
-import { createRow, makeRowSteps, newActiveRow, newRowReview } from './core/rowing.js';
+import { createRow, makeRowSteps, newActiveRow, newRowReview, START_ROW_UNIT } from './core/rowing.js';
 import { createSession, newReview } from './core/results.js';
 import {
   mainAction, makePlan, makeSteps, newActive, nextSounds, pauseWhereSeen, sessionState,
@@ -185,7 +185,7 @@ export function createLiveSession({
 
     // The finish screens
 
-    review: () => active.review ?? (isRow() ? newRowReview(settings.rowUnit) : newReview(active.plan, steps, state().records)),
+    review: () => active.review ?? (isRow() ? newRowReview(settings.rowUnit ?? START_ROW_UNIT) : newReview(active.plan, steps, state().records)),
     saveReview(review) {
       active = { ...active, review };
       return save();

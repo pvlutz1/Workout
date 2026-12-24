@@ -23,7 +23,8 @@ export function rowFields({ review: first, outcome, onchange }) {
     onbad: () => change({ distance: null }),
   });
 
-  // Asked until it has been answered once, and remembered from then on.
+  // Remembered once it is changed. Only a row left unfinished in a version
+  // before 1.1.0 can still have no unit.
   const unitArea = make('div');
   const unitProblem = make('p', { class: 'field-problem', role: 'alert' });
   function showUnit() {

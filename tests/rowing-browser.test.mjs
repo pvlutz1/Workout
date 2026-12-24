@@ -50,9 +50,7 @@ test('2,000 m in 8:00 shows its split and stroke rate, and is saved', options, a
   await tap('Stop');
   await heading('Row done');
   await fill('Distance', '2,000');
-  await tap('Save row');
-  await page.getByText('Choose the unit that the monitor shows.').waitFor();
-  await tap('Meters');
+  assert.equal(await page.locator('.chip[data-key="unit-m"]').getAttribute('aria-pressed'), 'true');
   await fill('Count (strokes)', '240');
   await page.getByText('2:00.0 per 500 m').waitFor();
   await page.getByText('30 strokes per minute').waitFor();
@@ -65,13 +63,13 @@ test('2,000 m in 8:00 shows its split and stroke rate, and is saved', options, a
   }
   await page.goto(`${address}#today`);
   await page.getByText('This week: 1 row, 8 min.').waitFor();
+  assert.equal(await page.locator('.week-number').textContent(), '8');
   assert.deepEqual(errors, []);
 });
 
 test('a faster 500 m replaces the best, a slower one and 480 m do not', options, async () => {
   await openRow();
   await rowFor('500 m', 120);
-  await tap('Meters');
   await fill('Distance', '500');
   await save();
   const again = async (seconds, distance, expected) => {

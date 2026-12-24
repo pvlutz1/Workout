@@ -2,7 +2,7 @@ import { isBackupDue } from '../core/backup.js';
 import { findExercises } from '../core/library.js';
 import { formatMiles } from '../core/format.js';
 import { lastDone, sortSessions, thisWeek } from '../core/results.js';
-import { estimateSec, formatEstimate, isReady, sortWorkouts } from '../core/workout.js';
+import { estimateSec, formatEstimate, isReady, itemName, sortWorkouts } from '../core/workout.js';
 import { openModeMessage } from '../core/open-mode.js';
 import { make } from '../dom.js';
 import { icon } from '../icons.js';
@@ -42,15 +42,28 @@ export const todayScreen = (store, drafts, live) => async () => {
     busy = true;
     startWorkout(store, live, problem, { workout, workoutId: workout.id, isSaved: true }).finally(() => { busy = false; });
   };
-  // One filled button to a card: the workout used last.
-  const startRow = (workout, index) => make('li', { class: 'row-with-button' },
+  const startRow = (workout) => make('li', { class: 'row-with-button' },
     make('span', {},
       make('span', { class: 'row-name' }, workout.name),
       make('span', { class: 'row-detail' }, formatEstimate(estimateSec(workout)))),
     make('button', {
-      type: 'button', class: index === 0 ? 'small-button main' : 'small-button', 'aria-label': `Start ${workout.name}`, onclick: () => start(workout),
+      type: 'button', class: 'small-button', 'aria-label': `Start ${workout.name}`, onclick: () => start(workout),
     }, 'Start'));
-  const exercises = findExercises(await store.readExercises(), {});
+  const allExercises = await store.readExercises();
+  const exercises = findExercises(allExercises, {});
+  // The workout used last gets the large card.
+  const [first, ...others] = toStart;
+  const movesOf = ({ blocks }) =>
+    [...new Set(blocks.flatMap(({ items }) => items.map((item) => itemName(item, allExercises))))].join(', ');
+  const featured = first ? make('section', { class: 'feature' },
+    make('img', { class: 'feature-art', src: 'icons/kettlebell.svg', alt: '' }),
+    make('p', {}, done.has(first.id) ? 'Go again' : 'Ready to go'),
+    make('h2', {}, first.name),
+    make('p', { class: 'length' }, formatEstimate(estimateSec(first))),
+    make('p', { class: 'feature-moves' }, movesOf(first)),
+    make('button', { type: 'button', class: 'small-button main', 'aria-label': `Start ${first.name}`, onclick: () => start(first) },
+      icon('play'), 'Start')) : null;
+  const weekSec = week.seconds + rowWeek.seconds + runWeek.runs.reduce((sum, { runSec }) => sum + runSec, 0);
   const openMode = openModeMessage(isStandalone());
   const backupDue = isBackupDue(await store.readSettings(), new Date().toISOString());
   return {
@@ -58,16 +71,20 @@ export const todayScreen = (store, drafts, live) => async () => {
       make('header', { class: 'title-row' },
         title('Today'),
         make('a', { class: 'gear', href: '#settings', 'aria-label': 'Settings' }, icon('gear'))),
+      make('p', { class: 'week-line' },
+        make('span', { class: 'week-number' }, String(Math.round(weekSec / 60))), ' ',
+        make('span', {}, 'minutes of training', make('br'), 'this week')),
       openMode ? make('p', { class: 'banner' }, openMode) : null,
       backupDue ? make('p', { class: 'banner' },
         'Your latest changes aren\'t in a backup. ',
         make('a', { href: '#settings' }, 'Back up now')) : null,
       unfinished,
+      problem,
+      featured,
       make('section', {},
-        make('h2', {}, toStart.length > 0 ? 'Start a workout' : 'Workouts'),
-        problem,
-        toStart.length > 0
-          ? make('ul', { class: 'rows' }, toStart.map(startRow))
+        make('h2', {}, others.length > 0 ? 'More workouts' : 'Workouts'),
+        others.length > 0
+          ? make('ul', { class: 'rows' }, others.map(startRow))
           : make('p', {}, saved === 0 ? 'Build a workout and save it to use again.' : `${saved} saved workout${saved === 1 ? '' : 's'}.`),
         make('a', { class: toStart.length > 0 ? 'button secondary' : 'button', href: '#workouts/new' }, newWorkoutText(drafts)),
         saved > 0 ? make('a', { class: 'button secondary', href: '#workouts' }, 'See saved workouts') : null),
