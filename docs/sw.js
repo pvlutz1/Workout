@@ -4,18 +4,19 @@
 
 // Written by tools/build-offline.mjs. Don't change these by hand.
 // <files>
-const BUILD = '1.1.0-368cb128';
+const BUILD = '1.1.0-d9810bf3';
 const FILES = {
   'app.webmanifest': 'sha256-W/Fx9FPvs628Bl8IfPB5ABr/E2uIJz2gFyASU93xzeE=',
-  'css/app.css': 'sha256-gWU+1mN8EV+nAe79n8Ct0SSJg65TNn48H5rR9UydkIM=',
+  'css/app.css': 'sha256-vHaHRe0sgK0FuI6nvqFdl9gzfh1vxqtSWMm3ZLaGLf4=',
   'icons/icon-192.png': 'sha256-J5qZBe+EH3ul5daSJGUbdqSKDkLCNcuEczHvDt7XKTI=',
   'icons/icon-512.png': 'sha256-UQ420fOBvN1VwRNY1QaEw1zdIUtF0q/KE4J4e5Av5GI=',
   'icons/kettlebell-180.png': 'sha256-j4faHYhgrJg5uhd9yr1JTxs9hJZhmtWZbjZgmYaZ1+E=',
   'icons/kettlebell.svg': 'sha256-J7qh8/zLuJvSqmUQwlVGIhK3ji7ahAx7QHRkfxid2l4=',
-  'index.html': 'sha256-lzN1XdnKLLFFWVDHBCb3CEvEKStOQoWzffhjgzC8Agc=',
-  'js/app.js': 'sha256-wSQNDH0pQfmenHt4BwwkNcE1HBsv8hjrPhr+Oqj7eWE=',
+  'index.html': 'sha256-Uq28rkIhBlSj52s5N06uLPBXQ9ZMXm6joAwRSnBVwLw=',
+  'js/app.js': 'sha256-8Y+NR2QOWw0qncSkoi8hK0+75+xJ7TuUHCC3Zazdszg=',
   'js/core/ask-claude.js': 'sha256-P12vPBiIb/1IR2/ICz6I/wAKZoOV5P/QYmfBNsfDHBo=',
   'js/core/backup.js': 'sha256-K88k+LvhahThw9yNW5B5VMcVYQ60WZSdS5IwK9Ld998=',
+  'js/core/beep-track.js': 'sha256-vEagtja+7IK7wWALkKn+34/v6hAZfkEkeXKhjxmDXLY=',
   'js/core/charts.js': 'sha256-SZp18s4dvwOhAFGIkScNJjk/nx2R9lodPxgHoePdHqI=',
   'js/core/data-format.js': 'sha256-S82Qk29bntY4GzSgLBceG/jiUKfD3XGQXXweL82Hp38=',
   'js/core/days.js': 'sha256-ZvZ5xAVzlYow7C+VuOsCqpguYcuMooSa1iY6t9/Fre4=',
@@ -71,6 +72,7 @@ const FILES = {
   'js/screens/runs.js': 'sha256-R2oafIzKuVh871R+AU185Hi+PIEUkisieQ3Cft1vIdc=',
   'js/screens/sessions.js': 'sha256-wF6hJa4VT2vNxEOn8PDv5u90sYgUeKz4Dbw55xCi1XQ=',
   'js/screens/settings.js': 'sha256-vVTBV3Cw4zHqVxjd64vjgUE2ivf5mE4t0DiclVlp4oY=',
+  'js/screens/sound-ways.js': 'sha256-/KnCiSQutwjgwUruiixboydZOzQHxWmc0dHR6f16Yp8=',
   'js/screens/start-workout.js': 'sha256-IAmR4rAKiypX3cI7k6ml6gVGca6l8inBJabtlPh1J/M=',
   'js/screens/timer-test.js': 'sha256-4kH7wQmdLtj3iIl+/OqCG7YASpx6ss0OjjyPIpk/sC0=',
   'js/screens/today.js': 'sha256-82VIF2VKyZmiQNYkno8Y3yYm0Rkp4mXyJo++Db5ufQ4=',

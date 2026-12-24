@@ -24,6 +24,7 @@ import { runImportScreen } from './screens/run-import.js';
 import { runScreen, runsScreen } from './screens/runs.js';
 import { sessionScreen } from './screens/sessions.js';
 import { settingsScreen } from './screens/settings.js';
+import { setUpSoundWays } from './screens/sound-ways.js';
 import { setUpTimerTest } from './screens/timer-test.js';
 import { todayScreen } from './screens/today.js';
 import { workoutsScreen } from './screens/workouts.js';
@@ -42,6 +43,7 @@ const testsPage = document.getElementById('tests-page');
 // The milestone 2 tests are written out in index.html, not built by script.
 setUpRunTest();
 const timerTest = setUpTimerTest();
+const soundWays = setUpSoundWays();
 document.getElementById('tests-back').addEventListener('click', () => goBack('settings'));
 
 function testsScreen() {
@@ -53,6 +55,7 @@ function testsScreen() {
     content: '',
     onLeave() {
       timerTest.stopEarly();
+      soundWays.stopEarly();
       testsPage.hidden = true;
       page.hidden = false;
     },

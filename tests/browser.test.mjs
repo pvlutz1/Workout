@@ -178,6 +178,24 @@ test('a failed delete at the bottom of a page shows its message on the screen', 
   assert.ok(problem.y > 0 && problem.y < 844);
 });
 
+test('each way to beep over music runs and reports what it did', options, async () => {
+  await openSettings();
+  await tap('Open the tests', 'link');
+  for (const [name, reached] of [['1: sound engine', /Sound reached [1-9]\d* of/], ['2: sound track', /Sound reached [1-9]\d* of/], ['3: voice', /Spoke \d+ times/]]) {
+    await tap(`Start way ${name}`);
+    await page.waitForTimeout(2500);
+    await tap('Stop');
+    await page.getByText(`Way ${name} is done`).waitFor();
+    await page.locator('#sound-ways .note').filter({ hasText: reached }).last().waitFor();
+  }
+  await tap('Start way 1: sound engine');
+  await tap('Settings');
+  await heading('Settings');
+  await tap('Open the tests', 'link');
+  await page.getByText('Way 1: sound engine is done').waitFor();
+  assert.deepEqual(errors, []);
+});
+
 test('leaving the tests stops the timer', options, async () => {
   await openSettings();
   await tap('Open the tests', 'link');
