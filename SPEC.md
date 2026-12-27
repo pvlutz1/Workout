@@ -58,7 +58,7 @@ SPEC.md  CLAUDE.md
 
 **Rules**
 
-- No runtime dependencies, and no requests to other websites except to `ntfy.sh` for the widget (section 9c). A content security policy in `index.html` enforces this.
+- No runtime dependencies, and no requests to other websites except to `firestore.googleapis.com` for the widget (section 9c). A content security policy in `index.html` enforces this.
 - Use relative links, because the site lives at `https://USERNAME.github.io/REPOSITORY/`.
 - All sites under the same `USERNAME.github.io` share browser storage. Prefix the database and cache names with `workout-site-`.
 - Calculations (timers, splits, GPX, records) live in `js/core/` and are tested without a browser.
@@ -343,7 +343,9 @@ Details, all **[my call]**:
 
 Chosen by the owner on 27 December 2026: every workout finished on the site, whatever its type, shows on their iPhone widget, which starts empty each Monday. The widget is made in the Claude app and isn't in this repository. The details below are **[my call]**.
 
-- A widget can't read the site's storage, so the site posts a message to a private place on `ntfy.sh`, and the widget reads it there. That service is free, needs no account and forgets a message after 12 hours. The name of the place is the **widget code**. Whoever knows it can read and write there, so it is long and random, and never in this repository. The owner pastes it once in Settings.
+- A widget can't read the site's storage, so the site writes a message to one document in the owner's own free Firebase project, and the widget reads it there. The owner chose this on 27 December 2026, because version 1.2.0 used `ntfy.sh`, which had just begun to refuse messages from websites.
+- The **widget code** is `project/name`: the project's ID and the name of the document. Whoever knows it can read and write that document, so the name is long and random, and never in this repository. The owner pastes the code once in Settings. The project's rules allow that one document, with one text of under 4,000 letters, and nothing else. No password or key is involved.
+- The document stays until the next message replaces it. **Disconnect** deletes it.
 - **What is sent:** the kind (`kettlebell`, `bodyweight`, `row`, `run`) and the date of each entry of this week and last week, the number of entries in each of the last 54 weeks, and when the data last changed. No names, reps, times, distances, notes or routes. A workout is `kettlebell` if any of its movements uses one. Settings says all this.
 - **Everything in History counts**, also a workout that was ended early and saved. Correcting, deleting and importing are followed.
 - **When:** after each saved change, and when the site is opened, shown again or back online, if something is new or the last message is over 3 hours old. Each message holds everything, so a lost one is made good by the next. A failure never stops or delays saving.
@@ -355,7 +357,7 @@ Chosen by the owner on 27 December 2026: every workout finished on the site, wha
 { "v": 1, "at": "2026-12-27T18:00:00.000Z", "weeks": { "2026-12-21": 3 }, "days": [["2026-12-22", "kettlebell"], ["2026-12-27", "run"]] }
 ```
 
-`weeks` is keyed by its Monday. Changing this format means changing the widget as well.
+`weeks` is keyed by its Monday. It is stored as text in the field `message`. Changing this format means changing the widget as well.
 
 ## 10. Data model
 

@@ -1,11 +1,10 @@
-// Sends the list of finished workouts to ntfy.sh, where the owner's widget
-// reads it (SPEC.md section 9c). Every message holds the whole list, so one
+// Sends the list of finished workouts to the owner's own Firebase project,
+// where their widget reads it (SPEC.md section 9c). Every message holds the whole list, so one
 // that gets lost is made good by the next.
-import { widgetMessage } from './core/widget.js';
+import { widgetMessage, widgetRequest } from './core/widget.js';
 import { dayOf } from './core/days.js';
 
-const ADDRESS = 'https://ntfy.sh/';
-// ntfy.sh forgets a message after 12 hours, so opening the site sends it again.
+// Another copy of the site may have written over it, so opening the site sends it again.
 const AGAIN_AFTER_MS = 3 * 60 * 60 * 1000;
 const GIVE_UP_AFTER_MS = 15000;
 // Only notes when it was sent, so it isn't saved data and not in backups.
@@ -32,6 +31,16 @@ export function createWidgetLink({
     }
   }
 
+  // Plain text needs no permission request first, and keepalive lets it finish
+  // while the site closes.
+  async function put(code, message) {
+    const { url, body } = widgetRequest(code, message);
+    const answer = await send(url, {
+      method: 'POST', body, keepalive: true, credentials: 'omit', signal: AbortSignal.timeout(GIVE_UP_AFTER_MS),
+    });
+    if (!answer.ok) throw new Error(`The widget message was refused: ${answer.status}`);
+  }
+
   // Returns 'off', 'empty' (nothing was ever saved here), 'sent' or 'failed'.
   async function sendNow() {
     const { widgetCode: code, lastChangeAt } = await store.readSettings();
@@ -40,13 +49,7 @@ export function createWidgetLink({
     try {
       const today = dayOf({ startedAt: now().toISOString(), timeZone: timeZone() });
       const message = widgetMessage(await store.readFinished(), lastChangeAt, today);
-      // Plain text needs no permission request first. firebase=no keeps ntfy.sh
-      // from passing it on, and keepalive lets it finish while the site closes.
-      const answer = await send(`${ADDRESS}${code}?firebase=no`, {
-        method: 'POST', body: JSON.stringify(message), keepalive: true, credentials: 'omit',
-        signal: AbortSignal.timeout(GIVE_UP_AFTER_MS),
-      });
-      if (!answer.ok) return 'failed';
+      await put(code, message);
       noteSent({ code, changedAt: lastChangeAt, sentAt: now().toISOString() });
       return 'sent';
     } catch (error) {
@@ -57,6 +60,17 @@ export function createWidgetLink({
 
   return {
     sendNow,
+    // Takes the message away again. Returns whether that worked.
+    async remove(code) {
+      try {
+        await put(code, null);
+        noteSent(null);
+        return true;
+      } catch (error) {
+        console.warn(error);
+        return false;
+      }
+    },
     // Sends if there is something new, or the last message is getting old.
     async sendIfDue() {
       const { widgetCode: code, lastChangeAt } = await store.readSettings();

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { isWidgetCode, widgetMessage } from '../docs/js/core/widget.js';
+import { isWidgetCode, widgetMessage, widgetRequest } from '../docs/js/core/widget.js';
 import { createStore } from '../docs/js/data/store.js';
 import { createWidgetLink } from '../docs/js/widget-link.js';
 import { finishedRow, finishedWorkout, memoryDatabase, NO_WEIGHT, planItem, slotsWorkout } from './helpers.mjs';
 
-const CODE = 'made-up-code-for-tests-only';
+const CODE = 'made-up-project/made-up-name-for-tests-only';
 const CHANGED = '2026-12-27T18:00:00.000Z';
 const pullUps = (id, startedAt, changes) => finishedWorkout({
   id, startedAt, results: [], blocks: [{ id: 'b1', items: [planItem('Pull-Up', { load: NO_WEIGHT, equipment: ['pullupBar'] })] }], ...changes,
@@ -49,9 +49,9 @@ test('years of daily training still fit in one message', () => {
   assert.ok(JSON.stringify(message).length < 3000);
 });
 
-test('a code is long and holds only letters, digits, dashes and underscores', () => {
+test('a code is long and names a project and a document', () => {
   assert.ok(isWidgetCode(CODE));
-  for (const wrong of ['', 'short', `${CODE} `, `${CODE}/x`, `${CODE}?a=b`, 'a'.repeat(65), null, 5]) assert.equal(isWidgetCode(wrong), false);
+  for (const wrong of ['', 'short', `${CODE} `, `${CODE}/x`, `${CODE}?a=b`, 'made-up-name-for-tests-only', '../made-up-name-for-tests-only', 'project/short', null, 5]) assert.equal(isWidgetCode(wrong), false);
 });
 
 let store;
@@ -75,6 +75,7 @@ beforeEach(async () => {
     },
   });
 });
+const sentIn = ({ body }) => JSON.parse(JSON.parse(body).writes[0].update.fields.message.stringValue);
 const finish = (id) => store.finishActive(() => swings(id, time));
 
 test('sends nothing without a code, and nothing from a copy with no saved data', async () => {
@@ -92,13 +93,13 @@ test('sends each change once, and again when the message is getting old', async 
   await store.changeWidgetCode(CODE);
   await finish('s1');
   assert.equal(await link.sendIfDue(), 'sent');
-  assert.equal(requests[0].url, `https://ntfy.sh/${CODE}?firebase=no`);
-  assert.equal(JSON.parse(requests[0].body).at, time);
+  assert.equal(requests[0].url, 'https://firestore.googleapis.com/v1/projects/made-up-project/databases/(default)/documents:commit');
+  assert.equal(sentIn(requests[0]).at, time);
   assert.equal(await link.sendIfDue(), 'off');
   time = '2026-12-27T19:00:00.000Z';
   await finish('s2');
   assert.equal(await link.sendIfDue(), 'sent');
-  assert.equal(JSON.parse(requests[1].body).weeks['2026-12-21'], 2);
+  assert.equal(sentIn(requests[1]).weeks['2026-12-21'], 2);
   time = '2026-12-27T22:30:00.000Z';
   assert.equal(await link.sendIfDue(), 'sent');
   assert.equal(link.lastSentAt(CODE), time);
@@ -115,6 +116,15 @@ test('a failure is not taken for sent, so the next try sends it', async () => {
   assert.equal(link.lastSentAt(CODE), null);
   answer = async () => ({ ok: true });
   assert.equal(await link.sendIfDue(), 'sent');
+});
+
+test('disconnecting removes the document, and says when that failed', async () => {
+  assert.equal(await link.remove(CODE), true);
+  const document = 'projects/made-up-project/databases/(default)/documents/widget/made-up-name-for-tests-only';
+  assert.deepEqual(JSON.parse(requests[0].body), { writes: [{ delete: document }] });
+  assert.equal(JSON.parse(widgetRequest(CODE, {}).body).writes[0].update.name, document);
+  answer = async () => ({ ok: false, status: 403 });
+  assert.equal(await link.remove(CODE), false);
 });
 
 test('the store says when something was saved, and the code does not count as a change', async () => {

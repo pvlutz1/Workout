@@ -118,6 +118,13 @@ test('reads a backup from version 6, which had no widget code', () => {
   assert.deepEqual(readBackup(JSON.stringify(old)).stores, data);
 });
 
+test('a backup from version 7 loses its widget code, which was for another service', () => {
+  const old = JSON.parse(text());
+  old.schemaVersion = 7;
+  old.stores.settings[0].widgetCode = 'a-code-of-the-older-kind';
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, data);
+});
+
 test('an unfinished workout stays out of backups', () => {
   assert.equal('active' in makeBackup({ ...data, active: [{ id: 'active' }] }, DAY_2).stores, false);
 });
