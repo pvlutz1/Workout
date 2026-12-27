@@ -5,6 +5,7 @@ import { areEvents, areResults, isDuration, isEffort, isPlan } from './results.j
 import { isRoute } from './route.js';
 import { isRowUnit, ROW_FIELDS } from './rowing.js';
 import { RUN_FIELDS } from './runs.js';
+import { isWidgetCodeOrNull } from './widget.js';
 import { areBlocks } from './workout.js';
 
 const FORMAT = 'workout-site-backup';
@@ -81,6 +82,7 @@ const STORE_FIELDS = {
     lastBackupAt: isTimeOrNull,
     sound: (value) => isObject(value) && SOUND_MODES.includes(value.mode) && VOLUMES.includes(value.volume),
     rowUnit: isRowUnit,
+    widgetCode: isWidgetCodeOrNull,
   },
 };
 
@@ -101,6 +103,7 @@ const UPGRADES = [
       ? stores.settings.map((record) => (isObject(record?.sound) ? { ...record, sound: { ...record.sound, mode: START_SOUND.mode } } : record))
       : stores.settings,
   }),
+  (stores) => ({ ...stores, settings: withSetting(stores.settings, { widgetCode: null }) }),
 ];
 
 function isGoodStore(store, records) {

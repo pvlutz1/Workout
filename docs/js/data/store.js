@@ -16,13 +16,14 @@ import { STARTER_DATE, STARTER_LIBRARY } from './starter-library.js';
 
 const newSettings = (now) => ({
   id: SETTINGS_ID, createdAt: now, updatedAt: now, firstChangeAt: null, lastChangeAt: null, lastBackupAt: null,
-  sound: START_SOUND, rowUnit: null,
+  sound: START_SOUND, rowUnit: null, widgetCode: null,
 });
 
 export function createStore({
   database,
   now = () => new Date().toISOString(),
   newId = () => crypto.randomUUID(),
+  onChange = () => {}, // called after every saved change
 }) {
   const starterUpdate = (exercises) => planStarterUpdate(exercises, STARTER_LIBRARY, STARTER_DATE);
   const settingsIn = (data) => data.settings[0] ?? newSettings(now());
@@ -36,6 +37,7 @@ export function createStore({
       ...records,
       settings: [{ ...settings, firstChangeAt: settings.firstChangeAt ?? time, lastChangeAt: time, updatedAt: time }],
     }, options);
+    onChange();
   }
 
   // change gets the saved record, if any, and every record of its store.
@@ -76,6 +78,12 @@ export function createStore({
 
     correctSession: (id, review) => saveIn('sessions')(id, (session) => correctSession(session, review, now())),
     deleteSession: async (id) => saveChange(await database.readAll(), {}, { remove: { sessions: [id] } }),
+
+    // Everything that was done, for the widget.
+    async readFinished() {
+      const { sessions, rows, runs } = await database.readAll();
+      return { sessions, rows, runs };
+    },
 
     readRows: async () => (await database.readAll()).rows,
     correctRow: (id, review) => saveIn('rows')(id, (row) => correctRow(row, review, now())),
@@ -132,6 +140,11 @@ export function createStore({
     async changeRowUnit(rowUnit) {
       const settings = settingsIn(await database.readAll());
       await database.save({ settings: [{ ...settings, rowUnit, updatedAt: now() }] });
+    },
+
+    async changeWidgetCode(widgetCode) {
+      const settings = settingsIn(await database.readAll());
+      await database.save({ settings: [{ ...settings, widgetCode, updatedAt: now() }] });
     },
 
     makeBackup: async () => makeBackup(await database.readAll({ withRoutes: true }), now()),

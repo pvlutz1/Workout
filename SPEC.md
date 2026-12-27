@@ -12,7 +12,7 @@ A personal workout website for one person, used mainly from an iPhone Home Scree
 
 ### Fixed limits
 
-- Free to host. No Mac, no Apple developer program, no server, no accounts.
+- Free to host. No Mac, no Apple developer program, no server of our own, no accounts. One free outside service, only for the widget: section 9c.
 - All data stays in the browser on the phone, with export and import of everything from the first version that saves data (milestone 3).
 - Works offline after the first load (milestone 8).
 - The code is public. No workout data, real GPX files, names, email addresses or locations go in the repository.
@@ -58,7 +58,7 @@ SPEC.md  CLAUDE.md
 
 **Rules**
 
-- No runtime dependencies and no requests to other websites. A content security policy in `index.html` enforces this.
+- No runtime dependencies, and no requests to other websites except to `ntfy.sh` for the widget (section 9c). A content security policy in `index.html` enforces this.
 - Use relative links, because the site lives at `https://USERNAME.github.io/REPOSITORY/`.
 - All sites under the same `USERNAME.github.io` share browser storage. Prefix the database and cache names with `workout-site-`.
 - Calculations (timers, splits, GPX, records) live in `js/core/` and are tested without a browser.
@@ -152,7 +152,7 @@ CIRCUIT                           4:00 on, 1:00 break
 
 ### 3.8 Settings
 
-Export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, restore deleted exercises and workouts, app version, whether the site is stored for offline use, and **Check for an update**. There is one look, so there is no theme setting.
+Connect or disconnect the widget (section 9c), export backup, import backup, last backup date, sound mode and volume, sound test, screen-on test, rower distance unit, restore deleted exercises and workouts, app version, whether the site is stored for offline use, and **Check for an update**. There is one look, so there is no theme setting.
 
 ### 3.9 Ask Claude for a workout
 
@@ -339,6 +339,24 @@ Details, all **[my call]**:
 - The part that updates the site (`js/offline.js`) loads apart from the rest, so a version that doesn't start can still be replaced.
 - Saved data is not part of this. An update never touches it, except for a tested upgrade step.
 
+## 9c. The owner's widget
+
+Chosen by the owner on 27 December 2026: every workout finished on the site, whatever its type, shows on their iPhone widget, which starts empty each Monday. The widget is made in the Claude app and isn't in this repository. The details below are **[my call]**.
+
+- A widget can't read the site's storage, so the site posts a message to a private place on `ntfy.sh`, and the widget reads it there. That service is free, needs no account and forgets a message after 12 hours. The name of the place is the **widget code**. Whoever knows it can read and write there, so it is long and random, and never in this repository. The owner pastes it once in Settings.
+- **What is sent:** the kind (`kettlebell`, `bodyweight`, `row`, `run`) and the date of each entry of this week and last week, the number of entries in each of the last 54 weeks, and when the data last changed. No names, reps, times, distances, notes or routes. A workout is `kettlebell` if any of its movements uses one. Settings says all this.
+- **Everything in History counts**, also a workout that was ended early and saved. Correcting, deleting and importing are followed.
+- **When:** after each saved change, and when the site is opened, shown again or back online, if something is new or the last message is over 3 hours old. Each message holds everything, so a lost one is made good by the next. A failure never stops or delays saving.
+- **Two copies of the site:** the widget keeps the message whose data changed last, so an old backup opened on the laptop doesn't win. A change made in that copy would, so disconnect the widget there.
+- A copy with no saved data, such as the site in Safari, sends nothing.
+- The widget looks about every 30 minutes, when iOS lets it, or at once with its refresh button.
+
+```json
+{ "v": 1, "at": "2026-12-27T18:00:00.000Z", "weeks": { "2026-12-21": 3 }, "days": [["2026-12-22", "kettlebell"], ["2026-12-27", "run"]] }
+```
+
+`weeks` is keyed by its Monday. Changing this format means changing the widget as well.
+
 ## 10. Data model
 
 Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` and `updatedAt` (UTC, ISO 8601). Distances are in meters and durations in seconds. Weights keep their unit. Miles and paces are worked out for display only.
@@ -351,7 +369,7 @@ Stored in IndexedDB as plain records. Every record has `id` (UUID), `createdAt` 
 | `rows` | `startedAt`, `timeZone`, `pieceType`, `targetMeters` or `targetSec`, `durationSec` (without pauses and the countdown), `pausedSec`, `distanceMeters`, `strokes`, `strokeRate`, `resistance`, `note` |
 | `runs` | `startedAt`, `timeZone`, `source` (`gpx` or `manual`), `distanceMeters`, `runSec`, `elapsedSec`, `gps` (distance and run time from GPS points alone), `original` (numbers before correction, or null), `bests` (fastest seconds for `mile`, `5k` and `10k` inside the run, or null; worked out again from the route when the run is corrected), `droppedPoints`, `note`. A hand-entered run has no `gps` or `elapsedSec`, and starts at noon because only its day is known |
 | `routes` | `runId` (also its `id`), `segments[]`, each a list of `[secondsFromStart, latitude, longitude, elevation]` |
-| `settings` | One record: `sound` (`mode` and `volume`), `rowUnit` (`m`, `km`, `mi`, or null until it is chosen), and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
+| `settings` | One record: `sound` (`mode` and `volume`), `rowUnit` (`m`, `km`, `mi`, or null until it is chosen), `widgetCode` (or null), and `firstChangeAt`, `lastChangeAt` and `lastBackupAt` for the backup reminder |
 | `active` | The unfinished session or row, if any. Not exported |
 
 A block:
@@ -427,6 +445,8 @@ Other loads are `{ "kind": "none" }` and `{ "kind": "band", "label": "green" }`.
 | Duplicate | "Already imported: 5.02 mi on Dec 20" |
 | Impossible entry | A message beside the field, such as "Time must be more than zero" |
 | Backup can't be read | "This isn't a workout backup, or it is damaged. Nothing was changed." |
+| Wrong widget code | "This isn't a widget code. Copy the whole code and paste it here." |
+| Widget message not sent | "It couldn't be sent. Check your connection. The site tries again the next time you open it." |
 | Storage full or failed | "This wasn't saved." The entry stays on screen, with **Try again** and **Export backup** |
 | Screen may turn off | The banner in section 6 |
 | New version ready | "Update ready" with **Update now**. Never shown or applied during a session. Closing and opening the site also brings the new version |
@@ -511,6 +531,12 @@ After being sent these checks, the owner said that it looks good, without naming
 - [x] After one online load, in airplane mode with the site force-closed, it opens, plays and logs a workout, and imports a GPX file from the iPhone.
 - [ ] A new version installs through "Update ready" and keeps all data.
 - [x] A backup restores fully on the laptop's browser.
+
+### 9. Widget
+
+- [ ] After pasting the widget code and tapping **Connect**, Settings shows "Last sent", and the widget shows this week's workouts after a refresh.
+- [ ] A workout, row or run saved on the site appears on the widget.
+- [ ] On Monday the widget starts empty, and the month and year still count the week before.
 
 ## 13. Owner's steps for milestone 1
 
