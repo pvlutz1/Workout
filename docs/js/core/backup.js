@@ -104,6 +104,13 @@ const UPGRADES = [
       : stores.settings,
   }),
   (stores) => ({ ...stores, settings: withSetting(stores.settings, { widgetCode: null }) }),
+  // Codes of version 1.2.0 were for a service that turned out to refuse websites.
+  (stores) => ({
+    ...stores,
+    settings: Array.isArray(stores.settings)
+      ? stores.settings.map((record) => (isObject(record) ? { ...record, widgetCode: null } : record))
+      : stores.settings,
+  }),
 ];
 
 function isGoodStore(store, records) {

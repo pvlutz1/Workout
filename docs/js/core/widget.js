@@ -5,15 +5,26 @@ import { addDays, dayOf, mondayOf } from './days.js';
 
 const VERSION = 1;
 const WEEKS = 54; // a year and a bit, for the widget's count of the year
-const MOST_DAYS = 40; // keeps the message far below the 4,096 bytes ntfy.sh takes
+const MOST_DAYS = 40; // keeps the message far below the 4,000 letters the database takes
 
-// The code is the name of the place on ntfy.sh. Whoever knows it can read and
-// write there, so it is long and never in this repository.
-export const isWidgetCode = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(value);
+// The code is the owner's Firebase project and the name of the one document in
+// it, as project/name. Whoever knows it can read and write there, so the name is
+// long and never in this repository.
+export const isWidgetCode = (value) => typeof value === 'string' && /^[a-z][a-z0-9-]{4,28}[a-z0-9]\/[A-Za-z0-9_-]{20,64}$/.test(value);
 export const isWidgetCodeOrNull = (value) => value === null || isWidgetCode(value);
 
 const usesKettlebell = ({ plan }) => plan.blocks.some(({ items }) => items.some(({ load, equipment }) =>
   load?.kind === 'kettlebell' || (equipment ?? []).includes('kettlebell')));
+
+// The request that puts the message there, or removes it when it is null.
+export function widgetRequest(code, message) {
+  const [project, name] = code.split('/');
+  const database = `projects/${project}/databases/(default)/documents`;
+  const document = `${database}/widget/${name}`;
+  const write = message === null ? { delete: document }
+    : { update: { name: document, fields: { message: { stringValue: JSON.stringify(message) } } } };
+  return { url: `https://firestore.googleapis.com/v1/${database}:commit`, body: JSON.stringify({ writes: [write] }) };
+}
 
 export function widgetMessage({ sessions, rows, runs }, changedAt, today) {
   const done = [

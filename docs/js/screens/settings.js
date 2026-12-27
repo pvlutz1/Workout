@@ -212,7 +212,7 @@ function widgetSection(store, widget, settings) {
   const area = make('div');
   const problem = make('div');
   const message = make('p', { role: 'status' });
-  const what = make('p', { class: 'muted' }, 'It sends the kind and the day of each workout, row and run, and how many you did each week, through ntfy.sh, a free service that keeps it for about 12 hours. Names, reps, times, distances, notes and routes stay on this phone.');
+  const what = make('p', { class: 'muted' }, 'It sends the kind and the day of each workout, row and run, and how many you did each week, to your own Firebase project at Google. Disconnect deletes it there. Names, reps, times, distances, notes and routes stay on this phone.');
 
   async function send() {
     message.textContent = 'Sending…';
@@ -235,7 +235,11 @@ function widgetSection(store, widget, settings) {
         const time = widget.lastSentAt(code);
         if (time) last.textContent = `Last sent: ${showDate(time)}`;
       }, 'button secondary'),
-      button('Disconnect', () => save(null), 'link quiet'));
+      button('Disconnect', async () => {
+        if (!await save(null)) return;
+        message.textContent = await widget.remove(code) ? 'Disconnected, and deleted at Google.'
+          : "Disconnected. What was sent couldn't be deleted at Google, because there was no connection.";
+      }, 'link quiet'));
   }
 
   function showForm() {

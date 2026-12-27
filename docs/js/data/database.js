@@ -62,6 +62,16 @@ const UPGRADES = [
       };
     };
   },
+  // Codes of version 1.2.0 were for a service that turned out to refuse
+  // websites. Coming from an older version there is no code yet, and the step
+  // above adds the field.
+  (database, transaction) => {
+    const settings = transaction.objectStore('settings');
+    const reading = settings.get(SETTINGS_ID);
+    reading.onsuccess = () => {
+      if (reading.result?.widgetCode) settings.put({ ...reading.result, widgetCode: null });
+    };
+  },
 ];
 export const DATABASE_VERSION = UPGRADES.length;
 
