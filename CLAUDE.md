@@ -2,7 +2,7 @@
 
 A personal, offline-capable workout website for one iPhone user. Static files, no server. Read `SPEC.md` before changing behavior: it holds the screens, data model, rules and milestone checks.
 
-**Status:** milestones 1 to 7 passed, and so did 4b (ask Claude for a workout) and the look (`SPEC.md` 3.10). Milestone 8 (history, charts and offline use), the last one, passed too, except for the first real use of **Update now**. Still open from 6: the unit on the rower's monitor, which the owner thinks is meters. The light look, new icon and meters as the starting unit (1.1.0) wait for an iPhone check. Beeps along with music work on the iPhone (`SPEC.md` section 6), and 1.1.1 makes that the normal setting. Update this line as milestones pass.
+**Status:** milestones 1 to 7 passed, and so did 4b (ask Claude for a workout) and the look (`SPEC.md` 3.10). Milestone 8 (history, charts and offline use), the last one, passed too, except for the first real use of **Update now**. Still open from 6: the unit on the rower's monitor, which the owner thinks is meters. The light look, new icon and meters as the starting unit (1.1.0) wait for an iPhone check. Beeps along with music work on the iPhone (`SPEC.md` section 6), and 1.1.1 makes that the normal setting. The widget connection (1.2.0, `SPEC.md` section 9c) waits for its iPhone check. Update this line as milestones pass.
 
 ## Commands
 
@@ -26,7 +26,7 @@ Needs Node 22 or later. There is nothing to install.
 ## Rules
 
 - **Public repository:** never commit names, email addresses, locations, real GPX files, backups or workout data. Test files use made-up routes. Commit with a GitHub `noreply` address.
-- **No outside code or requests at runtime:** no frameworks, CDNs, fonts, analytics or map tiles. Ask before adding a development-only package.
+- **No outside code or requests at runtime:** no frameworks, CDNs, fonts, analytics or map tiles. The one exception is the message to `ntfy.sh` for the owner's widget (`SPEC.md` section 9c). It holds only kinds, dates and counts, and the widget code is never committed. Ask before adding a development-only package.
 - **Relative links only.** The site is served from a subfolder. Prefix database and cache names with `workout-site-`.
 - **Timers** are worked out from saved timestamps. Never count ticks.
 - **History is a copy.** Logged sessions never read the live exercise library.

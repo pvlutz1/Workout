@@ -2,6 +2,7 @@ import { createDatabase } from './data/database.js';
 import { createDrafts } from './data/drafts.js';
 import { createStore } from './data/store.js';
 import { make } from './dom.js';
+import { createWidgetLink } from './widget-link.js';
 import { createLiveSession } from './live-session.js';
 import { goBack, startRouter } from './router.js';
 import { askClaudeScreen } from './screens/ask-claude.js';
@@ -29,13 +30,15 @@ import { todayScreen } from './screens/today.js';
 import { setUpVoiceTest } from './screens/voice-test.js';
 import { workoutsScreen } from './screens/workouts.js';
 
-const store = createStore({ database: createDatabase() });
+const store = createStore({ database: createDatabase(), onChange: () => tellWidget() });
 // Reading localStorage itself can fail, so it is only touched when used.
-const drafts = createDrafts({
+const storage = {
   getItem: (key) => localStorage.getItem(key),
   setItem: (key, value) => localStorage.setItem(key, value),
   removeItem: (key) => localStorage.removeItem(key),
-});
+};
+const drafts = createDrafts(storage);
+const widget = createWidgetLink({ store, storage });
 const live = createLiveSession({ store });
 const page = document.getElementById('page');
 const testsPage = document.getElementById('tests-page');
@@ -117,9 +120,21 @@ startRouter({
     [/^library\/new$/, afterStart(exerciseFormScreen(store))],
     [/^library\/([^/]+)\/edit$/, afterStart(exerciseFormScreen(store))],
     [/^library\/([^/]+)$/, afterStart(exerciseScreen(store))],
-    [/^settings$/, afterStart(settingsScreen(store, live))],
+    [/^settings$/, afterStart(settingsScreen(store, live, widget))],
     [/^settings\/tests$/, testsScreen],
   ],
+});
+
+// Tells the owner's widget what was done, if they connected one: after each
+// change, and when the site is opened, shown again or back online. It never
+// holds anything up, and a failure is made good the next time.
+function tellWidget() {
+  widget.sendIfDue().catch((error) => console.warn(error));
+}
+tellWidget();
+window.addEventListener('online', tellWidget);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') tellWidget();
 });
 
 // iPhones show the pressed look of a button only when the page listens for touches.

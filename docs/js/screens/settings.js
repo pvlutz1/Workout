@@ -1,6 +1,7 @@
 import { BackupError, describeBackup, readBackup } from '../core/backup.js';
 import { findExercises } from '../core/library.js';
 import { START_ROW_UNIT, UNIT_CHOICES } from '../core/rowing.js';
+import { isWidgetCode } from '../core/widget.js';
 import { sortWorkouts } from '../core/workout.js';
 import { button, make } from '../dom.js';
 import { checkForUpdate, isReadyOffline } from '../offline.js';
@@ -200,6 +201,69 @@ function rowingSection(store, live, { rowUnit }) {
     make('p', { class: 'muted' }, 'Rows you already saved keep their distance.'));
 }
 
+const SENT_WORDS = {
+  sent: 'Sent. The widget picks it up the next time it refreshes.',
+  empty: 'Connected. Nothing is sent yet, because nothing is saved here. If your workouts are missing, open the site from its Home Screen icon.',
+  failed: "It couldn't be sent. Check your connection. The site tries again the next time you open it.",
+};
+
+// The only part of the site that sends anything, so it says what and where.
+function widgetSection(store, widget, settings) {
+  const area = make('div');
+  const problem = make('div');
+  const message = make('p', { role: 'status' });
+  const what = make('p', { class: 'muted' }, 'It sends the kind and the day of each workout, row and run, and how many you did each week, through ntfy.sh, a free service that keeps it for about 12 hours. Names, reps, times, distances, notes and routes stay on this phone.');
+
+  async function send() {
+    message.textContent = 'Sending…';
+    message.textContent = SENT_WORDS[await widget.sendNow()] ?? '';
+  }
+  const save = (code) => trySave(store, problem, async () => {
+    await store.changeWidgetCode(code);
+    message.textContent = '';
+    show(code);
+  });
+
+  function showConnected(code) {
+    const sentAt = widget.lastSentAt(code);
+    const last = make('p', { class: 'muted' }, sentAt ? `Last sent: ${showDate(sentAt)}` : 'Nothing has been sent yet.');
+    area.replaceChildren(
+      make('p', {}, 'Your widget is connected. It gets every workout, row and run you save.'),
+      last,
+      button('Send now', async () => {
+        await send();
+        const time = widget.lastSentAt(code);
+        if (time) last.textContent = `Last sent: ${showDate(time)}`;
+      }, 'button secondary'),
+      button('Disconnect', () => save(null), 'link quiet'));
+  }
+
+  function showForm() {
+    const input = make('input', {
+      id: 'widget-code', type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false',
+      'aria-describedby': 'widget-code-problem',
+    });
+    const wrong = make('p', { id: 'widget-code-problem', class: 'field-problem', role: 'alert' });
+    area.replaceChildren(
+      make('p', {}, 'Your widget can show each workout, row and run you save here.'),
+      make('label', { class: 'field', for: 'widget-code' }, 'Widget code'), input, wrong,
+      button('Connect', async () => {
+        const code = input.value.trim();
+        const isGood = isWidgetCode(code);
+        wrong.textContent = isGood ? '' : "This isn't a widget code. Copy the whole code and paste it here.";
+        input.setAttribute('aria-invalid', String(!isGood));
+        if (!isGood || !await save(code)) return;
+        await send();
+        show(code);
+      }));
+  }
+
+  const show = (code) => (code ? showConnected(code) : showForm());
+  show(settings.widgetCode);
+  return make('section', { 'aria-labelledby': 'widget-heading' },
+    make('h2', { id: 'widget-heading' }, 'Widget'), area, problem, message, what);
+}
+
 const UPDATE_WORDS = {
   current: 'You have the newest version.',
   ready: 'An update is ready. Tap Update now at the top of the screen.',
@@ -232,7 +296,7 @@ async function storageNote() {
     : 'This browser may clear your data if the site is unused for a long time or space runs out. Keep a recent backup.';
 }
 
-export const settingsScreen = (store, live) => async () => {
+export const settingsScreen = (store, live, widget) => async () => {
   const deletedExercises = make('div');
   const deletedWorkouts = make('div');
 
@@ -268,6 +332,7 @@ export const settingsScreen = (store, live) => async () => {
       title('Settings'),
       sound.section,
       rowingSection(store, live, settings),
+      widgetSection(store, widget, settings),
       backupSection(store, settings, showDeleted),
       make('section', {}, make('h2', {}, 'Saved data'), make('p', {}, await storageNote())),
       make('section', {}, make('h2', {}, 'Deleted exercises'), deletedExercises),

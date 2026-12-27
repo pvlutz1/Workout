@@ -22,7 +22,7 @@ const DAY_3 = '2026-12-26T10:00:00.000Z';
 const FIELDS = { name: 'Towel Row', level: 'beginner', equipment: [], muscles: [], instructions: [], side: 'both' };
 const starters = planStarterUpdate([], STARTER_LIBRARY, STARTER_DATE);
 const mine = createExercise(FIELDS, 'id-1', DAY_1);
-const settings = { id: 'settings', createdAt: DAY_1, updatedAt: DAY_1, firstChangeAt: DAY_1, lastChangeAt: DAY_1, lastBackupAt: null, sound: { mode: 'unlessSilent', volume: 'high' }, rowUnit: null };
+const settings = { id: 'settings', createdAt: DAY_1, updatedAt: DAY_1, firstChangeAt: DAY_1, lastChangeAt: DAY_1, lastBackupAt: null, sound: { mode: 'unlessSilent', volume: 'high' }, rowUnit: null, widgetCode: null };
 const circuit = newBlock('circuit', []);
 const workout = createWorkout({ name: 'Swings', note: '', blocks: [{ ...circuit, items: [newItem(starters[0], circuit)] }] }, 'w-1', DAY_1);
 const plan = makePlan(workout, starters);
@@ -111,6 +111,13 @@ test('a backup from version 5 gets the sound that leaves music on, and keeps its
   assert.deepEqual(readBackup(JSON.stringify(old)).stores, { ...data, settings: [{ ...settings, sound: { mode: 'unlessSilent', volume: 'low' } }] });
 });
 
+test('reads a backup from version 6, which had no widget code', () => {
+  const old = JSON.parse(text());
+  old.schemaVersion = 6;
+  delete old.stores.settings[0].widgetCode;
+  assert.deepEqual(readBackup(JSON.stringify(old)).stores, data);
+});
+
 test('an unfinished workout stays out of backups', () => {
   assert.equal('active' in makeBackup({ ...data, active: [{ id: 'active' }] }, DAY_2).stores, false);
 });
@@ -161,6 +168,7 @@ test('refuses the whole backup when any part of it is wrong', () => {
     'route of another run': (b) => { b.stores.routes[0].runId = 'x'; },
     'route with an impossible place': (b) => { b.stores.routes[0].segments[0][3][1] = 91; },
     'route without points': (b) => { b.stores.routes[0].segments = []; },
+    'widget code that is an address': (b) => { b.stores.settings[0].widgetCode = 'https://example.com/a-place-to-send'; },
     'unknown rower unit': (b) => { b.stores.settings[0].rowUnit = 'yards'; },
     'unknown sound': (b) => { b.stores.settings[0].sound.mode = 'loud'; },
     'bad settings': (b) => { b.stores.settings[0].lastBackupAt = 5; },

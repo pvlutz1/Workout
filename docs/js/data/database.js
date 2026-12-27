@@ -51,6 +51,17 @@ const UPGRADES = [
       settings.put({ rowUnit: null, ...others, sound: { ...START_SOUND, ...sound, mode: START_SOUND.mode } });
     };
   },
+  // The first reading comes before the steps above have written, and the second
+  // one after, so this keeps whatever they changed.
+  (database, transaction) => {
+    const settings = transaction.objectStore('settings');
+    settings.get(SETTINGS_ID).onsuccess = () => {
+      const reading = settings.get(SETTINGS_ID);
+      reading.onsuccess = () => {
+        if (reading.result) settings.put({ widgetCode: null, ...reading.result });
+      };
+    };
+  },
 ];
 export const DATABASE_VERSION = UPGRADES.length;
 
